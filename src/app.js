@@ -1,0 +1,278 @@
+import {createElement, BookOpen, Maximize, Search, Layers, Box, MoveUpRight, Type,
+  Grid3x3, Waypoints, ListFilter, SlidersHorizontal, ChevronDown, RotateCcw, Plus,
+  Minus, Scan, Play, Pause, ChartNoAxesCombined, Boxes, Mouse, X} from 'lucide'
+import {createAtlas} from './scene.js'
+
+const icons={BookOpen,Maximize,Search,Layers,Box,MoveUpRight,Type,Grid3x3,Waypoints,
+  ListFilter,SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,ChartNoAxesCombined,Boxes,Mouse,X}
+const $=id=>document.getElementById(id)
+const all=s=>[...document.querySelectorAll(s)]
+for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
+const blocks={s:'#ff8878',p:'#52dfce',d:'#839eff',f:'#ffbe61'}
+const modes={'α':'#ffae54','β−':'#56bbff','EC / β+':'#fb83bc','β+':'#ff765b','EC':'#bd98ff','Other':'#b6db88'}
+const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC'}[m]||'Other')
+const line=m=>'<i class="line" style="color:'+modes[m]+'"></i>'
+const str=n=>n.toLocaleString('en-US')
+const mobile=()=>innerWidth<=760
+if(mobile()) $('layers').open=false
+
+async function init(){
+  const res=await fetch('data.json')
+  if(!res.ok)throw Error('Could not load data.json')
+  const {elements,rows}=await res.json()
+  const nodes=rows.map(([z,n,t,life,abundance,supplement,decays],id)=>{
+    const e=elements[z], a=z+n, stable=t==='stable'
+    return {id,z,n,a,e,stable,t:stable?Infinity:t,life,abundance,supplement,decays,
+      label:e.symbol+'-'+a,color:blocks[e.block],parents:[],out:[]}
+  })
+  const edges=[]
+  for(const node of nodes)for(const [mode,to,p,q,op,note] of node.decays){
+    const child=nodes[to], kind=group(mode)
+    const edge={node,child,mode,p,q,op,note,kind,color:modes[kind]}
+    node.out.push(edge)
+    if(child && !['<','>'].includes(op)){
+      edges.push(edge)
+      child.parents.push(edge)
+    }
+  }
+  const families=elements.slice(1).map((e,i)=>{
+    const family=nodes.filter(n=>n.z===i+1)
+    // Prefer a naturally abundant isotope, then longest known lifetime.
+    const rank=n=>n.abundance?1000+Number(n.abundance):n.stable?500:Math.log10(n.t||1e-30)
+    return family.sort((a,b)=>rank(b)-rank(a))[0]
+  })
+  const state={mix:1,selected:null,modes:new Set(Object.keys(modes))}
+  const atlas=createAtlas({nodes,edges,families,state,select})
+  $('loading').hidden=true
+  document.querySelector('#blocks div').innerHTML=Object.entries(blocks).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('')
+  $('sizes').innerHTML=[3,5,7,9,12].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
+  for(const k of Object.keys(modes)){
+    const btn=document.createElement('button')
+    btn.innerHTML=line(k)+k
+    btn.setAttribute('aria-pressed',true)
+    btn.onclick=()=>{
+      if(!state.modes.delete(k))state.modes.add(k)
+      btn.setAttribute('aria-pressed',state.modes.has(k))
+      sync()
+    }
+    $('modes').append(btn)
+    const item=document.createElement('span')
+    item.innerHTML=line(k)+k
+    document.querySelector('#paths div').append(item)
+  }
+  const year=31557600
+  const times={'1 ns':1e-9,'1 µs':1e-6,'1 ms':.001,'1 s':1,'1 min':60,'1 h':3600,'1 d':86400,'1 y':year,'1 ky':1e3*year,'1 My':1e6*year,'1 Gy':1e9*year,'Stable':Infinity}
+  for(const id of ['from','to']){
+    for(const [k,v] of Object.entries(id==='from'?{Any:0,...times}:{...times,Any:Infinity}))
+      $(id).add(new Option(k,v))
+    $(id).onchange=()=>{
+      if(+$('from').value>+$('to').value) $(id==='from'?'to':'from').value=$(id).value
+      sync()
+    }
+  }
+  function clear(){
+    $('from').value='0'
+    $('to').selectedIndex=$('to').length-1
+    $('branch').value='0'
+    state.modes=new Set(Object.keys(modes))
+    all('#modes button').forEach(b=>b.setAttribute('aria-pressed',true))
+  }
+  clear()
+  $('clear').onclick=()=>{clear();sync()}
+  const range=el=>el.style.setProperty('--pct',(el.value-el.min)/(el.max-el.min)*100+'%')
+  function sync(){
+    for(const id of ['cubes','arrows','symbols','grid']) state[id]=$(id).checked
+    for(const id of ['size','spacing','width','opacity']){
+      state[id]=+$(id).value
+      $(id).previousElementSibling.textContent=Math.round(state[id]*100)+'%'
+      range($(id))
+    }
+    state.excess=$('depth').selectedIndex===1
+    state.neutral=$('scheme').selectedIndex===1
+    $('only').setAttribute('aria-pressed',!state.cubes && state.arrows)
+    $('blocks').hidden=!state.cubes||state.neutral
+    $('lifetime').hidden=!state.cubes
+    $('paths').hidden=!state.arrows
+    const min=+$('from').value, max=+$('to').value, cutoff=+$('branch').value
+    const limited=min>0||max<Infinity
+    $('filterMark').hidden=!limited && cutoff===0 && state.modes.size===6
+    $('brval').textContent=cutoff+'%'
+    range($('branch'))
+    for(const node of nodes)node.visible=!limited||(node.t!=null&&node.t>=min&&node.t<=max)
+    for(const e of edges)e.visible=state.arrows&&e.node.visible&&state.modes.has(e.kind)&&(!cutoff||e.p>=cutoff)
+    $('ncount').textContent=str(state.cubes?nodes.filter(n=>n.visible).length:0)
+    $('acount').textContent=str(edges.filter(e=>e.visible).length)
+    all('#paths span').forEach((s,i)=>s.hidden=!state.modes.has(Object.keys(modes)[i]))
+    if(state.selected)inspect(state.selected)
+    atlas.update()
+  }
+  all('#dock input, #appearance select').forEach(input=>input.oninput=()=>{
+    sync()
+    if(input.id==='depth'||input.id==='spacing')atlas.reframe()
+  })
+  $('only').onclick=()=>{
+    $('cubes').checked=!state.cubes&&state.arrows
+    $('arrows').checked=true
+    sync()
+  }
+  all('#dock details').forEach(el=>el.ontoggle=()=>{
+    if(el.open && (mobile()||innerHeight<790))for(const other of all('#dock details'))if(el!==other)other.open=false
+    if(el.open)requestAnimationFrame(()=>{if(el.getBoundingClientRect().bottom>$('dock').getBoundingClientRect().bottom)$('dock').scrollTop=el.offsetTop})
+  })
+  let animation
+  function setMix(v){
+    state.mix=Math.min(1,Math.max(0,v))
+    $('mix').value=state.mix*100
+    $('mixval').textContent=Math.round(state.mix*100)+'%'
+    $('flat').classList.toggle('active',v<.5)
+    $('table').classList.toggle('active',v>=.5)
+    range($('mix'))
+    atlas.fold()
+  }
+  function stop(){
+    cancelAnimationFrame(animation)
+    animation=null
+    $('play').replaceChildren(createElement(Play))
+    $('play').title='Animate transformation'
+  }
+  function animate(goal,speed=1.1){
+    stop()
+    const start=state.mix, time=performance.now(), duration=Math.max(250,Math.abs(goal-start)*speed*1000)
+    if(start===goal)return
+    $('play').replaceChildren(createElement(Pause))
+    $('play').title='Pause transformation'
+    function frame(now){
+      const frac=Math.min(1,(now-time)/duration)
+      setMix(start+(goal-start)*(.5-.5*Math.cos(Math.PI*frac)))
+      if(frac<1)animation=requestAnimationFrame(frame)
+      else stop()
+    }
+    animation=requestAnimationFrame(frame)
+  }
+  $('mix').oninput=()=>{stop();setMix(+$('mix').value/100)}
+  $('flat').onclick=()=>animate(0)
+  $('table').onclick=()=>animate(1)
+  let goal=0
+  $('play').onclick=()=>{
+    if(animation)return stop()
+    if(state.mix===1)goal=0
+    if(state.mix===0)goal=1
+    animate(goal,6)
+  }
+  $('reset').onclick=()=>{stop();select(null);atlas.reset()}
+  $('fit').onclick=atlas.fit
+  $('zoomIn').onclick=()=>atlas.zoom(1.35)
+  $('zoomOut').onclick=()=>atlas.zoom(1/1.35)
+  $('camera').onclick=()=>$('camMenu').hidden=!$('camMenu').hidden
+  all('#camMenu button').forEach((b,i)=>{
+    b.classList.toggle('active',!i)
+    b.onclick=()=>{
+      $('camMenu').hidden=true
+      document.querySelector('#camera span').textContent=b.textContent
+      all('#camMenu button').forEach(x=>x.classList.toggle('active',x===b))
+      atlas.camera(i===1)
+    }
+  })
+  function inspect(n){
+    const display=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
+    const mev=q=>q<1?+(q.toPrecision(4))+' keV':+(q/1000).toPrecision(5)+' MeV'
+    function edgeRow(e,incoming=false){
+      const {mode,child,node,op,p,q,note,kind}=e
+      const other=incoming?node:child, tag=other?'button':'div'
+      const title=display(mode)+(other?' '+(incoming?'←':'→')+' '+other.label:'')
+      const prob=p==null?'Unknown':op.replace('<','&lt;')+p+'%'
+      let info=mode.includes('SF')?'Multiple products':q==null?'Q unknown':mode==='B+'?'Qᴇᴄ '+mev(q)+(q>1021.9979?' · Qβ+ '+mev(q-1021.9979):''):'Q '+mev(q)
+      if(note)info+=' · '+note
+      if(op==='>'||op==='<')info+=' · limit only'
+      if(!child&&!mode.includes('SF'))info+=' · no mapped daughter'
+      return '<'+tag+' class="edge" data-id="'+(other?.id??'')+'">'+line(kind)+'<strong>'+title+'</strong><span>'+prob+'</span><small>'+info+'</small></'+tag+'>'
+    }
+    const config=n.e.config.replace(/([spdf])(\d+)/g,'$1<sup>$2</sup>')
+    $('inspect').innerHTML=`
+      <button id="close" class="close" title="Close selection"></button>
+      <div class="row"><div class="tile" style="color:${n.color}">${n.z}<strong>${n.e.symbol}</strong></div>
+        <div><h2>${n.e.name}-${n.a}</h2><small>${n.e.block}-block · Period ${n.e.period}</small></div></div>
+      <dl><dt>Protons / Neutrons</dt><dd>${n.z} / ${n.n}</dd><dt>Electrons</dt><dd>${config}</dd>
+        <dt>Half-life</dt><dd>${n.life}</dd>${n.abundance?'<dt>Abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
+      ${!n.visible?'<p>Hidden by half-life filter</p>':''}
+      <h3>Decay branches</h3>
+      ${n.out.map(e=>edgeRow(e)).join('')||'<p>'+(n.stable?'Stable ground state':'No measured branch available')+'</p>'}
+      ${n.parents.length?'<h3>Parent nuclides</h3>'+n.parents.map(e=>edgeRow(e,true)).join(''):''}
+      <p><small>${n.supplement?'IAEA LiveChart supplement':'NUBASE2020 · AME2020'} · Ground state</small></p>
+      <button class="outline" id="focus">Centre on ${n.label}</button>`
+    $('close').append(createElement(X))
+    $('close').onclick=()=>select(null)
+    $('focus').onclick=()=>atlas.focus(n)
+    all('button.edge').forEach(btn=>btn.onclick=()=>select(nodes[btn.dataset.id],true))
+  }
+  function select(n,focus=false){
+    state.selected=n
+    $('inspect').hidden=!n
+    $('tools').hidden=!!n
+    if(n){
+      if(mobile())all('#dock details').forEach(el=>el.open=false)
+      inspect(n)
+      $('inspect').scrollTop=0
+    }
+    atlas.update()
+    if(n&&focus)atlas.focus(n)
+    if(n&&!focus)atlas.unfocus()
+    if(!n)atlas.unfocus()
+  }
+  const search=$('search'), results=$('results')
+  let index=0, matches=[]
+  function choose(n){
+    search.value=''
+    results.hidden=true
+    search.blur()
+    if(!n.visible){clear();sync()}
+    if(!state.cubes&&!state.arrows){$('cubes').checked=true;sync()}
+    select(n,true)
+  }
+  function suggest(){
+    const s=search.value.toLowerCase().replace(/[\s–−-]/g,'')
+    const token=s.replace(/\d/g,''), number=s.replace(/\D/g,'')
+    const score=n=>[n.e.symbol.toLowerCase(),n.e.name.toLowerCase()].reduce((best,part)=>Math.min(best,part===token?0:part.startsWith(token)?1:9),9)
+    matches=s?(number?nodes:families).filter(n=>score(n)<9&&(''+n.a).startsWith(number)).sort((a,b)=>
+      score(a)-score(b)||(number?a.a-b.a:a.z-b.z)).slice(0,8):['K-40','U-238','C-14','Fe-56'].map(s=>nodes.find(n=>n.label===s))
+    index=0
+    results.hidden=false
+    results.innerHTML=matches.map(n=>'<button><strong style="color:'+n.color+'">'+n.label+'</strong>'+n.e.name+'<small>'+n.life+'</small></button>').join('')||'<p>No matching nuclide</p>'
+    all('#results button').forEach((b,i)=>{b.classList.toggle('active',!i);b.onclick=()=>choose(matches[i])})
+  }
+  search.onfocus=search.oninput=suggest
+  search.onkeydown=e=>{
+    if(e.key==='Enter'&&matches[index])choose(matches[index])
+    if(e.key.startsWith('Arrow')&&matches.length){
+      e.preventDefault()
+      index=(index+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length
+      all('#results button').forEach((b,i)=>b.classList.toggle('active',i===index))
+    }
+  }
+  const dialog=document.querySelector('dialog')
+  $('guide').onclick=()=>dialog.showModal()
+  document.querySelector('dialog .close').onclick=()=>dialog.close()
+  all('.example').forEach(b=>b.onclick=()=>{dialog.close();choose(nodes.find(n=>n.label===b.textContent))})
+  $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('#searchbox'))results.hidden=true
+    if(!e.target.closest('#view'))$('camMenu').hidden=true
+  })
+  document.addEventListener('keydown',e=>{
+    if(dialog.open||e.ctrlKey||e.metaKey)return
+    if(e.key==='Escape'){
+      if(!results.hidden){results.hidden=true;search.blur()}
+      else if(!$('camMenu').hidden)$('camMenu').hidden=true
+      else select(null)
+    }else if(e.target!==search){
+      if(e.key==='/'){e.preventDefault();search.focus()}
+      if(e.key.toLowerCase()==='r')$('reset').click()
+    }
+  })
+  sync()
+  setMix(1)
+}
+init().catch(err=>{
+  console.error(err)
+  $('loading').textContent='Could not start the atlas. '+err.message+' Check WebGL 2 and serve the public folder over HTTP.'
+})

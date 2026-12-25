@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuclide Atlas · Interactive chart of the nuclides</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="mark.svg" width="36" height="36" alt="">Nuclide Atlas</div>
+  <div id="searchbox">
+    <i data-icon="Search"></i><input id="search" autocomplete="off" spellcheck="false" aria-label="Search elements or nuclides" placeholder="Search element or nuclide…"><kbd>/</kbd>
+    <div class="panel" id="results" hidden></div>
+  </div>
+  <nav><button id="guide"><i data-icon="BookOpen"></i><span>Guide</span></button><b></b><button id="fullscreen" title="Full screen"><i data-icon="Maximize"></i></button></nav>
+</header>
+<main>
+  <div id="stage"><canvas id="world" aria-label="Interactive 3D view of ground-state nuclides"></canvas><canvas id="labels"></canvas></div>
+  <div id="loading">Loading nuclides…</div>
+  <div id="tooltip" class="panel" hidden></div>
+  <aside id="dock" class="panel">
+    <details open id="layers"><summary><i data-icon="Layers"></i>Layers</summary>
+      <div class="group">
+        <label><i data-icon="Box"></i>Nuclides<input type="checkbox" id="cubes" checked></label>
+        <label><i data-icon="MoveUpRight"></i>Decay arrows<input type="checkbox" id="arrows" checked></label>
+        <label><i data-icon="Type"></i>Element labels<input type="checkbox" id="symbols" checked></label>
+        <label><i data-icon="Grid3x3"></i>Reference grid<input type="checkbox" id="grid" checked></label>
+        <button id="only" aria-pressed="false"><i data-icon="Waypoints"></i>Arrows only</button>
+      </div>
+    </details>
+    <details id="filters"><summary><i data-icon="ListFilter"></i>Filters<span id="filterMark" hidden></span></summary>
+      <div class="group"><div class="sub">Decay modes</div><div id="modes"></div>
+        <label class="slider">Min. branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
+        <div class="sub">Half-life range</div>
+        <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
+        <button id="clear">Clear filters</button>
+      </div>
+    </details>
+    <details id="appearance"><summary><i data-icon="SlidersHorizontal"></i>Appearance</summary>
+      <div class="group">
+        <label>Colour<select id="scheme"><option>Orbital block</option><option>Neutral</option></select></label>
+        <label>Depth<select id="depth"><option>Neutrons (N)</option><option>Excess (N − Z)</option></select></label>
+        <label class="slider">Cube size<output></output><input id="size" type="range" min="0.5" max="1.25" step=".05" value="1"></label>
+        <label class="slider">Table spacing<output></output><input id="spacing" type="range" min=".6" max="2" value="1" step=".05"></label>
+        <label class="slider">Arrow width<output></output><input id="width" type="range" min=".4" max="3" value="1" step=".1"></label>
+        <label class="slider">Arrow opacity<output></output><input id="opacity" type="range" min=".1" max="1" value=".35" step=".05"></label>
+      </div>
+    </details>
+  </aside>
+  <div id="view">
+    <button id="camera" class="panel" title="Change projection"><i data-icon="Box"></i><span>Orthographic</span><i data-icon="ChevronDown"></i></button>
+    <div id="camMenu" class="panel" hidden><button>Orthographic</button><button>Perspective</button></div>
+    <button id="reset" class="panel" title="Reset view (R)"><i data-icon="RotateCcw"></i></button>
+  </div>
+  <aside id="inspect" class="panel" hidden></aside>
+  <div id="tools" class="panel">
+    <button id="zoomIn" title="Zoom in"><i data-icon="Plus"></i></button>
+    <button id="zoomOut" title="Zoom out"><i data-icon="Minus"></i></button>
+    <button id="fit" title="Fit to view"><i data-icon="Scan"></i></button>
+  </div>
+  <div id="legend">
+    <section id="blocks"><h3>Orbital block</h3><div></div></section>
+    <section id="lifetime"><h3>Half-life</h3><div>Short <span id="sizes"></span> Stable</div></section>
+    <section id="paths"><h3>Decay mode</h3><div></div></section>
+  </div>
+  <div id="fold" class="panel">
+    <button id="play" title="Animate transformation"><i data-icon="Play"></i></button>
+    <div>
+      <div class="ends"><button id="flat"><i data-icon="ChartNoAxesCombined"></i>Segrè chart</button><output id="mixval">100%</output><button id="table">Periodic table<i data-icon="Boxes"></i></button></div>
+      <div id="rail"><input type="range" id="mix" min="0" max="100" value="100" step=".1" aria-label="Fold into periodic table"></div>
+    </div>
+  </div>
+  <canvas id="axes" width="216" height="200" aria-label="View orientation"></canvas>
+</main>
+<footer>
+  <div><em></em><span id="ncount"></span> nuclides<b></b><span id="acount"></span> decay paths</div>
+  <div><i data-icon="Mouse"></i> Drag to orbit <b></b> Right-drag to pan <b></b> Scroll to zoom</div>
+</footer>
+<dialog>
+  <button class="close" title="Close guide"><i data-icon="X"></i></button>
+  <h2>Exploring Nuclide Atlas</h2>
+  <p>Drag to orbit, right-drag to pan and scroll to zoom. On touch screens, use two fingers to move and pinch. Click a cube to trace its parents and daughters. Search by name, symbol or mass, for example <button class="example">K-40</button> or <button class="example">U-238</button>. Press R to reset the view.</p>
+  <h3>Two views, one nucleus per cube</h3>
+  <p>The Segrè chart plots neutrons horizontally and protons vertically. Press play or move the slider to unfold 32 periodic columns and seven periods. Each stack runs along neutron count N, or neutron excess N − Z in Appearance. Block colours follow the element. Labels thin out as you zoom out.</p>
+  <p>Cube side increases with log half-life. Stable nuclei are largest. Hollow cubes indicate missing lifetimes. Estimates and limits are marked in the inspector and plotted at the quoted value. Half-life filters apply to cubes and arrow parents.</p>
+  <h3>Reading the arrows</h3>
+  <p>Thicker arrows indicate higher ground-state Q. Brighter arrows indicate larger branch fractions. Dashes mean missing Q or probability. A positive branch threshold excludes unknown probabilities. In arrows-only view, pick an arrow to inspect its parent.</p>
+  <p>EC / β+ combines electron capture and positron emission when the split is unavailable. Its width uses Q<sub>EC</sub>. The positron channel requires an extra 1.022 MeV. Delayed particle paths lead to the residual nucleus. Fission has many possible products and is listed without a single arrow.</p>
+  <h3>Data and credits</h3>
+  <p><a href="https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf" target="_blank" rel="noopener">NUBASE2020</a> · F. G. Kondev et al. (2021), ground states and branches. <a href="https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html" target="_blank" rel="noopener">IAEA LiveChart</a> · ENSDF and AME2020, masses, abundances and supplementary records. <a href="https://github.com/lmmentel/mendeleev-data" target="_blank" rel="noopener">mendeleev</a> · Ł. Mentel, blocks and neutral-atom configurations. Some heavy-element configurations are predictions.</p>
+</dialog>
+</body>
+</html>

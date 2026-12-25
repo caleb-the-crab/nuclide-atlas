@@ -1,0 +1,81 @@
+import * as T from 'three'
+
+// One instanced, camera-facing ribbon and triangle per transition.
+// Trim in view space so even short, edge-on paths keep a visible head.
+export function makeArrows(max) {
+  const geo=new T.InstancedBufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute([
+    0,-1,0, 0,1,0, 1,1,0, 1,-1,0, 1,-1,1, 1,1,1, 2,0,1
+  ],3))
+  geo.setIndex([0,1,2,2,3,0,4,5,6])
+  for(const key of ['tail','tip','tint','params'])
+    geo.setAttribute(key,new T.InstancedBufferAttribute(new Float32Array(max*4),4).setUsage(T.DynamicDrawUsage))
+  const mat=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+    uniforms:{viewport:{value:new T.Vector2()}},
+    vertexShader:`
+      attribute vec4 tail,tip,tint,params;
+      uniform vec2 viewport;
+      varying vec4 color;
+      varying float distanceAlong, dashed;
+      void main(){
+        vec4 a=projectionMatrix*modelViewMatrix*vec4(tail.xyz,1.);
+        vec4 b=projectionMatrix*modelViewMatrix*vec4(tip.xyz,1.);
+        if(min(a.w,b.w)<0.01){gl_Position=vec4(2.,2.,2.,1.);return;}
+        vec2 line=(b.xy/b.w-a.xy/a.w)*viewport*.5;
+        float len=max(length(line),.001);
+        vec2 normal=vec2(-line.y,line.x)/len;
+        float scale=projectionMatrix[1][1]*viewport.y/(a.w+b.w);
+        float start=min(len*.31,tail.w*scale*.55);
+        float end=len-min(len*.31,tip.w*scale*.55);
+        float span=end-start;
+        float radius=params.x*max(7.5,scale)*abs(params.z);
+        float head=min(span*.43, max(2.8,radius*5.));
+        float along=position.x==0.?start:(position.x==1.?end-head:end);
+        float width=position.z==0.?min(radius,span*.12):min(head*.57,radius*3.);
+        float offset=params.w*min(span*.17,scale*.18);
+        vec4 clip=mix(a,b,along/len);
+        clip.xy=(a.xy/a.w+(line*along/len+normal*(position.y*width+offset))*2./viewport)*clip.w;
+        if(params.z<0.)clip.z=-.98*clip.w;
+        gl_Position=clip;
+        color=tint;
+        distanceAlong=along;
+        dashed=params.y*(1.-position.z);
+      }`,
+    fragmentShader:`
+      varying vec4 color;
+      varying float distanceAlong, dashed;
+      void main(){
+        if(dashed>.5 && mod(distanceAlong,5.)>2.6)discard;
+        gl_FragColor=color;
+      }`
+  })
+  const mesh=new T.Mesh(geo,mat)
+  mesh.frustumCulled=false
+  mesh.renderOrder=3
+  const rgb=new T.Color()
+  function update(edges,s,w,h){
+    mat.uniforms.viewport.value.set(w,h)
+    const {tail,tip,tint,params}=geo.attributes
+    let count=0
+    for(const e of edges){
+      if(!e.visible)continue
+      const {node:a,child:b,p,q}=e
+      const focus=s.selected&&(a===s.selected||b===s.selected)
+      const side=n=>s.cubes&&n.visible?n.size:0
+      tail.setXYZW(count,a.pos.x,a.pos.y,a.pos.z,side(a))
+      tip.setXYZW(count,b.pos.x,b.pos.y,b.pos.z,side(b))
+      rgb.set(e.color).convertLinearToSRGB()
+      const alpha=p==null?.35:.13+.87*Math.sqrt(p/100)
+      const strength=focus?1:s.selected?.045:s.cubes?s.opacity:Math.min(1,2.15*s.opacity)
+      tint.setXYZW(count,rgb.r,rgb.g,rgb.b,alpha*strength)
+      const split=a.out.some(x=>x!==e&&x.child===b)
+      params.setXYZW(count,.024+.019*Math.sqrt(Math.min(25,(q||0)/1000)),p==null||q==null?1:0,
+        s.width*(focus?-1.65:1),split?(e.mode==='EC'?1:-1):0)
+      count++
+    }
+    geo.instanceCount=count
+    for(const attr of [tail,tip,tint,params])attr.needsUpdate=true
+  }
+  return {mesh,update}
+}
