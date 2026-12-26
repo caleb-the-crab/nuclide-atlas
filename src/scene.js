@@ -9,6 +9,28 @@ const v=(...a)=>new T.Vector3(...a)
 const clamp=T.MathUtils.clamp
 const mix=T.MathUtils.lerp
 
+// OrbitControls measures azimuth and polar angle around the Y axis.
+export function createCameraDirection(){
+  let previous,expected,azimuth=0,polar=0
+  return (view,current)=>{
+    if(!current){
+      azimuth=polar=0
+    }else if(previous&&current.distanceToSquared(expected)>1e-16){
+      // Only a change from the last requested direction is a new user orbit.
+      // This keeps a temporarily clamped tilt intact when reversing a fold.
+      const actual=new T.Spherical().setFromVector3(current)
+      azimuth=actual.theta-previous.theta
+      polar=actual.phi-previous.phi
+    }
+    const fold=1-view.chart
+    previous=new T.Spherical().setFromCartesianCoords(-.87*fold,.43*fold,1)
+    previous.theta+=view.angle
+    const orbit=new T.Spherical(1,previous.phi+polar,previous.theta+azimuth)
+    expected=v().setFromSpherical(orbit.makeSafe())
+    return expected
+  }
+}
+
 export function createAtlas({nodes,edges,families,isotones,state:s,select}){
   const canvas=$('world'), overlay=$('labels'), ctx=overlay.getContext('2d')
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
@@ -150,10 +172,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select}){
     }else camera.position.sub(controls.target).setLength(height/(2*Math.tan(T.MathUtils.degToRad(camera.fov*.5)))).add(controls.target)
     dirty=true
   }
-  function cameraDir(){
-    const fold=1-s.view.chart, angle=s.view.angle
-    return v(-.87*fold,.43*fold,1).normalize().applyAxisAngle(camera.up,angle)
-  }
+  const cameraDir=createCameraDirection()
   const direction=()=>camera.position.clone().sub(controls.target).normalize()
   function place(center,dir,height){
     controls.target.copy(center)
@@ -175,7 +194,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select}){
       const x=n.pos.dot(right),y=n.pos.dot(up)
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
-    if(!isFinite(l))return
+    if(!isFinite(l))return place(controls.target,dir,viewHeight())
     // A right-aligned shell table can leave the far corner of the grid
     // well outside the data. Bring its labels into frame as the grid fades in.
     if(grid.visible&&closures[active]&&nodes.every(n=>n.visible)){
@@ -211,7 +230,13 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select}){
     place(center,dir,height)
     fitted=true
   }
-  function reset(){fit(cameraDir())}
+  function reset(){
+    // Clear any remaining drag momentum before restoring the default orbit.
+    controls.enableDamping=false
+    controls.update()
+    controls.enableDamping=true
+    fit(cameraDir(s.view))
+  }
   function localView(n,instant,dir=direction()){
     fitted=false
     focused=n
@@ -236,8 +261,9 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select}){
     tween=null
     hideTip()
     update()
-    if(focused)localView(focused,true,cameraDir())
-    else reset()
+    const dir=cameraDir(s.view,direction())
+    if(focused)localView(focused,true,dir)
+    else fit(dir)
   }
   function resize(){
     w=canvas.clientWidth;h=canvas.clientHeight
