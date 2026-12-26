@@ -2,6 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "build": "esbuild src/app.js --bundle --minify --format=esm --outfile=public/app.js",
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory public",
     "data": "python -X utf8 tools/prepare.py"

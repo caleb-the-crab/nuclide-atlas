@@ -26,7 +26,7 @@
       <div class="group">
         <label><i data-icon="Box"></i>Nuclides<input type="checkbox" id="cubes" checked></label>
         <label><i data-icon="MoveUpRight"></i>Decay arrows<input type="checkbox" id="arrows" checked></label>
-        <label><i data-icon="Type"></i>Element labels<input type="checkbox" id="symbols" checked></label>
+        <label><i data-icon="Type"></i><span id="labelType">Element labels</span><input type="checkbox" id="symbols" checked></label>
         <label><i data-icon="Grid3x3"></i>Reference grid<input type="checkbox" id="grid" checked></label>
         <button id="only" aria-pressed="false"><i data-icon="Waypoints"></i>Arrows only</button>
       </div>
@@ -67,10 +67,28 @@
     <section id="paths"><h3>Decay mode</h3><div></div></section>
   </div>
   <div id="fold" class="panel">
-    <button id="play" title="Animate transformation"><i data-icon="Play"></i></button>
-    <div>
-      <div class="ends"><button id="flat"><i data-icon="ChartNoAxesCombined"></i>Segrè chart</button><output id="mixval">100%</output><button id="table">Periodic table<i data-icon="Boxes"></i></button></div>
-      <div id="rail"><input type="range" id="mix" min="0" max="100" value="100" step=".1" aria-label="Fold into periodic table"></div>
+    <div id="layouts" role="group" aria-label="Periodic table view">
+      <button data-mode="electron" aria-pressed="true">Electrons</button>
+      <button data-mode="proton" aria-pressed="false">Protons</button>
+      <button data-mode="neutron" aria-pressed="false">Neutrons</button>
+      <button data-mode="cycle" aria-pressed="false"><i data-icon="Orbit"></i>Triply periodic</button>
+    </div>
+    <div class="transport">
+      <button id="play" title="Animate transformation"><i data-icon="Play"></i></button>
+      <div class="scrubber">
+        <div id="directStops" class="ends">
+          <button id="flat"><i data-icon="ChartNoAxesCombined"></i>Segrè chart</button>
+          <button id="table">Periodic table<i data-icon="Boxes"></i></button>
+        </div>
+        <div id="cycleStops" class="ends" hidden>
+          <button data-angle="0" aria-label="Electron shells at 0 degrees">e⁻ <span>0°</span></button>
+          <button data-angle="120" aria-label="Proton shells at 120 degrees">p⁺ <span>120°</span></button>
+          <button data-angle="240" aria-label="Neutron shells at 240 degrees">n⁰ <span>240°</span></button>
+          <button data-angle="360" aria-label="Electron shells at 360 degrees">e⁻ <span>360°</span></button>
+        </div>
+        <div id="rail"><input type="range" id="mix" min="0" max="100" value="100" step=".1" aria-label="Fold into electron table"></div>
+      </div>
+      <output id="mixval" for="mix" aria-live="off">100%</output>
     </div>
   </div>
   <canvas id="axes" width="216" height="200" aria-label="View orientation"></canvas>
@@ -83,8 +101,12 @@
   <button class="close" title="Close guide"><i data-icon="X"></i></button>
   <h2>Exploring Nuclide Atlas</h2>
   <p>Drag to orbit, right-drag to pan and scroll to zoom. On touch screens, use two fingers to move and pinch. Click a cube to trace its parents and daughters. Search by name, symbol or mass, for example <button class="example">K-40</button> or <button class="example">U-238</button>. Press R to reset the view.</p>
-  <h3>Two views, one nucleus per cube</h3>
-  <p>The Segrè chart plots neutrons horizontally and protons vertically. Press play or move the slider to unfold 32 periodic columns and seven periods. Each stack runs along neutron count N, or neutron excess N − Z in Appearance. Block colours follow the element. Labels thin out as you zoom out.</p>
+  <h3>One chart, three periodic tables</h3>
+  <p>The Segrè chart plots neutrons (N) horizontally and protons (Z) vertically. Choose Electrons, Protons or Neutrons and drag the slider from the chart to the table. Click either end to go straight there. Press play to animate the fold.</p>
+  <p>Choose <strong>Triply periodic</strong> to turn through electron shells (0°), proton shells (120°), neutron shells (240°) and back to electrons (360°). Drag to scrub, click a stop to visit a table, or press play to loop until paused.</p>
+  <h3>Reading the rows</h3>
+  <p>The electron view uses the 32-column chemical table. In the nuclear tables, each completed row ends at a <a href="https://physics.aps.org/articles/v2/18" target="_blank" rel="noopener">conventional shell closure</a>. Mint labels mark 2, 8, 20, 28, 50 and 82 for both particles, plus 126 for neutrons. Try <button class="example">Pb-208</button> to see both counts. Shell gaps can vary across nuclei. The last row is open. Hydrogen-1 precedes N = 1 in the first neutron row.</p>
+  <p>Electron and proton stacks share Z and run along N. Neutron stacks share N and run along Z. Choose Excess in Appearance for N − Z depth in all three tables. Colours follow the element’s electron block. Zoom in for more labels.</p>
   <p>Cube side increases with log half-life. Stable nuclei are largest. Hollow cubes indicate missing lifetimes. Estimates and limits are marked in the inspector and plotted at the quoted value. Half-life filters apply to cubes and arrow parents.</p>
   <h3>Reading the arrows</h3>
   <p>Thicker arrows indicate higher ground-state Q. Brighter arrows indicate larger branch fractions. Dashes mean missing Q or probability. A positive branch threshold excludes unknown probabilities. In arrows-only view, pick an arrow to inspect its parent.</p>

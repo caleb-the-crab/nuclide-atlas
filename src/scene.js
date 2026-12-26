@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {makeArrows} from './arrows.js'
+import {closures,createLayouts,positionAt,shells} from './layout.js'
 
 const $=id=>document.getElementById(id)
 const {min,max,abs,log10}=Math
@@ -8,13 +9,13 @@ const v=(...a)=>new T.Vector3(...a)
 const clamp=T.MathUtils.clamp
 const mix=T.MathUtils.lerp
 
-export function createAtlas({nodes,edges,families,state:s,select}){
+export function createAtlas({nodes,edges,families,isotones,state:s,select}){
   const canvas=$('world'), overlay=$('labels'), ctx=overlay.getContext('2d')
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
   const scene=new T.Scene()
   const ortho=new T.OrthographicCamera(-1,1,1,-1,.05,4000)
   const perspective=new T.PerspectiveCamera(32,1,.05,4000)
-  let camera=ortho,w=1,h=1,dpr,dirty=true,focused=null,tween=null
+  let camera=ortho,w=1,h=1,dpr,dirty=true,focused=null,tween=null,fitted=false
   const controls=new OrbitControls(camera,canvas)
   controls.enableDamping=true
   controls.dampingFactor=.17
@@ -24,7 +25,7 @@ export function createAtlas({nodes,edges,families,state:s,select}){
   controls.maxZoom=1
   controls.zoomSpeed=1.25
   controls.addEventListener('change',()=>{dirty=true})
-  controls.addEventListener('start',()=>{tween=null;hideTip()})
+  controls.addEventListener('start',()=>{fitted=false;tween=null;hideTip()})
   const geometry=new T.BoxGeometry()
   const solid=new T.MeshLambertMaterial()
   const cubes=new T.InstancedMesh(geometry,solid,nodes.length)
@@ -44,29 +45,37 @@ export function createAtlas({nodes,edges,families,state:s,select}){
   }))
   scene.add(grid)
   const ticks=[]
+  const layouts=createLayouts(nodes)
+  let spacing,excess,active,gridStrength
   for(const n of nodes){
     n.pos=v()
-    n.flat=v(n.n-90,n.z-59,0)
     n.shade=new T.Color(n.color)
     n.unit=n.stable?.98:n.t==null?.38:clamp(.44+.45*(log10(n.t)+5)/23,.34,.89)
     n.screen=v()
   }
   const matrix=new T.Matrix4(), ink=new T.Color(), neutral=new T.Color('#b4c6dd')
   function updatePositions(){
-    const dx=2.85*s.spacing,dy=6.5*s.spacing
-    const t=s.mix
-    const dz=s.excess?1.33:1
-    for(const n of nodes){
-      n.pos.set((n.e.col-16.5)*dx,(4-n.e.period)*dy,(s.excess?n.n-n.z-30:n.n-89)*dz).lerp(n.flat,1-t)
+    const changed=spacing!==s.spacing||excess!==s.excess
+    if(changed){
+      spacing=s.spacing
+      excess=s.excess
+      layouts.configure(spacing,excess)
     }
+    for(const n of nodes)positionAt(n.pos,n.points,s.view)
+    const prev=active
+    active=shells.reduce((a,b)=>s.view[b]>s.view[a]?b:a,'chart')
+    gridStrength=max(0,2*s.view[active]-1)
     grid.visible=s.grid
+    grid.material.opacity=.22*Math.pow(gridStrength,.7)
+    if(changed||prev!==active)buildGrid()
+  }
+  function buildGrid(){
     ticks.length=0
-    if(!s.grid)return
     const points=[]
     const line=(a,b)=>points.push(a,b)
     const tick=(p,text,title=false)=>ticks.push({p,text,title})
-    if(t<.5){
-      const z=-.9-t*96
+    if(active==='chart'){
+      const z=-.9
       for(let x=0;x<=180;x+=10){
         line(v(x-90,-59,z),v(x-90,61,z))
         if(x%20===0)tick(v(x-90,-62,z),x)
@@ -78,24 +87,25 @@ export function createAtlas({nodes,edges,families,state:s,select}){
       tick(v(78,-66,z),'Neutrons · N',true)
       tick(v(-90,66,z),'Protons · Z',true)
     }else{
-      const left=-16*dx,right=16*dx, y=-3.6*dy
-      const zmin=s.excess?-40*dz:-89, zmax=s.excess?50*dz:91
-      for(let i=0;i<=32;i+=2)line(v(left+i*dx,y,zmin),v(left+i*dx,y,zmax))
-      for(let i=s.excess?-10:0;i<=(s.excess?80:180);i+=10){
-        const z=(i-(s.excess?30:89))*dz
+      const {width,rows,dx,dy,depth,depthAt,min:lo,max:hi}=layouts.tables[active]
+      const left=-width*dx/2,right=-left, y=-(rows.length/2+.1)*dy
+      const zmin=min(depthAt(lo),depthAt(hi)), zmax=max(depthAt(lo),depthAt(hi))
+      for(let i=0;i<=width;i+=2)line(v(left+i*dx,y,zmin),v(left+i*dx,y,zmax))
+      for(let i=lo;i<=hi;i+=10){
+        const z=depthAt(i)
         line(v(left,y,z),v(right,y,z))
         if(i%20===0)tick(v(left-3,y,z),i)
       }
-      tick(v(left-11,y,(zmin+zmax)/2),s.excess?'N − Z':'Neutrons · N',true)
-      for(let i=1;i<=7;i++){
-        const ypos=(4-i)*dy
+      tick(v(left-11,y,(zmin+zmax)/2),depth,true)
+      const title={electron:'Period',proton:'Protons · Z',neutron:'Neutrons · N'}[active]
+      for(const [i,text] of rows.entries()){
+        const ypos=((rows.length-1)/2-i)*dy
         line(v(left,ypos,zmin),v(left+1.5,ypos,zmin))
-        tick(v(left-2.5,ypos,zmin),i)
+        tick(v(left-(active==='electron'?2.5:5),ypos,zmin),text)
       }
-      line(v(left,3.4*dy,zmin),v(left,y,zmin))
-      tick(v(left,3.9*dy,zmin),'Period',true)
+      line(v(left,-y-.2*dy,zmin),v(left,y,zmin))
+      tick(v(left,-y+.3*dy,zmin),title,true)
     }
-    grid.material.opacity=.22*Math.pow(abs(2*t-1),.7)
     grid.geometry.dispose()
     grid.geometry=new T.BufferGeometry().setFromPoints(points)
   }
@@ -141,7 +151,8 @@ export function createAtlas({nodes,edges,families,state:s,select}){
     dirty=true
   }
   function cameraDir(){
-    return v(-.87*s.mix,.43*s.mix,1).normalize()
+    const fold=1-s.view.chart, angle=s.view.angle
+    return v(-.87*fold,.43*fold,1).normalize().applyAxisAngle(camera.up,angle)
   }
   const direction=()=>camera.position.clone().sub(controls.target).normalize()
   function place(center,dir,height){
@@ -165,16 +176,44 @@ export function createAtlas({nodes,edges,families,state:s,select}){
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
     if(!isFinite(l))return
+    // A right-aligned shell table can leave the far corner of the grid
+    // well outside the data. Bring its labels into frame as the grid fades in.
+    if(grid.visible&&closures[active]&&nodes.every(n=>n.visible)){
+      const weight=clamp((gridStrength-.25)*2,0,1)
+      const bounds=[l,r,b,top]
+      for(const {p} of ticks){
+        const x=p.dot(right),y=p.dot(up)
+        l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
+      }
+      l=mix(bounds[0],l,weight);r=mix(bounds[1],r,weight)
+      b=mix(bounds[2],b,weight);top=mix(bounds[3],top,weight)
+    }
     const small=innerWidth<=760
-    const ml=small?30:innerWidth<=960?217:268, mr=small?30:85
-    const mt=small?90:70, mb=small?157:123
-    const height=max((r-l+11)*h/max(1,w-ml-mr),(top-b+10)*h/max(h*.52,h-mt-mb),9)*(camera===ortho?1:1.14)
-    const center=right.clone().multiplyScalar((l+r)*.5-(ml-mr)*.5*height/h)
-      .addScaledVector(up,(b+top)*.5+(mt-mb)*.5*height/h)
+    const ml=small?30:innerWidth<=1000?217:268, mr=small?30:85
+    const mt=small?90:70, mb=small?184:158
+    const widthPx=max(1,w-ml-mr),heightPx=max(h*.52,h-mt-mb)
+    const cx=(l+r)/2,cy=(b+top)/2,offsetX=(ml-mr)/2,offsetY=(mb-mt)/2
+    let height=max((r-l+11)*h/widthPx,(top-b+10)*h/heightPx,9)
+    if(camera===perspective){
+      // The visible height at each point is reduced by its depth toward
+      // the camera. Allow for the off-centre viewport around the controls.
+      const slope=2*Math.tan(T.MathUtils.degToRad(camera.fov/2))
+      for(const {pos,visible} of nodes){
+        if(!visible)continue
+        const depth=pos.dot(dir)*slope
+        const x=abs((pos.dot(right)-cx)*h+offsetX*depth)
+        const y=abs((pos.dot(up)-cy)*h+offsetY*depth)
+        height=max(height,depth+2*max((x+5*h)/widthPx,(y+5*h)/heightPx))
+      }
+    }
+    const center=right.clone().multiplyScalar(cx-offsetX*height/h)
+      .addScaledVector(up,cy-offsetY*height/h)
     place(center,dir,height)
+    fitted=true
   }
   function reset(){fit(cameraDir())}
   function localView(n,instant,dir=direction()){
+    fitted=false
     focused=n
     const [right,up]=basis(dir)
     let l=0,r=0,b=0,top=0
@@ -184,17 +223,18 @@ export function createAtlas({nodes,edges,families,state:s,select}){
       const x=offset.dot(right),y=offset.dot(up)
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
-    const small=w<750
+    const small=w<=760
     const left=small?24:w<1050?55:275, rightMargin=small?24:353
-    const height=max(9,(r-l+7)*h/max(190,w-left-rightMargin),(top-b+7)*h/max(h*.4,h-260))*
+    const height=max(9,(r-l+7)*h/max(190,w-left-rightMargin),(top-b+7)*h/max(h*.35,h-(small?450:275)))*
       (camera===ortho?1:1.18)
     const center=n.pos.clone().addScaledVector(right,(l+r)/2+(rightMargin-left)*height/(2*h))
-      .addScaledVector(up,(b+top)/2-height*(small?.19:.035))
+      .addScaledVector(up,(b+top)/2-height*(small?.225:.055))
     if(instant){place(center,dir,height);return}
     tween={start:performance.now(),origin:controls.target.clone(),center,initial:viewHeight(),height,dir}
   }
   function fold(){
     tween=null
+    hideTip()
     update()
     if(focused)localView(focused,true,cameraDir())
     else reset()
@@ -229,7 +269,9 @@ export function createAtlas({nodes,edges,families,state:s,select}){
     c.setTransform(2,0,0,2,0,0)
     c.clearRect(0,0,108,100)
     const inv=camera.quaternion.clone().invert()
-    const dirs=[v(1,0,0),v(0,1,0),v(0,0,1)].map((p,i)=>({p:p.applyQuaternion(inv),i})).sort((a,b)=>a.p.z-b.p.z)
+    const protons=active==='neutron'&&!s.excess
+    const axes=active==='chart'?['N','Z','']:['X','Y',s.excess?'Δ':protons?'Z':'N']
+    const dirs=[v(1,0,0),v(0,1,0),v(0,0,protons?-1:1)].map((p,i)=>({p:p.applyQuaternion(inv),i})).sort((a,b)=>a.p.z-b.p.z)
     c.translate(54,50)
     c.lineWidth=1.6;c.textAlign='center';c.textBaseline='middle';c.font='bold 10px Inter'
     for(const {p,i} of dirs){
@@ -242,7 +284,7 @@ export function createAtlas({nodes,edges,families,state:s,select}){
       c.globalAlpha=1;c.beginPath();c.moveTo(0,0);c.lineTo(x,y);c.stroke()
       c.beginPath();c.arc(x,y,9,0,7);c.fill()
       c.fillStyle='#0c1521'
-      c.fillText((s.mix<.5?['N','Z','']:['X','Y',s.excess?'Δ':'N'])[i],x,y)
+      c.fillText(axes[i],x,y)
     }
   }
   const used=[]
@@ -251,23 +293,25 @@ export function createAtlas({nodes,edges,families,state:s,select}){
     ctx.textAlign='center';ctx.textBaseline='middle'
     const scale=h/viewHeight()
     for(const n of nodes)project(n.pos,n.screen)
-    if(s.grid&&abs(2*s.mix-1)>.45){
+    if(s.grid&&gridStrength>.45){
+      ctx.globalAlpha=min(1,(gridStrength-.45)*3)
       for(const {p,text,title} of ticks){
         const {x,y}=project(p)
         ctx.fillStyle=title?'#b1c0d2':'#8295ab'
         ctx.font=(title?'550 11px':'10px')+' Inter'
         ctx.fillText(text,x,y)
       }
+      ctx.globalAlpha=1
     }
     used.length=0
-    function label(n,text,focus){
+    function label(n,text,focus,closed=false){
       if(!n.visible&&!focus)return
       const p=n.screen
       if(abs(p.z)>1||p.x<6||p.x>w-6||p.y<5||p.y>h-5)return
       const x=p.x,y=p.y-scale*n.size*.62-(focus?16:11)
-      const gap=focus?58:clamp(280/scale,29,70)
-      if(used.some(q=>abs(q.x-x)<gap&&abs(q.y-y)<(focus?18:gap*.73)))return
-      used.push({x,y})
+      const gap=focus?58:closed?50:clamp(280/scale,active==='neutron'?42:29,70)
+      if(used.some(q=>abs(q.x-x)<max(gap,q.gap)&&abs(q.y-y)<(focus||closed?18:gap*.73)))return
+      used.push({x,y,gap})
       ctx.font=focus?'600 12px Inter':'550 11px Inter'
       if(focus){
         ctx.fillStyle='#0d1624ef'
@@ -275,7 +319,7 @@ export function createAtlas({nodes,edges,families,state:s,select}){
       }
       ctx.lineWidth=3.2;ctx.strokeStyle='#0a111def';ctx.lineJoin='round'
       ctx.strokeText(text,x,y)
-      ctx.fillStyle=focus?'#fff':'#d0dbea'
+      ctx.fillStyle=focus?'#fff':closed?'#67e5d4':'#d0dbea'
       ctx.fillText(text,x,y)
     }
     if(s.selected){
@@ -289,10 +333,18 @@ export function createAtlas({nodes,edges,families,state:s,select}){
         for(const n of nodes)if(n.related&&n!==s.selected)label(n,n.label,true)
       }
     }else if(s.symbols){
-      for(const n of families){
-        const anchor=n.visible?n:nodes.find(x=>x.z===n.z&&x.visible)
-        if(anchor)label(anchor,anchor.e.symbol,false)
+      const neutron=active==='neutron', key=neutron?'n':'z'
+      const groups=neutron?isotones:families
+      function stackLabel(n,closed){
+        const anchor=n.visible?n:nodes.find(x=>x[key]===n[key]&&x.visible)
+        if(!anchor)return
+        const text=neutron?'N='+n.n:closed?n.e.symbol+' · Z='+n.z:n.e.symbol
+        label(anchor,text,false,closed)
       }
+      // Give conventional closures first choice of label space.
+      const ends=closures[active]||[]
+      for(const n of groups)if(ends.includes(n[key]))stackLabel(n,true)
+      for(const n of groups)if(!ends.includes(n[key]))stackLabel(n,false)
     }
     axis()
   }
@@ -358,12 +410,13 @@ export function createAtlas({nodes,edges,families,state:s,select}){
   return {update,fold,fit:()=>fit(),reset,focus:n=>localView(n,false),
     reframe(){if(focused)localView(focused,true);else fit()},
     unfocus(){focused=tween=null},
-    zoom(k){tween=null;setHeight(viewHeight()/k)},
+    zoom(k){fitted=false;tween=null;setHeight(viewHeight()/k)},
     camera(p){
       const height=viewHeight(), dir=direction()
       camera=p?perspective:ortho
       controls.object=camera
-      place(controls.target,dir,height)
+      if(fitted)fit(dir)
+      else place(controls.target,dir,height)
     }
   }
 }

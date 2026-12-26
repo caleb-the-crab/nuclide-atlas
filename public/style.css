@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:68px 1fr 37px;background:var(--base);color:#eef4fc;font:13px Inter,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
-header,footer,nav,button,summary,label,.brand,#searchbox,footer div,.pair,#view,.ends,#fold,section div,.row{display:flex;align-items:center}
+header,footer,nav,button,summary,label,.brand,#searchbox,footer div,.pair,#view,.ends,.transport,section div,.row{display:flex;align-items:center}
 header,footer{padding:0 var(--edge);justify-content:space-between}
 header{border-bottom:1px solid var(--line);position:relative;z-index:10}
 .brand{font-size:20px;font-weight:630;letter-spacing:-.75px;gap:11px}
@@ -91,17 +91,29 @@ section span,#sizes{display:flex;align-items:center;gap:6px}
 #paths div{display:grid;grid-template-columns:repeat(3,max-content);gap:8px 13px;font-size:11px}
 .line{display:inline-block;width:14px;height:2px;position:relative;background:currentColor}
 .line:after{content:'';position:absolute;right:-1px;top:-2px;border:solid transparent;border-width:3px 0 3px 5px;border-left-color:currentColor}
-#fold{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:clamp(415px,37vw,555px);padding:15px 21px 15px 17px;gap:18px}
+#fold{position:absolute;bottom:var(--edge);left:50%;transform:translateX(-50%);width:clamp(440px,38vw,544px);padding:12px 15px 14px}
+#layouts{display:grid;grid-template-columns:1fr 1fr 1fr 1.44fr;gap:3px;background:#0a121d;border-radius:8px;padding:3px}
+#layouts button{font-size:12px;font-weight:540;height:30px;gap:6px;border-radius:6px;white-space:nowrap}
+#layouts svg{width:15px;height:15px}
+#layouts [aria-pressed=true]{background:#18363b;color:var(--mint);box-shadow:inset 0 0 0 1px #315654}
+.transport{gap:16px;margin:13px 3px 0}
 #play{width:38px;height:38px;border-radius:50%;background:var(--mint);color:#0b222a}
 #play:hover{background:#98fff0}
 #play svg{width:15px;fill:currentColor;margin-left:2px}
-#fold>div{flex:1}
+.scrubber{flex:1;min-width:0}
 .ends{justify-content:space-between}
-.ends button{font-weight:540;font-size:12.5px;gap:7px}
+.ends button{height:20px;font-weight:540;font-size:12px;gap:7px}
 .ends button.active,.ends button:hover{color:var(--mint)}
-.ends output{color:#9aaabd;font-size:11px}
-#rail{margin:8px 5px 0;height:19px;position:relative}
+#mixval{width:36px;text-align:right;font-weight:550}
+#cycleStops{position:relative;height:20px}
+#cycleStops button{position:absolute;gap:4px;font-size:15px}
+#cycleStops span{font-size:11px}
+#cycleStops button:nth-child(2){left:33.333%;transform:translateX(-50%)}
+#cycleStops button:nth-child(3){left:66.667%;transform:translateX(-50%)}
+#cycleStops button:last-child{right:0}
+#rail{margin:5px 1px 0;height:19px;position:relative}
 #rail:after{content:'';position:absolute;bottom:0;left:0;width:100%;height:4px;background:repeating-linear-gradient(to right,#445261 0 1px,transparent 1px 5%);pointer-events:none;border-right:1px solid #445261}
+#fold.cycle #rail:after{height:6px;background:repeating-linear-gradient(to right,#8499ac 0 1px,transparent 1px calc(100% / 3));border-color:#8499ac}
 #mix{width:calc(100% + 12px);margin-left:-6px}
 #mix::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5.5px;box-shadow:0 0 0 3px #67e5d424,0 0 12px #67e5d445}
 footer{border-top:1px solid #202936;color:#8999ae;font-size:11.5px}
@@ -128,24 +140,38 @@ dialog::backdrop{background:#04070caa;backdrop-filter:blur(5px)}
 a,.example{color:var(--mint);display:inline}
 @media(max-height:760px){:root{--edge:16px}body{grid-template-rows:56px 1fr 30px}summary{height:42px}label{min-height:31px}#legend{bottom:17px}section+section{margin-top:13px}#fold{bottom:16px}}
 @media(max-height:620px){#lifetime{display:none}#legend{bottom:10px}#axes{display:none}}
-@media(max-width:960px){:root{--edge:13px}#dock{width:203px}#fold{left:56%;width:380px}footer div:last-child{font-size:10px}#paths div{grid-template-columns:repeat(2,max-content)}}
+@media(max-width:1180px){#inspect{max-height:calc(100% - 187px - var(--edge)*2)}}
+@media(max-width:1000px){:root{--edge:13px}#dock{width:203px;max-height:calc(100% - 157px)}#fold{left:56%;width:408px}footer div:last-child{font-size:10px}#paths div{grid-template-columns:repeat(2,max-content)}}
 @media(max-width:760px){
 body{grid-template-rows:56px 1fr 30px}
 .brand{font-size:0;gap:0}.brand img{width:30px}
 nav{gap:4px}nav b,nav span,footer div:last-child,kbd,#axes,#camera span,#camera svg:last-child,#lifetime{display:none}
 #searchbox{width:calc(100% - 145px);left:55px;transform:none;padding:0 8px;font-size:12px;height:35px;gap:4px}
 #results{width:min(85vw,350px);left:-36px}
-#dock{width:207px;max-height:calc(100% - 112px)}
+#dock{width:207px;max-height:calc(100% - 146px)}
 #dock:not(:has(details[open])){width:auto;display:flex}
 #dock:not(:has(details[open])) summary{font-size:0;gap:0;padding:0 12px;height:37px}
 #dock:not(:has(details[open])) summary:after{display:none}
 #dock:not(:has(details[open])) details{border:none}
 #camera{width:37px;padding:0}
 #camMenu{left:auto;min-width:145px}
-#fold{left:50%;width:calc(100% - 26px);max-width:430px;padding:12px;gap:12px;bottom:12px}
+#fold{left:50%;width:calc(100% - 24px);max-width:430px;padding:9px 10px 12px;bottom:12px}
+#layouts{gap:1px;padding:2px}
+#layouts button{font-size:11px;gap:4px}
+.transport{gap:12px;margin:10px 2px 0}
+#play{width:34px;height:34px}
+#mixval{width:32px;font-size:11px}
 .ends button{font-size:11px;gap:4px}.ends button svg{width:14px}
-#legend{bottom:98px;left:15px}#legend h3{font-size:9px;margin-bottom:6px}
+#legend{bottom:138px;left:15px}#legend h3{font-size:9px;margin-bottom:6px}
 #paths div{grid-template-columns:repeat(3,max-content)}
-#inspect{top:auto;bottom:92px;max-height:38%;width:min(302px,92vw);z-index:5}
+#inspect{top:auto;bottom:134px;max-height:min(38%,100% - 200px);width:min(302px,92vw);z-index:5}
 footer{justify-content:center}
 }
+@media(max-width:390px){
+#layouts button{font-size:10.5px}
+#layouts svg,.ends svg{display:none}
+.transport{gap:9px}
+#cycleStops button{gap:2px;font-size:13px}
+#cycleStops span{font-size:10px}
+}
+@media(max-height:510px){#legend{display:none}}

@@ -1,10 +1,12 @@
 import {createElement, BookOpen, Maximize, Search, Layers, Box, MoveUpRight, Type,
   Grid3x3, Waypoints, ListFilter, SlidersHorizontal, ChevronDown, RotateCcw, Plus,
-  Minus, Scan, Play, Pause, ChartNoAxesCombined, Boxes, Mouse, X} from 'lucide'
+  Minus, Scan, Play, Pause, ChartNoAxesCombined, Boxes, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
+import {closures,shells,viewAt} from './layout.js'
+import {createTransform} from './transform.js'
 
 const icons={BookOpen,Maximize,Search,Layers,Box,MoveUpRight,Type,Grid3x3,Waypoints,
-  ListFilter,SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,ChartNoAxesCombined,Boxes,Mouse,X}
+  ListFilter,SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,ChartNoAxesCombined,Boxes,Mouse,Orbit,X}
 const $=id=>document.getElementById(id)
 const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
@@ -35,14 +37,19 @@ async function init(){
       child.parents.push(edge)
     }
   }
-  const families=elements.slice(1).map((e,i)=>{
-    const family=nodes.filter(n=>n.z===i+1)
+  function representatives(key){
     // Prefer a naturally abundant isotope, then longest known lifetime.
     const rank=n=>n.abundance?1000+Number(n.abundance):n.stable?500:Math.log10(n.t||1e-30)
-    return family.sort((a,b)=>rank(b)-rank(a))[0]
-  })
-  const state={mix:1,selected:null,modes:new Set(Object.keys(modes))}
-  const atlas=createAtlas({nodes,edges,families,state,select})
+    const best=new Map()
+    for(const n of nodes){
+      const current=best.get(n[key])
+      if(!current||rank(n)>rank(current))best.set(n[key],n)
+    }
+    return [...best.values()].sort((a,b)=>a[key]-b[key])
+  }
+  const families=representatives('z'),isotones=representatives('n')
+  const state={view:viewAt('electron',100),selected:null,modes:new Set(Object.keys(modes))}
+  const atlas=createAtlas({nodes,edges,families,isotones,state,select})
   $('loading').hidden=true
   document.querySelector('#blocks div').innerHTML=Object.entries(blocks).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('')
   $('sizes').innerHTML=[3,5,7,9,12].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
@@ -108,7 +115,7 @@ async function init(){
   }
   all('#dock input, #appearance select').forEach(input=>input.oninput=()=>{
     sync()
-    if(input.id==='depth'||input.id==='spacing')atlas.reframe()
+    if(['depth','spacing','grid'].includes(input.id))atlas.reframe()
   })
   $('only').onclick=()=>{
     $('cubes').checked=!state.cubes&&state.arrows
@@ -119,47 +126,52 @@ async function init(){
     if(el.open && (mobile()||innerHeight<790))for(const other of all('#dock details'))if(el!==other)other.open=false
     if(el.open)requestAnimationFrame(()=>{if(el.getBoundingClientRect().bottom>$('dock').getBoundingClientRect().bottom)$('dock').scrollTop=el.offsetTop})
   })
-  let animation
-  function setMix(v){
-    state.mix=Math.min(1,Math.max(0,v))
-    $('mix').value=state.mix*100
-    $('mixval').textContent=Math.round(state.mix*100)+'%'
-    $('flat').classList.toggle('active',v<.5)
-    $('table').classList.toggle('active',v>=.5)
-    range($('mix'))
-    atlas.fold()
-  }
-  function stop(){
-    cancelAnimationFrame(animation)
-    animation=null
-    $('play').replaceChildren(createElement(Play))
-    $('play').title='Animate transformation'
-  }
-  function animate(goal,speed=1.1){
-    stop()
-    const start=state.mix, time=performance.now(), duration=Math.max(250,Math.abs(goal-start)*speed*1000)
-    if(start===goal)return
-    $('play').replaceChildren(createElement(Pause))
-    $('play').title='Pause transformation'
-    function frame(now){
-      const frac=Math.min(1,(now-time)/duration)
-      setMix(start+(goal-start)*(.5-.5*Math.cos(Math.PI*frac)))
-      if(frac<1)animation=requestAnimationFrame(frame)
-      else stop()
+  const slider=$('mix'), play=$('play')
+  const layouts=all('#layouts button'), stops=all('#cycleStops button')
+  let currentMode,playing=false
+  const transform=createTransform(({mode,value,view,playing:running})=>{
+    const cycle=mode==='cycle'
+    if(mode!==currentMode){
+      layouts.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+      $('fold').classList.toggle('cycle',cycle)
+      $('directStops').hidden=cycle
+      $('cycleStops').hidden=!cycle
+      $('depth').options[0].text=cycle?'Count (N or Z)':mode==='neutron'?'Protons (Z)':'Neutrons (N)'
+      slider.max=cycle?360:100
+      slider.step=cycle?1:.1
+      slider.setAttribute('aria-label',cycle?'Rotate through electron, proton and neutron tables':'Fold into '+mode+' table')
     }
-    animation=requestAnimationFrame(frame)
-  }
-  $('mix').oninput=()=>{stop();setMix(+$('mix').value/100)}
-  $('flat').onclick=()=>animate(0)
-  $('table').onclick=()=>animate(1)
-  let goal=0
-  $('play').onclick=()=>{
-    if(animation)return stop()
-    if(state.mix===1)goal=0
-    if(state.mix===0)goal=1
-    animate(goal,6)
-  }
-  $('reset').onclick=()=>{stop();select(null);atlas.reset()}
+    if(mode!==currentMode||running!==playing){
+      currentMode=mode
+      playing=running
+      play.replaceChildren(createElement(playing?Pause:Play))
+      play.title=cycle?(playing?'Pause rotation':'Play continuous rotation'):(playing?'Pause transformation':'Animate transformation')
+    }
+    slider.value=value
+    range(slider)
+    const readout=Math.round(value)+(cycle?'°':'%')
+    $('mixval').textContent=readout
+    if(cycle){
+      const nearest=Math.round(value/120)
+      stops.forEach((b,i)=>b.classList.toggle('active',i===nearest))
+      slider.setAttribute('aria-valuetext',readout+', nearest to '+shells[nearest%3]+' shells')
+    }else{
+      $('flat').classList.toggle('active',value<50)
+      $('table').classList.toggle('active',value>=50)
+      slider.setAttribute('aria-valuetext',readout+' toward the '+mode+' table')
+    }
+    const label=view.neutron>.5?'Neutron labels':'Element labels'
+    if($('labelType').textContent!==label)$('labelType').textContent=label
+    state.view=view
+    atlas.fold()
+  })
+  layouts.forEach(b=>b.onclick=()=>transform.choose(b.dataset.mode))
+  stops.forEach(b=>b.onclick=()=>transform.go(+b.dataset.angle))
+  slider.oninput=()=>transform.seek(+slider.value)
+  $('flat').onclick=()=>transform.go(0)
+  $('table').onclick=()=>transform.go(100)
+  play.onclick=transform.toggle
+  $('reset').onclick=()=>{transform.stop();select(null);atlas.reset()}
   $('fit').onclick=atlas.fit
   $('zoomIn').onclick=()=>atlas.zoom(1.35)
   $('zoomOut').onclick=()=>atlas.zoom(1/1.35)
@@ -188,11 +200,14 @@ async function init(){
       return '<'+tag+' class="edge" data-id="'+(other?.id??'')+'">'+line(kind)+'<strong>'+title+'</strong><span>'+prob+'</span><small>'+info+'</small></'+tag+'>'
     }
     const config=n.e.config.replace(/([spdf])(\d+)/g,'$1<sup>$2</sup>')
+    const closed=[closures.proton.includes(n.z)&&'Z = '+n.z,closures.neutron.includes(n.n)&&'N = '+n.n].filter(Boolean)
     $('inspect').innerHTML=`
       <button id="close" class="close" title="Close selection"></button>
       <div class="row"><div class="tile" style="color:${n.color}">${n.z}<strong>${n.e.symbol}</strong></div>
         <div><h2>${n.e.name}-${n.a}</h2><small>${n.e.block}-block · Period ${n.e.period}</small></div></div>
-      <dl><dt>Protons / Neutrons</dt><dd>${n.z} / ${n.n}</dd><dt>Electrons</dt><dd>${config}</dd>
+      <dl><dt>Protons / Neutrons</dt><dd>${n.z} / ${n.n}</dd>
+        ${closed.length?'<dt>Shell closures</dt><dd>'+closed.join(' · ')+'</dd>':''}
+        <dt>Electrons</dt><dd>${config}</dd>
         <dt>Half-life</dt><dd>${n.life}</dd>${n.abundance?'<dt>Abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
       ${!n.visible?'<p>Hidden by half-life filter</p>':''}
       <h3>Decay branches</h3>
@@ -270,7 +285,7 @@ async function init(){
     }
   })
   sync()
-  setMix(1)
+  transform.seek(100)
 }
 init().catch(err=>{
   console.error(err)
