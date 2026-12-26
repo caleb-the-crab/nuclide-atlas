@@ -1,6 +1,6 @@
 # Nuclide Atlas
 
-An offline-capable static Three.js viewer for 3,402 ground-state records across 118 elements. It requires a browser with WebGL 2. The built site, data, font, and licenses are in `public/`. No CDN or backend is needed.
+An offline-capable static Three.js viewer for 3,402 ground-state records across 118 elements. It requires a browser with WebGL 2. The built site, data, fonts, and licenses are in `public/`. No CDN or backend is needed.
 
 ## Run and publish
 
@@ -18,14 +18,16 @@ Choose **Electrons**, **Protons** or **Neutrons** above the slider. Drag from th
 | Protons | 1–2, 3–8, 9–20, 21–28, 29–50, 51–82, 83+ | Proton count Z | Neutrons (N) |
 | Neutrons | 0–2, 3–8, 9–20, 21–28, 29–50, 51–82, 83–126, 127+ | Neutron count N | Protons (Z) |
 
-Completed nuclear rows align at their rightmost column. Mint labels identify the [conventional nuclear shell closures](https://physics.aps.org/articles/v2/18). These counts provide a reference even where shell gaps change. The final rows start at the left and stay open. Hydrogen-1 has its own N = 0 position before N = 1. Try Pb-208 to see both Z = 82 and N = 126 in the inspector.
+The orbital block key shows the same 32 columns as the electron table. Hover over a cube or select a nuclide to locate its element in the key. On small screens, use the legend button beside Appearance.
+
+Completed nuclear rows align at their rightmost column. Orange labels identify the [conventional nuclear shell closures](https://physics.aps.org/articles/v2/18). These counts provide a reference even where shell gaps change. The final rows start at the left and stay open. Hydrogen-1 has its own N = 0 position before N = 1. Try Pb-208 to see both Z = 82 and N = 126 in the inspector.
 
 Choose **Triply periodic** to rotate through electrons (0°), protons (120°), neutrons (240°) and electrons again (360°). The loop starts at the selected table. Click any stop, scrub in either direction, or press play for a continuous 18-second revolution. Press pause to hold any intermediate view.
 
 ## Rebuild
 
 - Run `python -X utf8 tools/prepare.py` with Python 3.10+ to regenerate `public/data.json` and run the scientific checks. It uses the standard library and reuses the three inputs in `raw/`. Move an input aside to download it again. LiveChart can change between extractions.
-- Run `npm ci` then `npm run build` with Node 22 to rebuild `public/app.js` from `src/`. HTML and CSS are served directly. Three.js and Lucide are bundled. The checked-in Inter Latin variable font is from @fontsource-variable/inter.
+- Run `npm ci` then `npm run build` with Node 22 to rebuild `public/app.js` from `src/`. HTML and CSS are served directly. Three.js and Lucide are bundled. The checked-in Latin fonts are Archivo (variable weight and width) from `@fontsource-variable/archivo` and IBM Plex Mono (500) from `@fontsource/ibm-plex-mono`.
 - Run `npm test` to check row boundaries, stacks, chart and table endpoints, rotation and playback against the bundled data.
 
 ## Sources and interpretation

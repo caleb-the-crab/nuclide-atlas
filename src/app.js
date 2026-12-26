@@ -1,22 +1,33 @@
-import {createElement, BookOpen, Maximize, Search, Layers, Box, MoveUpRight, Type,
-  Grid3x3, Waypoints, ListFilter, SlidersHorizontal, ChevronDown, RotateCcw, Plus,
-  Minus, Scan, Play, Pause, ChartNoAxesCombined, Boxes, Mouse, Orbit, X} from 'lucide'
+import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListFilter,
+  SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
+  ChartNoAxesColumn, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
 import {closures,shells,viewAt} from './layout.js'
 import {createTransform} from './transform.js'
 
-const icons={BookOpen,Maximize,Search,Layers,Box,MoveUpRight,Type,Grid3x3,Waypoints,
-  ListFilter,SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,ChartNoAxesCombined,Boxes,Mouse,Orbit,X}
+const icons={BookOpen,Maximize,Search,Layers,Box,Waypoints,ListFilter,
+  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,ChartNoAxesColumn,Mouse,Orbit,X}
 const $=id=>document.getElementById(id)
 const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
-const blocks={s:'#ff8878',p:'#52dfce',d:'#839eff',f:'#ffbe61'}
-const modes={'α':'#ffae54','β−':'#56bbff','EC / β+':'#fb83bc','β+':'#ff765b','EC':'#bd98ff','Other':'#b6db88'}
+const blocks={s:'#ff8068',p:'#ffcf73',d:'#83bff1',f:'#90d3a8'}
+const modes={'α':'#ffd05b','β−':'#76caff','EC / β+':'#ee95b7','β+':'#ff795c','EC':'#bcadff','Other':'#a5d78d'}
 const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC'}[m]||'Other')
 const line=m=>'<i class="line" style="color:'+modes[m]+'"></i>'
 const str=n=>n.toLocaleString('en-US')
-const mobile=()=>innerWidth<=760
-if(mobile()) $('layers').open=false
+const compact=matchMedia('(max-width: 800px), (max-height: 490px)')
+const portrait=matchMedia('(max-width: 530px) and (min-height: 720px) and (max-aspect-ratio: 2/3)')
+const sections=all('#dock details')
+function arrangeDock(){
+  const pinned=portrait.matches&&$('inspect').hidden
+  $('legend').classList.toggle('pinned',pinned)
+  $('legend').open=!compact.matches||pinned
+  $('layers').open=!compact.matches
+  $('filters').open=$('appearance').open=false
+}
+compact.addEventListener('change',arrangeDock)
+portrait.addEventListener('change',arrangeDock)
+arrangeDock()
 
 async function init(){
   const res=await fetch('data.json')
@@ -49,10 +60,29 @@ async function init(){
   }
   const families=representatives('z'),isotones=representatives('n')
   const state={view:viewAt('electron',100),selected:null,modes:new Set(Object.keys(modes))}
-  const atlas=createAtlas({nodes,edges,families,isotones,state,select})
+  // Use the same 32-column coordinates as the electron view for the key.
+  const keyTable=$('keyTable')
+  const cells=elements.map(e=>{
+    if(!e)return null
+    const cell=document.createElement('i')
+    cell.style.gridArea=e.period+' / '+e.col
+    cell.style.backgroundColor=blocks[e.block]
+    keyTable.append(cell)
+    return cell
+  })
+  let marked
+  function locate(n){
+    const next=cells[n?.z]
+    if(next===marked)return
+    marked?.classList.remove('marked')
+    next?.classList.add('marked')
+    keyTable.dataset.label=n?n.z+' '+n.e.symbol:''
+    marked=next
+  }
+  const atlas=createAtlas({nodes,edges,families,isotones,state,select,locate})
   $('loading').hidden=true
-  document.querySelector('#blocks div').innerHTML=Object.entries(blocks).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('')
-  $('sizes').innerHTML=[3,5,7,9,12].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
+  $('blockKey').innerHTML=Object.entries(blocks).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('')
+  $('sizes').innerHTML=[3,5,7,9,12,15].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
   for(const k of Object.keys(modes)){
     const btn=document.createElement('button')
     btn.innerHTML=line(k)+k
@@ -99,7 +129,6 @@ async function init(){
     $('only').setAttribute('aria-pressed',!state.cubes && state.arrows)
     $('blocks').hidden=!state.cubes||state.neutral
     $('lifetime').hidden=!state.cubes
-    $('paths').hidden=!state.arrows
     const min=+$('from').value, max=+$('to').value, cutoff=+$('branch').value
     const limited=min>0||max<Infinity
     $('filterMark').hidden=!limited && cutoff===0 && state.modes.size===6
@@ -110,6 +139,8 @@ async function init(){
     $('ncount').textContent=str(state.cubes?nodes.filter(n=>n.visible).length:0)
     $('acount').textContent=str(edges.filter(e=>e.visible).length)
     all('#paths span').forEach((s,i)=>s.hidden=!state.modes.has(Object.keys(modes)[i]))
+    $('paths').hidden=!state.arrows||!state.modes.size
+    $('legend').hidden=$('lifetime').hidden&&$('paths').hidden
     if(state.selected)inspect(state.selected)
     atlas.update()
   }
@@ -122,10 +153,20 @@ async function init(){
     $('arrows').checked=true
     sync()
   }
-  all('#dock details').forEach(el=>el.ontoggle=()=>{
-    if(el.open && (mobile()||innerHeight<790))for(const other of all('#dock details'))if(el!==other)other.open=false
-    if(el.open)requestAnimationFrame(()=>{if(el.getBoundingClientRect().bottom>$('dock').getBoundingClientRect().bottom)$('dock').scrollTop=el.offsetTop})
-  })
+  const dismissDock=()=>{
+    if(!compact.matches)return
+    for(const el of sections)if(!el.classList.contains('pinned'))el.open=false
+  }
+  for(const el of sections)el.ontoggle=()=>{
+    if(!el.open)return
+    if(!el.classList.contains('pinned')){
+      for(const other of sections){
+        if(el===other||other.classList.contains('pinned'))continue
+        if(compact.matches||(innerHeight<870&&el.id!=='legend'&&other.id!=='legend'))other.open=false
+      }
+    }
+    if(!compact.matches&&el.id!=='legend')el.scrollIntoView({block:'nearest'})
+  }
   const slider=$('mix'), play=$('play')
   const layouts=all('#layouts button'), stops=all('#cycleStops button')
   let currentMode,playing=false
@@ -221,11 +262,14 @@ async function init(){
     all('button.edge').forEach(btn=>btn.onclick=()=>select(nodes[btn.dataset.id],true))
   }
   function select(n,focus=false){
+    const switchingPanel=Boolean(n)!==Boolean(state.selected)
     state.selected=n
+    locate(n)
     $('inspect').hidden=!n
     $('tools').hidden=!!n
+    if(portrait.matches&&switchingPanel)arrangeDock()
     if(n){
-      if(mobile())all('#dock details').forEach(el=>el.open=false)
+      dismissDock()
       inspect(n)
       $('inspect').scrollTop=0
     }
@@ -270,6 +314,7 @@ async function init(){
   all('.example').forEach(b=>b.onclick=()=>{dialog.close();choose(nodes.find(n=>n.label===b.textContent))})
   $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
   document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('#dock'))dismissDock()
     if(!e.target.closest('#searchbox'))results.hidden=true
     if(!e.target.closest('#view'))$('camMenu').hidden=true
   })
@@ -278,6 +323,7 @@ async function init(){
     if(e.key==='Escape'){
       if(!results.hidden){results.hidden=true;search.blur()}
       else if(!$('camMenu').hidden)$('camMenu').hidden=true
+      else if(compact.matches&&sections.some(el=>el.open&&!el.classList.contains('pinned')))dismissDock()
       else select(null)
     }else if(e.target!==search){
       if(e.key==='/'){e.preventDefault();search.focus()}
