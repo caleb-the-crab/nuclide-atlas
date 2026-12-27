@@ -24,7 +24,6 @@ export function createCameraDirection(){
     }
     const fold=1-view.chart
     previous=new T.Spherical().setFromCartesianCoords(-.87*fold,.43*fold,1)
-    previous.theta+=view.angle
     const orbit=new T.Spherical(1,previous.phi+polar,previous.theta+azimuth)
     expected=v().setFromSpherical(orbit.makeSafe())
     return expected
@@ -300,9 +299,10 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     c.setTransform(2,0,0,2,0,0)
     c.clearRect(0,0,108,100)
     const inv=camera.quaternion.clone().invert()
-    const protons=active==='neutron'&&!s.excess
-    const axes=active==='chart'?['N','Z','']:['X','Y',s.excess?'Δ':protons?'Z':'N']
-    const dirs=[v(1,0,0),v(0,1,0),v(0,0,protons?-1:1)].map((p,i)=>({p:p.applyQuaternion(inv),i})).sort((a,b)=>a.p.z-b.p.z)
+    // Proton count decreases along positive depth. Keep the basis fixed.
+    const depth=s.excess?'Δ':active==='neutron'?'−Z':'N'
+    const axes=active==='chart'?['N','Z','']:['X','Y',depth]
+    const dirs=[v(1,0,0),v(0,1,0),v(0,0,1)].map((p,i)=>({p:p.applyQuaternion(inv),i})).sort((a,b)=>a.p.z-b.p.z)
     c.translate(54,50)
     c.lineWidth=1.5;c.textAlign='center';c.textBaseline='middle';c.font='500 12px "IBM Plex Mono",monospace'
     for(const {p,i} of dirs){

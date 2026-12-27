@@ -75,7 +75,7 @@ test('one revolution goes through the three exact tables and returns to the same
   for(let angle=0;angle<360;angle++){
     const a=viewAt('cycle',angle),b=viewAt('cycle',angle+1)
     for(const kind of shells)assert.ok(Math.abs(a[kind]-b[kind])<.014)
-    assert.ok(Math.abs(Math.cos(b.angle-a.angle)-Math.cos(Math.PI/180))<1e-12)
+    assert.ok(Math.abs(a.electron+a.proton+a.neutron-1)<1e-12)
   }
 })
 

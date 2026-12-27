@@ -4,6 +4,8 @@ An offline-capable static Three.js viewer for 3,402 ground-state records across 
 
 ## Run and publish
 
+For the live VPS, see the [personal deployment guide](DEPLOY.md) for publishing GitHub `main`, checking the live version and rolling back.
+
 From the repository root run `python -m http.server 4173 --bind 127.0.0.1 --directory public` and open [the atlas](http://127.0.0.1:4173/). Use HTTP so the browser can load the JSON. Publish the contents of `public/` together, including the licenses, at any static hosting path.
 
 Drag to orbit, right-drag to pan and scroll to zoom. Click a cube or press / to search. Try K-40 and U-238. Follow links in the inspector, press R to reset the camera, or use the play button to animate the fold. Element queries offer the most abundant isotope when available, then a stable or long-lived representative.

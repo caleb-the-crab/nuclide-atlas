@@ -59,7 +59,7 @@ export function createLayouts(nodes){
 // The same points drive direct folds, the three segments of the loop,
 // and transitions between modes (including partially folded tables).
 export function viewAt(mode,value){
-  const view={chart:0,electron:0,proton:0,neutron:0,angle:0}
+  const view={chart:0,electron:0,proton:0,neutron:0}
   if(mode!=='cycle'){
     view[mode]=value/100
     view.chart=1-view[mode]
@@ -69,15 +69,12 @@ export function viewAt(mode,value){
   const t=.5-.5*Math.cos(Math.PI*(phase-i))
   view[shells[i]]=1-t
   view[shells[(i+1)%3]]=t
-  view.angle=phase*2*Math.PI/3
   return view
 }
 
 export function blendViews(a,b,t){
   const view={}
   for(const key of ['chart',...shells])view[key]=a[key]+(b[key]-a[key])*t
-  const delta=b.angle-a.angle
-  view.angle=a.angle+Math.atan2(Math.sin(delta),Math.cos(delta))*t
   return view
 }
 
