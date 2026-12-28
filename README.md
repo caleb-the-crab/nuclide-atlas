@@ -1,47 +1,66 @@
 # Nuclide Atlas
 
-An offline-capable static Three.js viewer for 3,402 ground-state records across 118 elements. It requires a browser with WebGL 2. The built site, data, fonts, and licenses are in `public/`. No CDN or backend is needed.
+Why can carbon-14 decay into nitrogen-14 while carbon-12 stays stable? Explore that question in a 3D chart of **3,402 ground-state records across 118 elements**. Each cube represents a *nuclide*, identified here by the numbers of protons and neutrons in its nucleus. Follow an arrow to see how radioactive decay changes those counts, or fold the chart into the periodic table to see which nuclides belong to the same element.
 
-## Run and publish
+## Run the atlas locally
 
-For the live VPS, see the [personal deployment guide](DEPLOY.md) for publishing GitHub `main`, checking the live version and rolling back.
+Download and unpack the repository or clone it with Git. From the folder containing this README, run the following command with Python 3.
 
-From the repository root run `python -m http.server 4173 --bind 127.0.0.1 --directory public` and open [the atlas](http://127.0.0.1:4173/). Use HTTP so the browser can load the JSON. Publish the contents of `public/` together, including the licenses, at any static hosting path.
+```sh
+python -m http.server 4173 --bind 127.0.0.1 --directory public
+```
 
-Drag to orbit, right-drag to pan and scroll to zoom. Click a cube or press / to search. Try K-40 and U-238. Follow links in the inspector, press R to reset the camera, or use the play button to animate the fold. Element queries offer the most abundant isotope when available, then a stable or long-lived representative.
+Use `python3` or `py` if that is the name of your Python launcher. Open [the local atlas](http://127.0.0.1:4173/) in a browser with WebGL 2. Leave the terminal open while exploring and press **Ctrl+C** to stop the server.
 
-## Switching tables
+The [public](public/) folder includes the app, data, fonts and licences. Serving it over HTTP lets the browser load the data. You can explore offline without installing JavaScript packages. External reading links need an internet connection.
 
-Choose **Electrons**, **Protons** or **Neutrons** above the slider. Drag from the Segrè chart at 0% to the chosen table at 100%, or click either endpoint. Switching tables preserves the fold percentage. The same nuclides, selection, filters and decay paths travel with the fold.
+## Follow one decay
 
-| Table | Rows | Each stack shares | Default depth |
-| --- | --- | --- | --- |
-| Electrons | Seven chemical periods across 32 columns | Element (Z) | Neutrons (N) |
-| Protons | 1–2, 3–8, 9–20, 21–28, 29–50, 51–82, 83+ | Proton count Z | Neutrons (N) |
-| Neutrons | 0–2, 3–8, 9–20, 21–28, 29–50, 51–82, 83–126, 127+ | Neutron count N | Protons (Z) |
+1. Select **Segrè chart** at the left end of the slider. The horizontal axis counts neutrons (**N**) and the vertical axis counts protons (**Z**). The proton count is the atomic number and identifies the element.
+2. Press **/** and search for **C-14**. Carbon has 6 protons. The 14 is its **mass number**, the total number of protons and neutrons, so it has 14 − 6 = 8 neutrons. Compare **C-12**. These two [isotopes](https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism) share Z but differ in N.
+3. Return to **C-14** and follow **β− → N-14**. In this *beta minus* decay, a neutron changes into a proton, emitting an electron and an electron antineutrino. The daughter, nitrogen-14, has 7 protons and 7 neutrons. The arrow goes one square left and one up. The element changes, but **A = Z + N** stays 14.
 
-The orbital block key shows the same 32 columns as the electron table. Hover over a cube or select a nuclide to locate its element in the key. On small screens, use the legend button beside Appearance.
+The key to the opening question is energy. A neutral C-14 atom has slightly more mass than a neutral N-14 atom. That difference makes about 156.5 keV of energy available for decay. For C-12 to become N-12, it would have to *gain* energy. You can check both mass differences in the [LiveChart data](raw/iaea.csv) under `qbm`, the energy available for beta minus decay in kiloelectronvolts.
 
-Completed nuclear rows align at their rightmost column. Orange labels identify the [conventional nuclear shell closures](https://physics.aps.org/articles/v2/18). These counts provide a reference even where shell gaps change. The final rows start at the left and stay open. Hydrogen-1 has its own N = 0 position before N = 1. Try Pb-208 to see both Z = 82 and N = 126 in the inspector.
+Select any cube to see its direct parents and follow successive daughters. Drag to rotate, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger, pan with two or pinch to zoom. Press **R** to clear the selection and reset the view. **Guide** includes examples you can open in the atlas.
 
-Choose **Triply periodic** to rotate through electrons (0°), protons (120°), neutrons (240°) and electrons again (360°). The loop starts at the selected table. Click any stop, scrub in either direction, or press play for a continuous 18-second revolution. Press pause to hold any intermediate view.
+## Predict where the next arrow will land
 
-## Rebuild
+With the chart facing you, try predicting the daughter before you select a branch.
 
-- Run `python -X utf8 tools/prepare.py` with Python 3.10+ to regenerate `public/data.json` and run the scientific checks. It uses the standard library and reuses the three inputs in `raw/`. Move an input aside to download it again. LiveChart can change between extractions.
-- Run `npm ci` then `npm run build` with Node 22 to rebuild `public/app.js` from `src/`. HTML and CSS are served directly. Three.js and Lucide are bundled. The checked-in Latin fonts are Archivo (variable weight and width) from `@fontsource-variable/archivo` and IBM Plex Mono (500) from `@fontsource/ibm-plex-mono`.
-- Run `npm test` to check row boundaries, stacks, chart and table endpoints, rotation and playback against the bundled data.
+| Start with | What happens in the nucleus? | Change on the chart |
+| --- | --- | --- |
+| **U-238** · [alpha decay](https://www.nndc.bnl.gov/nudat3/guide/alphadecay.html) (α) | A helium-4 nucleus carries away two protons and two neutrons. | Two left, two down to **Th-234** |
+| **Na-22** · [positron emission](https://www.nndc.bnl.gov/nudat3/guide/betadecay.html) (β+) | A proton changes into a neutron, emitting a positron and an electron neutrino. | One right, one down to **Ne-22** |
+| **Na-22** · electron capture (EC) | A proton captures an atomic electron, forming a neutron and an electron neutrino. | The same step to **Ne-22** |
 
-## Sources and interpretation
+**How long?** Cube size increases with [half-life](https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay). In a large sample of C-14, about half the original C-14 nuclei remain after 5,700 years and a quarter after 11,400 years. The decay time of any one nucleus is unpredictable. The largest cubes are labelled stable. A wireframe cube means the half-life is unknown.
 
-- F. G. Kondev et al., [NUBASE2020](https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf), Chinese Physics C 45, 030001 (2021). [Fixed-width table](https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt). Ground states with discovery years provide primary half-lives and modes.
-- [IAEA LiveChart](https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html), ENSDF and AME2020, ground_states export dated 2023-10-18. Supplements the table with additional entries, masses and natural abundances. Some supplementary records are sparse or tentative. This is a snapshot, not a discovery census. Only Z ≥ 1 is included. Isomers and individual excited-state transitions are outside the model.
-- Ł. Mentel, [mendeleev-data](https://github.com/lmmentel/mendeleev-data/tree/665935bc115d1aaed8a8264ce4cb54c9be8b75f7), neutral configurations, periods and block assignments. La and Ac occupy group 3 followed by the integrated Ce–Lu and Th–Lr rows. He remains an s-block element. Configurations for the heaviest elements can be theoretical.
+**How often?** Search for **K-40**. Its natural abundance (0.0117%) describes the fraction of potassium atoms that are K-40 in the reference sample. Branch percentages describe what happens *when K-40 decays*. In this dataset, 89.28% lead to Ca-40 by β− decay and 10.72% to Ar-40 by EC or β+ combined.
 
-The chart uses (N, Z, 0). Each table uses (column, reversed row, depth), with constant offsets and spacing for display. Z increases in the opposite depth direction to N so exchanging the two counts keeps equal-mass nuclides separated during the rotation. Appearance can replace the default depth with neutron excess N − Z in every table. Orbital block colours follow the element throughout.
+**How much energy?** More opaque arrows generally indicate more probable branches. Wider arrows indicate a larger **Q value**, the energy available from the mass difference. The products share this energy. In a beta decay, the electron or positron can carry a range of energies. A dashed arrow means the atlas lacks a Q value or branch percentage.
 
-Cube side varies linearly with log time between display limits. Stable entries are largest. Limits and estimated lifetimes use the quoted value, including its qualifier in the inspector. Unknown lifetimes use wireframes and are excluded by numerical lifetime cuts. A year uses 365.25 days.
+## Compare the same nuclei in three tables
 
-Arrows connect residual nuclide identities. Ground-state Q in keV is derived from atomic mass excess differences less emitted particle masses expressed as mass excesses. Positron emission subtracts 1,021.9979 keV from capture Q. Combined EC / β+ uses capture Q for width and shows both budgets where possible. These are available energies, not particle line energies. Extrapolated masses and nonpositive differences do not supply Q. Width and opacity use square-root scales with visibility floors. Dashes indicate unknown energy or branching. Positive branch cuts exclude unknown intensities.
+Choose **Electrons**, **Protons** or **Neutrons**, then select **Periodic table** or drag the slider to 100%. The animation rearranges the same cubes. It does not simulate time passing.
 
-Measured EC and positron components replace their combined total when both are given. Known beta-delayed yields are subtracted from inclusive beta fractions. If a measured delayed intensity is unresolved, the residual fraction is unknown and the inspector notes the inclusive figure. Unobserved NUBASE modes marked with a bare question mark are excluded. Bounds, fission, ambiguous clusters and unavailable daughters have no arrow. Rounded intensities are retained without renormalization. Uncertainties are in the sources. K-40 splits 89.28% to Ca-40 and 10.72% to Ar-40. U-238 has a rounded 100% alpha branch to Th-234 at about 4.270 MeV alongside rare channels.
+| View | What determines a row? | What does a stack contain? |
+| --- | --- | --- |
+| Electrons | A period of the chemical periodic table | Isotopes with the same Z, ordered by N |
+| Protons | A range of proton counts ending at a conventional nuclear shell closure | Isotopes with the same Z, ordered by N |
+| Neutrons | A range of neutron counts ending at a conventional nuclear shell closure | [Isotones](https://www.nndc.bnl.gov/nudat3/guide/glossary.html) with the same N, ordered by Z |
+
+Cube colours follow the element’s [electron orbital block](https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations) in all three views. Choose **Triple periodic** and press play to cycle through the tables. Try keeping **Pb-208** selected. Its 82 protons and 126 neutrons both fill nuclear shells, so physicists call it *doubly magic*. The orange labels mark conventional magic numbers. [Shell gaps can change](https://physics.aps.org/articles/v2/18) in nuclei far from stability, and the last row in each nuclear table is open.
+
+## Check the evidence
+
+The atlas combines [NUBASE2020](https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf), an [IAEA LiveChart](https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html) snapshot and [mendeleev-data](https://github.com/lmmentel/mendeleev-data). It represents each nucleus in its lowest energy state. Some entries are tentative or incomplete. For excited states, gamma rays and evaluated uncertainties, look up the nuclide in [NuDat](https://www.nndc.bnl.gov/nudat3/).
+
+The [data and display notes](docs/data.md) explain which records enter the atlas, how it calculates Q and why some decays have no arrow.
+
+## Modify or share a copy
+
+- **Text and styles** live in [public/index.html](public/index.html) and [public/style.css](public/style.css). Refresh the browser after editing.
+- **JavaScript** lives in [src](src/). With Node.js 22, run `npm ci`, then `npm test` and `npm run build`. The build bundles Three.js and Lucide into `public/app.js`. Include that file when sharing changes. The bundled fonts are Archivo and IBM Plex Mono.
+- **Data** can be regenerated from the included [source files](raw/) with `python -X utf8 tools/prepare.py` (Python 3.10 or later). The script checks sample decays and writes `public/data.json`.
+- **Static hosting** only needs the contents of `public/`. Keep the files together, including the licences. The project code uses the [MIT licence](LICENSE.md).

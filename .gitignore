@@ -1,5 +1,7 @@
-.secrets/
 node_modules/
-test/
-tools/
-.gitattributes
+
+# Local publishing tools
+/tools/DEPLOY.md
+/tools/deploy.sh
+/tools/release.py
+/.gitattributes

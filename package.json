@@ -3,7 +3,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "deploy": "wsl.exe --exec bash tools/deploy.sh",
     "build": "esbuild src/app.js --bundle --minify --format=esm --outfile=public/app.js",
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory public",
     "data": "python -X utf8 tools/prepare.py"

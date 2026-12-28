@@ -13,6 +13,8 @@ const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
 const blocks={s:'#ff8068',p:'#ffcf73',d:'#83bff1',f:'#90d3a8'}
 const modes={'α':'#ffd05b','β−':'#76caff','EC / β+':'#ee95b7','β+':'#ff795c','EC':'#bcadff','Other':'#a5d78d'}
+const modeNames={'α':'Alpha decay','β−':'Beta minus decay','EC / β+':'Electron capture or positron emission',
+  'β+':'Positron emission','EC':'Electron capture','Other':'Other modes, including particle emission'}
 const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC'}[m]||'Other')
 const line=m=>'<i class="line" style="color:'+modes[m]+'"></i>'
 const str=n=>n.toLocaleString('en-US')
@@ -29,6 +31,17 @@ function arrangeDock(){
 compact.addEventListener('change',arrangeDock)
 portrait.addEventListener('change',arrangeDock)
 arrangeDock()
+
+const dialog=document.querySelector('dialog')
+$('guide').onclick=()=>dialog.showModal()
+document.querySelector('dialog .close').onclick=()=>dialog.close()
+function explainDecays(){
+  const section=$('decayGuide')
+  section.open=true
+  dialog.showModal()
+  section.querySelector('summary').focus()
+  section.scrollIntoView({block:'start'})
+}
 
 async function init(){
   const res=await fetch('data.json')
@@ -87,6 +100,8 @@ async function init(){
   for(const k of Object.keys(modes)){
     const btn=document.createElement('button')
     btn.innerHTML=line(k)+k
+    btn.title=modeNames[k]
+    btn.setAttribute('aria-label',k+' · '+modeNames[k])
     btn.setAttribute('aria-pressed',true)
     btn.onclick=()=>{
       if(!state.modes.delete(k))state.modes.add(k)
@@ -96,10 +111,11 @@ async function init(){
     $('modes').append(btn)
     const item=document.createElement('span')
     item.innerHTML=line(k)+k
+    item.title=modeNames[k]
     document.querySelector('#paths div').append(item)
   }
   const year=31557600
-  const times={'1 ns':1e-9,'1 µs':1e-6,'1 ms':.001,'1 s':1,'1 min':60,'1 h':3600,'1 d':86400,'1 y':year,'1 ky':1e3*year,'1 My':1e6*year,'1 Gy':1e9*year,'Stable':Infinity}
+  const times={'1 ns':1e-9,'1 µs':1e-6,'1 ms':.001,'1 s':1,'1 min':60,'1 h':3600,'1 d':86400,'1 yr':year,'1 kyr':1e3*year,'1 Myr':1e6*year,'1 Gyr':1e9*year,'Stable':Infinity}
   for(const id of ['from','to']){
     for(const [k,v] of Object.entries(id==='from'?{Any:0,...times}:{...times,Any:Infinity}))
       $(id).add(new Option(k,v))
@@ -229,36 +245,47 @@ async function init(){
   })
   function inspect(n){
     const display=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
-    const mev=q=>q<1?+(q.toPrecision(4))+' keV':+(q/1000).toPrecision(5)+' MeV'
+    const energy=q=>q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
     function edgeRow(e,incoming=false){
       const {mode,child,node,op,p,q,note,kind}=e
       const other=incoming?node:child, tag=other?'button':'div'
-      const title=display(mode)+(other?' '+(incoming?'←':'→')+' '+other.label:'')
+      const title=incoming?node.label+' via '+display(mode):display(mode)+(child?' → '+child.label:'')
       const prob=p==null?'Unknown':op.replace('<','&lt;')+p+'%'
-      let info=mode.includes('SF')?'Multiple products':q==null?'Q unknown':mode==='B+'?'Qᴇᴄ '+mev(q)+(q>1021.9979?' · Qβ+ '+mev(q-1021.9979):''):'Q '+mev(q)
-      if(note)info+=' · '+note
-      if(op==='>'||op==='<')info+=' · limit only'
-      if(!child&&!mode.includes('SF'))info+=' · no mapped daughter'
-      return '<'+tag+' class="edge" data-id="'+(other?.id??'')+'">'+line(kind)+'<strong>'+title+'</strong><span>'+prob+'</span><small>'+info+'</small></'+tag+'>'
+      // Always read counts from parent to daughter, including incoming branches.
+      const counts=child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
+      let info=mode.includes('SF')?'Multiple fission products':q==null?'Q unknown':'Q '+energy(q)
+      if(mode.startsWith('B+')&&q!=null){
+        info='Q<sub>EC</sub> '+energy(q)
+        if(q>1021.9979)info+=' · Q<sub>β+</sub> '+energy(q-1021.9979)
+      }
+      if(note)info+='<br>'+(note==='residual'?'Share excludes delayed branches':note.replace('inclusive ','Including delayed branches · '))
+      if(op==='>'||op==='<')info+='<br>Limit on branch percentage'
+      if(!child&&!mode.includes('SF'))info+=' · daughter unavailable'
+      return '<'+tag+' class="edge" data-id="'+(other?.id??'')+'">'+line(kind)+'<strong>'+title+'</strong><span>'+prob+'</span><small>'+counts+info+'</small></'+tag+'>'
     }
-    const config=n.e.config.replace(/([spdf])(\d+)/g,'$1<sup>$2</sup>')
+    // The source omits a superscript for subshells with one electron.
+    const config=n.e.config.replace(/(\d[spdf])(\d*)/g,(_,orbital,count)=>orbital+'<sup>'+(count||1)+'</sup>')
     const closed=[closures.proton.includes(n.z)&&'Z = '+n.z,closures.neutron.includes(n.n)&&'N = '+n.n].filter(Boolean)
     $('inspect').innerHTML=`
       <button id="close" class="close" title="Close selection"></button>
       <div class="row"><div class="tile" style="color:${n.color}">${n.z}<strong>${n.e.symbol}</strong></div>
         <div><h2>${n.e.name}-${n.a}</h2><small>${n.e.block}-block · Period ${n.e.period}</small></div></div>
-      <dl><dt>Protons / Neutrons</dt><dd>${n.z} / ${n.n}</dd>
-        ${closed.length?'<dt>Shell closures</dt><dd>'+closed.join(' · ')+'</dd>':''}
-        <dt>Electrons</dt><dd>${config}</dd>
-        <dt>Half-life</dt><dd>${n.life}</dd>${n.abundance?'<dt>Abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
+      <dl><dt>Protons (Z)</dt><dd>${n.z}</dd>
+        <dt>Neutrons (N)</dt><dd>${n.n}</dd>
+        <dt>Mass number (A)</dt><dd>${n.z} + ${n.n} = ${n.a}</dd>
+        ${closed.length?'<dt title="Conventional proton or neutron shell closures">Magic numbers</dt><dd>'+closed.join(' · ')+'</dd>':''}
+        <dt title="Electron configuration of the neutral atom">Electron config.</dt><dd>${config}</dd>
+        <dt>Half-life</dt><dd>${n.life}</dd>${n.abundance?'<dt>Natural abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
       ${!n.visible?'<p>Hidden by half-life filter</p>':''}
       <h3>Decay branches</h3>
-      ${n.out.map(e=>edgeRow(e)).join('')||'<p>'+(n.stable?'Stable ground state':'No measured branch available')+'</p>'}
+      ${n.out.map(e=>edgeRow(e)).join('')||'<p>'+(n.stable?'Classified as stable':'No branch listed in this dataset')+'</p>'}
+      ${n.out.length||n.parents.length?'<button class="help" id="explainDecays">How to read decay arrows</button>':''}
       ${n.parents.length?'<h3>Parent nuclides</h3>'+n.parents.map(e=>edgeRow(e,true)).join(''):''}
-      <p><small>${n.supplement?'IAEA LiveChart supplement':'NUBASE2020 · AME2020'} · Ground state</small></p>
+      <p><small>Ground state · ${n.supplement?'IAEA LiveChart':'NUBASE2020'} · <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">Explore NuDat</a></small></p>
       <button class="outline" id="focus">Centre on ${n.label}</button>`
     $('close').append(createElement(X))
     $('close').onclick=()=>select(null)
+    if($('explainDecays'))$('explainDecays').onclick=explainDecays
     $('focus').onclick=()=>atlas.focus(n)
     all('button.edge').forEach(btn=>btn.onclick=()=>select(nodes[btn.dataset.id],true))
   }
@@ -310,9 +337,6 @@ async function init(){
       all('#results button').forEach((b,i)=>b.classList.toggle('active',i===index))
     }
   }
-  const dialog=document.querySelector('dialog')
-  $('guide').onclick=()=>dialog.showModal()
-  document.querySelector('dialog .close').onclick=()=>dialog.close()
   all('.example').forEach(b=>b.onclick=()=>{dialog.close();choose(nodes.find(n=>n.label===b.textContent))})
   $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
   document.addEventListener('pointerdown',e=>{
@@ -337,5 +361,8 @@ async function init(){
 }
 init().catch(err=>{
   console.error(err)
-  $('loading').textContent='Could not start the atlas. '+err.message+' Check WebGL 2 and serve the public folder over HTTP.'
+  $('loading').textContent=location.protocol==='file:'
+    ?'Start a local web server in the public folder and open its HTTP address to load the data.'
+    :'The atlas could not load. Check that your browser supports WebGL 2 and that data.json is available. You can still open the Guide.'
+  for(const example of all('.example'))example.disabled=true
 })

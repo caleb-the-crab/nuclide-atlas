@@ -249,6 +249,8 @@ dl{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:11px 6px
 dt{color:var(--muted)}
 dd{text-align:right;margin:0;font:500 12px/1.45 var(--mono);overflow-wrap:anywhere}
 #inspect h3{margin-top:17px;border-top:1px solid var(--edge-line);padding-top:15px;color:var(--active)}
+#inspect .help{font-size:13px;margin:10px 0}
+#inspect a:hover,.help:hover,dialog a:hover,.example:hover{color:var(--focus)}
 #inspect .edge{display:grid;grid-template-columns:auto 1fr auto;width:100%;padding:8px 4px;text-align:left;gap:5px 10px}
 .edge small{grid-column:2/-1}
 .edge strong{font-weight:540}
@@ -256,13 +258,30 @@ dd{text-align:right;margin:0;font:500 12px/1.45 var(--mono);overflow-wrap:anywhe
 button.edge:hover strong{color:var(--active)}
 #inspect p{color:var(--text);line-height:1.55}
 #focus{margin-top:0}
-dialog{width:min(600px,94vw);color:var(--paper);padding:clamp(19px,4vw,34px);max-height:86dvh}
-h1{margin:0 0 22px}
+dialog{
+  --guidePad:clamp(19px,4vw,34px);--guideHead:clamp(62px,10dvh,82px);
+  width:min(620px,94vw);max-height:86dvh;padding:0 var(--guidePad) var(--guidePad);
+  color:var(--paper);scroll-padding-top:var(--guideHead)
+}
+.guideHead{
+  position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;
+  height:var(--guideHead);background:var(--panel);z-index:1
+}
+h1{margin:0}
 dialog h2,dialog h3{font:650 19px Archivo,sans-serif;color:var(--paper);margin:26px 0 10px}
-dialog p{font-size:15px;line-height:1.6;color:var(--text);margin:0 0 13px}
+dialog p,dialog ul{font-size:15px;line-height:1.55;color:var(--text);margin:0 0 13px}
+dialog strong{color:var(--paper)}
+dialog ul{padding-left:21px}
+dialog li+li{margin-top:9px}
+dialog li::marker{color:var(--active)}
+dialog details:first-of-type{margin-top:22px;border-top:1px solid var(--line)}
+dialog summary{padding:12px 6px;line-height:1.35;min-height:46px}
+dialog summary:after{flex:none}
+dialog details[open] summary{color:var(--active);margin-bottom:6px}
+dialog details p:last-child{margin-bottom:20px}
 dialog::backdrop{background:#090805ba;backdrop-filter:blur(4px)}
-a,.example{color:var(--active);display:inline;text-underline-offset:3px}
-.example{font:500 14px var(--mono);text-decoration:underline}
+a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;text-decoration:underline}
+.example{font:500 14px var(--mono)}
 
 @media(min-width:1800px) and (min-height:950px){
   :root{--head:80px;--foot:44px;--summary:61px;--row:42px;--control:44px}

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#22211f">
+<meta name="description" content="Explore isotopes in 3D. Follow radioactive decay from one nucleus to the next and compare the periodic table with proton and neutron shells.">
 <title>Nuclide Atlas · Interactive chart of the nuclides</title>
 <link rel="icon" href="mark.svg?v=2">
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -32,7 +33,7 @@
     </details>
     <details id="filters"><summary><i data-icon="ListFilter"></i>Filters<span id="filterMark" hidden></span></summary>
       <div class="group"><div class="sub">Decay modes</div><div id="modes"></div>
-        <label class="slider">Min. branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
+        <label class="slider">Minimum branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
         <div class="sub">Half-life range</div>
         <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
         <button id="clear">Clear filters</button>
@@ -105,27 +106,63 @@
   <div><i data-icon="Box"></i><span id="ncount"></span> nuclides<b></b><i data-icon="Waypoints"></i><span id="acount"></span> decay paths</div>
   <div><i data-icon="Mouse"></i> Drag to orbit <b></b> Right-drag to pan <b></b> Scroll to zoom</div>
 </footer>
-<dialog>
-  <button class="close" title="Close guide"><i data-icon="X"></i></button>
-  <h1><img src="mark.svg?v=2" width="34" height="34" alt="">Nuclide Atlas</h1>
-  <p>Nuclide Atlas is an interactive 3D chart of every <a href="https://en.wikipedia.org/wiki/Nuclide" target="_blank" rel="noopener">nuclide</a> we've discovered and catalogued. It shows each ground-state nuclei, their decay modes and half-lives, and their relationships to the periodic tables. The complete set of nuclides is typically plotted onto a two-dimensional Segrè chart, however just like electrons, protons and neutrons within the nucleus of each atom occupy discrete energy shells that influence their decay properties and can be plotted on periodic tables of their own. Viewing the familiar electron shell table shows chemical relationships between elements, wheras the proton and neutron tables help to demonstrate their nuclear decay relationships. By rotating through the tables you can enjoy a new perspective on the relationship between chemistry and radioactive processes.</p>
-  <h2>Exploring the Atlas</h2>
-  <p>Drag to orbit, right-drag to pan and scroll to zoom. On a touchscreen, use two fingers to move and pinch to zoom. Press <kbd>R</kbd> to reset the view.</p>
-  <p>Select a cube to highlight its direct parents and follow every mapped decay chain through successive daughters. Search by name, symbol or mass. Try <button class="example">K-40</button> or <button class="example">U-238</button>. The miniature periodic table in the legend highlights the element you select or hover over. On small screens, open the legend beside Appearance.</p>
-  <h3>Segrè to periodic table</h3>
-  <p>The Segrè chart plots neutrons (N) horizontally and protons (Z) vertically. Choose Electrons, Protons or Neutrons and drag the slider from the chart to the corresponding periodic table. Click either end to go straight there. Press play to animate the transform.</p>
-  <p>Choose <strong>Triple periodic</strong> to cycle through electron shells (0°), proton shells (120°), neutron shells (240°) and back to electrons (360°). Scrub the slider, click a stop or press play. The angle controls the fold. Drag the scene to orbit the camera.</p>
-  <h3>Reading the rows</h3>
-  <p>The electron view uses the traditional 32-column chemical periodic table. In the nuclear tables, each completed row ends at a <a href="https://physics.aps.org/articles/v2/18" target="_blank" rel="noopener">conventional shell closure</a>. Orange labels mark 2, 8, 20, 28, 50 and 82 for both particles, plus 126 for neutrons. Try <button class="example">Pb-208</button> to see both counts. These tables are idealized. Some shell closures can vary across nuclei (<a href="https://www.chemlin.org/isotope/oxygen-28" target="_blank" rel="noopener">oxygen-28</a>). The last row is open. Hydrogen-1 precedes N = 1 in the first neutron row.</p>
-  <p>Electron and proton stacks share Z and run along N. Neutron stacks share N and run along Z. Choose Excess in Appearance for N − Z depth in all three tables. Colours follow the element’s electron block. Zoom in to see more labels.</p>
-  <p>Cube size increases with log half-life. Stable nuclei are largest and are highlighted. Hollow cubes indicate missing lifetime data. Estimates and limits are marked in the inspector and plotted at the quoted value. Half-life filters apply to cubes and arrow parents.</p>
-  <h3>Reading the arrows</h3>
-  <p>Thicker arrows indicate higher ground-state Q. Brighter arrows indicate larger branch fractions. Dashes mean missing Q or probability. A positive branch threshold excludes any unknown probabilities. In arrows-only view, pick an arrow to inspect its parent.</p>
-  <p>EC / β+ combines electron capture and positron emission when the split is unavailable. Its width uses Q<sub>EC</sub>. The positron channel requires an extra 1.022 MeV. Delayed particle paths lead to the residual nucleus. Fission has many possible products and is listed without any arrows.</p>
-  <h3>Attributions and credits</h3>
-  <p><a href="https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf" target="_blank" rel="noopener">NUBASE2020</a> · F. G. Kondev et al. (2021), ground states and branches. · Więckowski (2019), Periodic table of Nuclides Based on the Nuclear Shell Model. · <a href="https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html" target="_blank" rel="noopener">IAEA LiveChart</a> · ENSDF and AME2020, masses, abundances and supplementary records. <a href="https://github.com/lmmentel/mendeleev-data" target="_blank" rel="noopener">mendeleev</a> · Ł. Mentel, blocks and neutral-atom configurations. Some heavy-element configurations are predictions. </p>
-  <p>Created and maintained by Caleb Binder</p>
-  <p>MIT License</p>
+<dialog aria-labelledby="guideTitle">
+  <div class="guideHead">
+    <h1 id="guideTitle"><img src="mark.svg?v=2" width="34" height="34" alt="">Nuclide Atlas</h1>
+    <button class="close" title="Close guide" aria-label="Close guide"><i data-icon="X"></i></button>
+  </div>
+  <p>Each cube represents a <strong>nuclide</strong>. Count the protons (<strong>Z</strong>) and neutrons (<strong>N</strong>) in its nucleus to identify it. Their sum is the mass number, <strong>A&nbsp;=&nbsp;Z&nbsp;+&nbsp;N</strong>.</p>
+
+  <h2>What changes when carbon-14 decays?</h2>
+  <p>Compare <button class="example">C-12</button> and <button class="example">C-14</button>. Both have six protons, so both are carbon. Their different neutron counts make them <a href="https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" target="_blank" rel="noopener">isotopes</a> of the same element.</p>
+  <p>Choose <strong>Segrè chart</strong> and follow the β− arrow from C-14. A neutron turns into a proton. Move one square left (one fewer neutron) and one up (one more proton). You land on nitrogen-14. Why is the mass number still 14?</p>
+
+  <details>
+    <summary>Find a nuclide and move around</summary>
+    <p>Select a cube or press <kbd>/</kbd> to search by element name, symbol or mass number. Include the number to find a particular isotope. A name alone suggests one isotope, usually the most abundant.</p>
+    <p>Drag to rotate, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger, pan with two or pinch to zoom. Press <kbd>R</kbd> to clear the selection and reset the view.</p>
+    <p>Selection highlights the immediate parents and the paths through successive daughters. Select a branch in the panel to follow it. In <strong>Arrows only</strong>, pick an arrow to see its parent.</p>
+  </details>
+  <details id="decayGuide">
+    <summary>Read the decay arrows</summary>
+    <p>An arrow leads from a <strong>parent</strong> nucleus to its <strong>daughter</strong>. On the Segrè chart, N increases to the right and Z increases upwards.</p>
+    <ul>
+      <li><strong>β− · Beta minus</strong> turns a neutron into a proton and emits an electron and an electron antineutrino. Try <button class="example">C-14</button>.</li>
+      <li><strong>β+ · Positron emission</strong> turns a proton into a neutron and emits a positron (the electron’s antiparticle) and an electron neutrino.</li>
+      <li><strong>EC · Electron capture</strong> pairs an atomic electron with a proton to form a neutron and an electron neutrino. Compare the <a href="https://www.nndc.bnl.gov/nudat3/guide/betadecay.html" target="_blank" rel="noopener">two paths</a> from <button class="example">Na-22</button> to Ne-22.</li>
+      <li><strong>α · Alpha decay</strong> releases a <a href="https://www.nndc.bnl.gov/nudat3/guide/alphadecay.html" target="_blank" rel="noopener">helium-4 nucleus</a>. Follow <button class="example">U-238</button> to Th-234. Both Z and N decrease by two.</li>
+    </ul>
+    <p><strong>Other</strong> includes particle emission and decays with several steps. For <button class="example">Li-9</button>, β−n means beta decay followed by neutron emission. The arrow ends at Be-8. Fission has many possible products, so it has no single arrow.</p>
+    <h3>Probability and energy</h3>
+    <p>A <strong>branch</strong> is one possible decay path. More probable branches have more opaque arrows. In this dataset, 89.28% of <button class="example">K-40</button> decays lead to Ca-40 and 10.72% to Ar-40. The second figure combines EC and β+. Compare those percentages with the <strong>natural abundance</strong> of K-40, the fraction of potassium atoms that are K-40 in a natural sample.</p>
+    <p>Wider arrows mean more energy is available. The <a href="https://www.nndc.bnl.gov/qcalc/" target="_blank" rel="noopener">ground-state Q value</a> comes from the mass difference. The products share that energy, and the daughter may start in an excited state. One megaelectronvolt (MeV) equals 1,000 keV.</p>
+    <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means Q or the branch percentage is unknown. A positive minimum branch filter hides unknown percentages.</p>
+  </details>
+  <details>
+    <summary>Read cube sizes and half-lives</summary>
+    <p>Start with a large sample of <button class="example">C-14</button>. After one <a href="https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay" target="_blank" rel="noopener">half-life</a> (about 5,700 years), roughly half of the original C-14 nuclei remain. After two, about a quarter remain. You cannot predict when any one nucleus will decay.</p>
+    <p>Longer half-lives give larger cubes on a logarithmic scale. The largest cubes are classified as stable. A wireframe means the half-life is unknown. Estimates and limits use the quoted value. Half-life filters apply to cubes and to the parents of arrows.</p>
+  </details>
+  <details>
+    <summary>Compare electron and nuclear shells</summary>
+    <p>Choose a table and drag the slider from <strong>Segrè chart</strong> to <strong>Periodic table</strong>. Tap either end to jump there. <strong>Triple periodic</strong> cycles through electrons (0°), protons (120°), neutrons (240°) and back (360°). Play changes the layout while each nucleus keeps its identity.</p>
+    <p><strong>Electrons</strong> arranges elements by chemical period. Colours show each element’s <a href="https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations" target="_blank" rel="noopener">orbital block</a> (s, p, d or f). The legend locates the element you select or hover over. On small screens, look for the legend beside Appearance.</p>
+    <p>The panel shows how electrons occupy orbitals in a neutral atom. For potassium, [Ar] 4s<sup>1</sup> means the same arrangement as argon’s 18 electrons plus one electron in the 4s orbital. All potassium isotopes have 19 protons.</p>
+    <p><strong>Protons</strong> keeps isotopes together, as in the electron table. Each stack has the same Z and varies in N. <strong>Neutrons</strong> groups <a href="https://www.nndc.bnl.gov/nudat3/guide/glossary.html" target="_blank" rel="noopener">isotones</a>, which share N and vary in Z. In Appearance, choose <strong>Excess</strong> to use N − Z for depth.</p>
+    <p>Protons and neutrons fill separate sets of nuclear energy levels. Large gaps between levels can give extra stability. Orange labels mark conventional <strong>magic numbers</strong> at the ends of completed rows. These are 2, 8, 20, 28, 50 and 82, plus 126 for neutrons. The last row stays open.</p>
+    <p><button class="example">Pb-208</button> is doubly magic, with Z = 82 and N = 126. These reference numbers alone cannot predict stability. Compare <button class="example">Ca-40</button> and <button class="example">Mg-32</button> to explore <a href="https://physics.aps.org/articles/v2/18" target="_blank" rel="noopener">why the gap at N = 20 varies</a>.</p>
+  </details>
+  <details>
+    <summary>Check the data and explore further</summary>
+    <p>This snapshot covers 3,402 ground-state records across 118 elements. A ground state is the lowest energy state. Some entries are tentative or incomplete. For excited states, gamma rays and uncertainties, look up a nuclide in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
+    <ul>
+      <li>F. G. Kondev and colleagues’ <a href="https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf" target="_blank" rel="noopener">NUBASE2020 evaluation</a> supplies the main half-lives and branches.</li>
+      <li>The <a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html" target="_blank" rel="noopener">IAEA LiveChart</a> export of 18 October 2023 supplies additional records, masses and abundances. See its <a href="https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html" target="_blank" rel="noopener">data guide</a> for sources.</li>
+      <li>Ł. Mentel’s <a href="https://github.com/lmmentel/mendeleev-data" target="_blank" rel="noopener">mendeleev-data</a> supplies orbital blocks and neutral-atom configurations. Some heavy-element configurations are predictions.</li>
+      <li>A. B. Więckowski’s <a href="https://rjp.nipne.ro/2019_64_5-6/RomJPhys.64.303.pdf" target="_blank" rel="noopener">2019 paper</a> explores periodic tables based on nuclear shells.</li>
+    </ul>
+    <p>Created and maintained by Caleb Binder · MIT License</p>
+  </details>
 </dialog>
 </body>
 </html>
