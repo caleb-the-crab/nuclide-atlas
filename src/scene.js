@@ -133,12 +133,6 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   }
   function update(){
     updatePositions()
-    for(const n of nodes)n.related=false
-    if(s.selected){
-      s.selected.related=true
-      for(const e of s.selected.parents)e.node.related=true
-      for(const e of s.selected.out)if(e.child)e.child.related=true
-    }
     cubes.count=hollow.count=0
     for(const n of nodes){
       n.size=n.unit*s.size
@@ -149,7 +143,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       mesh.setMatrixAt(i,matrix)
       ink.copy(s.neutral?neutral:n.shade)
       if(n===s.selected)ink.set('#ffffff')
-      else if(s.selected&&!n.related)ink.multiplyScalar(.06)
+      else if(s.chain&&!s.chain.nodes.has(n))ink.multiplyScalar(.06)
       else if(n.stable)ink.lerp(new T.Color(1,1,1),.28)
       else ink.multiplyScalar(.53+.51*n.unit)
       mesh.setColorAt(i,ink)
@@ -241,9 +235,8 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     focused=n
     const [right,up]=basis(dir)
     let l=0,r=0,b=0,top=0
-    for(const e of [...n.out,...n.parents]){
-      if(!e.child||e.p!=null&&e.p<.01)continue
-      const offset=(e.node===n?e.child:e.node).pos.clone().sub(n.pos)
+    for(const other of s.chain.nodes){
+      const offset=other.pos.clone().sub(n.pos)
       const x=offset.dot(right),y=offset.dot(up)
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
@@ -331,9 +324,24 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       const p=n.screen
       if(abs(p.z)>1||p.x<6||p.x>w-6||p.y<5||p.y>h-5)return
       const half=focus?30:text.length*3.6
-      const x=clamp(p.x,half+3,w-half-3),y=p.y-scale*n.size*.62-(focus?19:11)
+      const x=clamp(p.x,half+3,w-half-3),offset=scale*n.size*.62+(focus?19:11)
       const gap=focus?64:closed?66:clamp(280/scale,active==='neutron'?42:29,70)
-      if(used.some(q=>abs(q.x-x)<max(gap,q.gap)&&abs(q.y-y)<(focus||closed?18:gap*.73)))return
+      function crowded(y){
+        if(used.some(q=>abs(q.x-x)<max(gap,q.gap)&&abs(q.y-y)<(focus?26:closed?18:gap*.73)))return true
+        if(!focus||n===s.selected)return false
+        // Keep other highlighted cubes and arrow endpoints clear in dense chains.
+        for(const other of s.chain.nodes){
+          if(other===n)continue
+          const radius=max(8,scale*other.size*.62)
+          if(abs(other.screen.x-x)<half+radius&&abs(other.screen.y-y)<11+radius)return true
+        }
+        return false
+      }
+      let y=p.y-offset
+      if(crowded(y)){
+        y=p.y+offset
+        if(!focus||crowded(y))return
+      }
       used.push({x,y,gap,half})
       ctx.font='500 '+(focus?'13px':'12px')+' "IBM Plex Mono",monospace'
       if(focus){
@@ -363,7 +371,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       }
       if(s.symbols){
         label(s.selected,s.selected.label,true)
-        for(const n of nodes)if(n.related&&n!==s.selected)label(n,n.label,true)
+        for(const n of s.chain.nodes)if(n!==s.selected)label(n,n.label,true)
       }
     }else if(s.symbols){
       const neutron=active==='neutron', key=neutron?'n':'z'

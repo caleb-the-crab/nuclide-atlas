@@ -2,6 +2,7 @@ import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListF
   SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
   ChartNoAxesColumn, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
+import {isTransition,traceDecay} from './decay.js'
 import {closures,shells,viewAt} from './layout.js'
 import {createTransform} from './transform.js'
 
@@ -43,7 +44,7 @@ async function init(){
     const child=nodes[to], kind=group(mode)
     const edge={node,child,mode,p,q,op,note,kind,color:modes[kind]}
     node.out.push(edge)
-    if(child && !['<','>'].includes(op)){
+    if(isTransition(edge)){
       edges.push(edge)
       child.parents.push(edge)
     }
@@ -59,7 +60,7 @@ async function init(){
     return [...best.values()].sort((a,b)=>a[key]-b[key])
   }
   const families=representatives('z'),isotones=representatives('n')
-  const state={view:viewAt('electron',100),selected:null,modes:new Set(Object.keys(modes))}
+  const state={view:viewAt('electron',100),selected:null,chain:null,modes:new Set(Object.keys(modes))}
   // Use the same 32-column coordinates as the electron view for the key.
   const keyTable=$('keyTable')
   const cells=elements.map(e=>{
@@ -264,6 +265,7 @@ async function init(){
   function select(n,focus=false){
     const switchingPanel=Boolean(n)!==Boolean(state.selected)
     state.selected=n
+    state.chain=n?traceDecay(n):null
     locate(n)
     $('inspect').hidden=!n
     $('tools').hidden=!!n

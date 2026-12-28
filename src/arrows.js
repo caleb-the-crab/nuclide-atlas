@@ -61,7 +61,7 @@ export function makeArrows(max) {
     for(const e of edges){
       if(!e.visible)continue
       const {node:a,child:b,p,q}=e
-      const focus=s.selected&&(a===s.selected||b===s.selected)
+      const focus=s.chain?.edges.has(e)
       const side=n=>s.cubes&&n.visible?n.size:0
       tail.setXYZW(count,a.pos.x,a.pos.y,a.pos.z,side(a))
       tip.setXYZW(count,b.pos.x,b.pos.y,b.pos.z,side(b))
