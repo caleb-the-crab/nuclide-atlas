@@ -1,6 +1,6 @@
 # Where the numbers come from
 
-[Back to Nuclide Atlas](../README.md)
+[Back to Nuclide Atlas](../README.md) · [Learning guide](learning-guide.md)
 
 The atlas uses **Z** for the number of protons, **N** for the number of neutrons and **A = Z + N** for the mass number. One cube represents one pair (Z, N) in the ground state, the lowest nuclear energy state. An arrow identifies a decay product. It can stand for several steps through higher energy states.
 
