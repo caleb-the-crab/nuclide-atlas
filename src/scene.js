@@ -2,7 +2,8 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {makeArrows} from './arrows.js'
 import {makeOutlines} from './outlines.js'
-import {expanded,isomerColor,levelColors} from './nuclides.js'
+import {scaleReadout} from './legend.js'
+import {expanded,isomerColor} from './nuclides.js'
 import {closures,createLayouts,positionAt,shells,stackGeometry,indexSpacing} from './layout.js'
 
 const $=id=>document.getElementById(id)
@@ -79,17 +80,16 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   scene.add(grid)
   const ticks=[]
   const layouts=createLayouts(nodes)
-  let spacing,excess,active,gridStrength,groundOnly
-  const levelShades=levelColors.map(color=>new T.Color(color))
+  let spacing,excess,active,gridStrength,groundOnly,scheme
   for(const n of nodes){
     n.pos=v()
     n.open=0
     n.target=0
-    n.shade=new T.Color(n.color)
+    n.shade=new T.Color()
     n.unit=n.stable?.98:n.t==null?.38:clamp(.44+.45*(log10(n.t)+5)/23,.34,.89)
     n.screen=v()
   }
-  const matrix=new T.Matrix4(), ink=new T.Color(), neutral=new T.Color('#d8d1c5')
+  const matrix=new T.Matrix4(), ink=new T.Color(), white=new T.Color()
   let animating=false, lastFrame=0
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   function updatePositions(step=0){
@@ -170,6 +170,11 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     grid.geometry=new T.BufferGeometry().setFromPoints(points)
   }
   function update(step=0){
+    if(scheme!==s.scheme){
+      scheme=s.scheme
+      for(const n of nodes)n.shade.set(n.tint.color)
+      hideTip()
+    }
     updatePositions(step)
     for(const layer of [backdrop,foreground]){
       layer.cubes.count=layer.hollow.count=0
@@ -183,12 +188,14 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       const i=mesh.count++
       matrix.makeScale(n.size,n.size,n.size).setPosition(n.pos)
       mesh.setMatrixAt(i,matrix)
-      ink.copy(s.scheme==='neutral'?neutral:s.scheme==='index'?levelShades[n.m]:n.shade)
+      ink.copy(n.shade)
       if(n===s.selected)ink.set('#ffffff')
       else if(s.chain&&!n.highlight)ink.multiplyScalar(.045)
       else if(s.chain&&!s.chain.nodes.has(n))ink.multiplyScalar(.48)
-      else if(n.stable)ink.lerp(new T.Color(1,1,1),.28)
-      else ink.multiplyScalar(.53+.51*n.unit)
+      else if(scheme==='orbital'||scheme==='neutral'){
+        if(n.stable)ink.lerp(white,.28)
+        else ink.multiplyScalar(.53+.51*n.unit)
+      }
       mesh.setColorAt(i,ink)
       const marked=n.m?1:n.levels.some(x=>x.m&&x.visible)?1-s.view.chart:0
       if(marked)outlines.add(n,marked*(s.selected&&!n.highlight?.04:n.highlight?1:.8))
@@ -323,6 +330,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     dpr=min(devicePixelRatio,2)
     renderer.setPixelRatio(dpr)
     renderer.setSize(w,h,false)
+    for(const layer of [backdrop,foreground])layer.outlines.resize(h)
     overlay.width=w*dpr;overlay.height=h*dpr
     ctx.setTransform(dpr,0,0,dpr,0,0)
     ortho.left=-w/h;ortho.right=w/h
@@ -449,7 +457,8 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
         for(const n of focusNodes)if(n!==s.selected)label(n,n.label,true)
       }
     }else if(s.symbols){
-      const neutron=active==='neutron', key=neutron?'n':'z'
+      const kind=active==='chart'&&closures[scheme]?scheme:active
+      const neutron=kind==='neutron', key=neutron?'n':'z'
       const groups=neutron?isotones:families
       function stackLabel(n,closed){
         const anchor=n.drawn?n:nodes.find(x=>x[key]===n[key]&&x.drawn)
@@ -458,7 +467,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
         label(anchor,text,false,closed)
       }
       // Give conventional closures first choice of label space.
-      const ends=closures[active]||[]
+      const ends=closures[kind]||[]
       for(const n of groups)if(ends.includes(n[key]))stackLabel(n,true)
       for(const n of groups)if(!ends.includes(n[key]))stackLabel(n,false)
     }
@@ -526,11 +535,12 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     locate(n)
     canvas.style.cursor='pointer'
     const count=n.levels.length-1
-    tip.innerHTML='<strong style="color:'+(n.m?isomerColor:n.color)+'">'+n.label+'</strong><span>'+n.life+'</span>'+
-      (count&&!n.m?'<span class="isomer">'+count+' isomer'+(count>1?'s':'')+'</span>':'')
+    tip.innerHTML='<strong style="color:'+n.tint.color+'">'+n.label+'</strong><span>'+n.life+'</span>'+
+      (count&&!n.m&&scheme!=='index'?'<span class="isomer">'+count+' isomer'+(count>1?'s':'')+'</span>':'')+
+      (s.cubes?scaleReadout(n.tint):'')
     tip.hidden=false
     tip.style.left=clamp(e.offsetX+15,2,w-tip.offsetWidth-6)+'px'
-    tip.style.top=max(6,e.offsetY-46)+'px'
+    tip.style.top=clamp(e.offsetY-tip.offsetHeight-6,6,h-tip.offsetHeight-6)+'px'
   })
   function frame(now){
     requestAnimationFrame(frame)

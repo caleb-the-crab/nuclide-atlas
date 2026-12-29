@@ -8,15 +8,15 @@ const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC',IT:'IT'}
 
 export function createNetwork({elements,rows}){
   const families=new Map()
-  const nodes=rows.map(([z,n,t,life,abundance,supplement,decays,m,spin,excitation,uncertainty,flags],id)=>{
+  const nodes=rows.map(([z,n,t,life,abundance,supplement,decays,m,spin,excitation,uncertainty,flags,binding,bindingEstimated],id)=>{
     const e=elements[z],a=z+n,stable=t==='stable'
     const suffix=m===0?'':m===1?'m':'m'+m
     const key=z+','+n
     if(!families.has(key))families.set(key,[])
     const levels=families.get(key)
-    const node={id,z,n,a,e,m,suffix,levels,spin,excitation,uncertainty,flags,
+    const node={id,z,n,a,e,m,suffix,levels,spin,excitation,uncertainty,flags,binding,bindingEstimated,
       stable,t:stable?Infinity:t,life,abundance,supplement,decays,
-      label:e.symbol+'-'+a+suffix,color:blocks[e.block],parents:[],out:[]}
+      label:e.symbol+'-'+a+suffix,parents:[],out:[]}
     levels.push(node)
     return node
   })
@@ -58,8 +58,8 @@ export function matchesState(n,filter){
   return filter==='ground'?!n.m:filter==='isomers'?!!n.m:filter==='multiple'?n.levels.length>2:true
 }
 
-// A table can hide an isomer inside its ground state only if the latter
-// is drawn. Keep both ends of traced transitions available for inspection.
+// Show all indexed states when their colours are the subject of the view.
+// Otherwise a table can fold an isomer only into a visible ground cube.
 export function expanded(n,s){
-  return !s.cubes||!n.levels[0].visible||n.levels===s.selected?.levels||!!s.chain?.nodes.has(n)
+  return s.scheme==='index'||!s.cubes||!n.levels[0].visible||n.levels===s.selected?.levels||!!s.chain?.nodes.has(n)
 }

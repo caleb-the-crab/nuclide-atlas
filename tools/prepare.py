@@ -138,6 +138,16 @@ def measured_energy(key):
     energy, _, flags = levels[key]
     return None if '#' in flags or '*' in flags else energy
 
+def binding_per_nucleon(key):
+    # LiveChart already divides by A, and reports keV for the ground state.
+    z, neutron, _ = key
+    ground = live.get((z, neutron, 0), {})
+    excitation, _, flags = levels[key]
+    if not ground.get('binding') or excitation is None or '*' in flags:
+        return None, False
+    kev = float(ground['binding']) - excitation / (z + neutron)
+    return round(kev / 1000, 8), ground['me_systematics'] == 'Y' or '#' in flags
+
 def energy(parent, daughter, cost=0):
     if parent[:2] == daughter[:2]:
         # The common ground-state mass cancels, even when unknown.
@@ -283,7 +293,7 @@ for key in keys:
         abundance = re.search(r'IS=([\d.]+)', base[key][119:])[1]
     spin = base[key][88:102].split('T=')[0].strip().replace('*','') if key in base else row['jp']
     rows.append([z,neutron,sec,label,abundance,key not in base,list(branches(key)),
-                 index,spin,*levels[key]])
+                 index,spin,*levels[key],*binding_per_nucleon(key)])
 
 def check(symbol, mass, code, daughter, probability, keV):
     z = next(i for i,e in enumerate(elements) if e and e['symbol']==symbol)

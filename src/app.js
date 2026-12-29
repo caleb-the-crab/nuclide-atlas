@@ -3,8 +3,10 @@ import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListF
   ChartNoAxesColumn, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
 import {meetsBranchCutoff,traceDecay} from './decay.js'
-import {blocks,modes,createNetwork,findStates,matchesState,isomerColor,levelColors} from './nuclides.js'
+import {modes,createNetwork,findStates,matchesState} from './nuclides.js'
 import {closures,shells,viewAt} from './layout.js'
+import {scaleValue} from './scales.js'
+import {createScaleKey,scaleReadout} from './legend.js'
 import {createTransform} from './transform.js'
 
 const icons={BookOpen,Maximize,Search,Layers,Box,Waypoints,ListFilter,
@@ -41,9 +43,10 @@ function explain(id){
   section.scrollIntoView({block:'start'})
 }
 $('isomerKey').onclick=()=>explain('isomerGuide')
+$('scaleGuide').onclick=()=>explain('colourGuide')
 
 async function init(){
-  const res=await fetch('data.json?v=2')
+  const res=await fetch('data.json?v=3')
   if(!res.ok)throw Error('Could not load data.json')
   const {elements,rows}=await res.json()
   const {nodes,edges}=createNetwork({elements,rows})
@@ -60,29 +63,9 @@ async function init(){
   }
   const families=representatives('z'),isotones=representatives('n')
   const state={view:viewAt('electron',100),selected:null,chain:null,modes:new Set(Object.keys(modes))}
-  // Use the same 32-column coordinates as the electron view for the key.
-  const keyTable=$('keyTable')
-  const cells=elements.map(e=>{
-    if(!e)return null
-    const cell=document.createElement('i')
-    cell.style.gridArea=e.period+' / '+e.col
-    cell.style.backgroundColor=blocks[e.block]
-    keyTable.append(cell)
-    return cell
-  })
-  let marked
-  function locate(n){
-    const next=cells[n?.z]
-    if(next===marked)return
-    marked?.classList.remove('marked')
-    next?.classList.add('marked')
-    keyTable.dataset.label=n?n.z+' '+n.e.symbol:''
-    marked=next
-  }
+  const {locate,update:updateKey}=createScaleKey(elements)
   const atlas=createAtlas({nodes,edges,families,isotones,state,select,locate})
   $('loading').hidden=true
-  $('blockKey').innerHTML=Object.entries(blocks).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('')
-  $('levelKey').innerHTML=levelColors.map((color,i)=>'<span style="color:'+color+'">'+(i===0?'g':i===1?'m':'m'+i)+'</span>').join('')
   $('sizes').innerHTML=[3,5,7,9,12,15].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
   for(const k of Object.keys(modes)){
     const btn=document.createElement('button')
@@ -122,6 +105,14 @@ async function init(){
   clear()
   $('clear').onclick=()=>{clear();sync()}
   const range=el=>el.style.setProperty('--pct',(el.value-el.min)/(el.max-el.min)*100+'%')
+  function updateViewLabels(){
+    const {view,scheme}=state
+    const neutron=view.neutron>.5||view.chart>.5&&scheme==='neutron'
+    const label=neutron?'Neutron labels':'Element labels'
+    if($('labelType').textContent!==label)$('labelType').textContent=label
+    const hint=view.chart>.5?'Depth by isomer index':scheme==='index'?'Stacks show all states':'Select outlined cubes'
+    if($('isomerHint').textContent!==hint)$('isomerHint').textContent=hint
+  }
   function sync(){
     for(const id of ['cubes','arrows','symbols','grid']) state[id]=$(id).checked
     for(const id of ['size','spacing','width','opacity']){
@@ -130,10 +121,12 @@ async function init(){
       range($(id))
     }
     state.excess=$('depth').selectedIndex===1
-    state.scheme=$('scheme').value
+    if(state.scheme!==$('scheme').value){
+      state.scheme=$('scheme').value
+      for(const n of nodes)n.tint=scaleValue(state.scheme,n)
+      updateViewLabels()
+    }
     $('only').setAttribute('aria-pressed',!state.cubes && state.arrows)
-    $('blocks').hidden=!state.cubes||state.scheme!=='orbital'
-    $('indices').hidden=!state.cubes||state.scheme!=='index'
     $('lifetime').hidden=!state.cubes
     const min=+$('from').value, max=+$('to').value, cutoff=+$('branch').value
     const limited=min>0||max<Infinity
@@ -156,6 +149,7 @@ async function init(){
     all('#paths span').forEach((s,i)=>s.hidden=!state.modes.has(Object.keys(modes)[i]))
     $('paths').hidden=!state.arrows||!state.modes.size
     $('legend').hidden=$('lifetime').hidden&&$('paths').hidden
+    updateKey(state,nodes)
     if(state.selected)inspect(state.selected)
     if(previousFilter&&previousFilter!==filter)atlas.fold()
     else atlas.update()
@@ -217,11 +211,8 @@ async function init(){
       $('table').classList.toggle('active',value>=50)
       slider.setAttribute('aria-valuetext',readout+' toward the '+mode+' table')
     }
-    const label=view.neutron>.5?'Neutron labels':'Element labels'
-    if($('labelType').textContent!==label)$('labelType').textContent=label
     state.view=view
-    const hint=view.chart>.5?'Depth by isomer index':'Select outlined cubes'
-    if($('isomerHint').textContent!==hint)$('isomerHint').textContent=hint
+    updateViewLabels()
     atlas.fold()
   })
   layouts.forEach(b=>b.onclick=()=>transform.choose(b.dataset.mode))
@@ -291,8 +282,9 @@ async function init(){
     const closed=[closures.proton.includes(n.z)&&'Z = '+n.z,closures.neutron.includes(n.n)&&'N = '+n.n].filter(Boolean)
     $('inspect').innerHTML=`
       <button id="close" class="close" title="Close selection"></button>
-      <div class="row"><div class="tile" style="color:${n.color}">${n.z}<strong>${n.e.symbol}</strong></div>
+      <div class="row"><div class="tile" style="color:${n.tint.color}">${n.z}<strong>${n.e.symbol}</strong></div>
         <div><h2>${n.e.name}-${n.a}${n.suffix}</h2><small class="${n.m?'isomer':''}">${n.m?'Metastable · m'+n.m:'Ground state'}</small></div></div>
+      ${state.cubes?scaleReadout(n.tint):''}
       ${hasLevels?`<div class="levels">
         <div class="level"><span>State</span><span>keV</span><span title="Spin and parity">Jπ</span><span>Half-life</span></div>
         ${[...n.levels].reverse().map(levelRow).join('')}
@@ -364,7 +356,7 @@ async function init(){
     matches=findStates(search.value,nodes,families)
     index=0
     results.hidden=false
-    results.innerHTML=matches.map(n=>'<button><strong style="color:'+(n.m?isomerColor:n.color)+'">'+n.label+'</strong>'+n.e.name+'<small>'+n.life+'</small></button>').join('')||'<p>No matching nuclide</p>'
+    results.innerHTML=matches.map(n=>'<button><strong style="color:'+n.tint.color+'">'+n.label+'</strong>'+n.e.name+'<small>'+n.life+'</small></button>').join('')||'<p>No matching nuclide</p>'
     all('#results button').forEach((b,i)=>{b.classList.toggle('active',!i);b.onclick=()=>choose(matches[i])})
   }
   search.onfocus=search.oninput=suggest

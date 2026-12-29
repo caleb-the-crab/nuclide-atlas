@@ -131,7 +131,7 @@ Open **Filters**, choose **Ground only** and set the minimum half-life to **Stab
 - To the left of the band, they have too many protons. **β+** and **EC** move them down and to the right.
 - **Alpha decay** is most common among heavy nuclei. In **Filters**, turn off every mode except α to see where it occurs.
 
-**Pairs help.** Protons tend to pair with protons and neutrons with neutrons, which lowers the energy. Count the atlas's stable nuclides by whether Z and N are even or odd:
+**Pairs help.** Protons tend to pair with protons and neutrons with neutrons, which lowers the energy. Choose **Appearance → Colour → Even–odd counts**, then **Ground only** and a minimum half-life of **Stable** in Filters. Compare the four counts in the legend.
 
 | Z | N | Stable nuclides |
 | --- | --- | --- |
@@ -245,6 +245,8 @@ An alpha particle does not have enough energy to climb over the electrical barri
 
 **Binding energy** is the energy needed to separate a nucleus into individual protons and neutrons. Dividing it by A shows how tightly each nucleon is bound on average.
 
+Choose **Appearance → Colour → Binding energy per nucleon** on the Segrè chart. Follow the stable band from light nuclei to heavy ones. Where does it turn yellow? Select each example below to read the value. The legend gives extra space to the range above 7 MeV per nucleon.
+
 | Nuclide | Binding energy per nucleon (MeV) |
 | --- | --- |
 | H-2 | 1.11 |
@@ -319,7 +321,9 @@ Choose **Electrons**, **Protons** or **Neutrons**, then select **Periodic table*
 | Protons | The proton shell being filled | Isotopes with the same Z, ordered by N |
 | Neutrons | The neutron shell being filled | Isotones with the same N, ordered by Z |
 
-**Electron shells** govern chemistry. Isotopes of an element have the same number of electrons when neutral, so they behave almost identically in chemical reactions. Cube colours show the element's [orbital block](https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations) in every view.
+**Electron shells** govern chemistry. Isotopes of an element have the same number of electrons when neutral, so they behave almost identically in chemical reactions. Choose **Appearance → Colour → Electron block** to follow the element's [orbital block](https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations) in every view.
+
+On the Segrè chart, switch from **Proton shell** to **Neutron shell**. The horizontal bands give way to vertical ones. Follow the band that includes 82, then look for the extra neutron closure at 126. Select **Pb-208** and switch between the two scales to see both closures.
 
 **Nuclear shells** are separate. Protons and neutrons each fill their own energy levels. When a group of levels is full and the gap to the next is large, the nucleus is more tightly bound than its neighbours. The counts at which this happens are called **magic numbers**: 2, 8, 20, 28, 50 and 82, plus 126 for neutrons. The atlas labels them in orange.
 

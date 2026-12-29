@@ -119,6 +119,8 @@ label:hover input[type=checkbox]{border-color:var(--muted)}
 .pair{gap:7px}
 select{padding:6px;min-width:0;flex:1;margin-left:auto}
 #appearance select{flex:none;width:128px}
+#appearance .colour{display:grid;gap:5px;margin-bottom:10px}
+#appearance #scheme{width:100%;margin:0}
 #appearance label+label{margin-top:6px}
 .slider{display:grid;grid-template-columns:1fr auto;gap:4px;margin:15px 0}
 .slider:last-child{margin-bottom:0}
@@ -136,20 +138,40 @@ input[type=range]::-moz-range-thumb{
   border-radius:1px;box-shadow:0 0 0 2px var(--panel)
 }
 
-/* The key mirrors the 32-column electron table. */
+/* The colour key follows the hovered or selected state. */
 #legend{margin-top:auto;border:0;color:var(--text)}
 #legend summary{display:none}
 #legend .group{padding-top:var(--pad)}
 section+section{margin-top:23px}
 section div{justify-content:space-between;gap:8px;font:500 13px var(--mono)}
 section span,#sizes{display:flex;align-items:center;gap:8px}
+#scaleGuide{width:100%;justify-content:space-between;font:inherit;color:inherit;text-align:left}
+#scaleGuide:hover{color:var(--paper)}
+#scaleGuide svg{width:15px;height:15px}
+#blockKey i,#shellKey i,#parityKey i,#bindingNotes i,.scaleValue i{display:inline-block;width:11px;height:11px;flex:none}
+.scaleValue{display:flex;align-items:center;gap:8px;font:500 12px/1.45 var(--mono);margin-top:8px}
+#inspect .scaleValue{margin:12px 0}
+#scale .marked{color:var(--paper);background-color:var(--line);outline:1px solid var(--edge-line)}
 #keyTable{
   position:relative;display:grid;grid-template:repeat(7,1fr) / repeat(32,1fr);align-items:stretch;
   width:100%;aspect-ratio:32/7;gap:1px;margin:0 0 12px
 }
-#keyTable .marked{position:relative;outline:2px solid var(--paper);outline-offset:1px;box-shadow:0 0 0 4px var(--ink)}
+#scale #keyTable .marked{position:relative;outline:2px solid var(--paper);outline-offset:1px;box-shadow:0 0 0 4px var(--ink)}
 #keyTable:after{content:attr(data-label);position:absolute;top:0;left:14%;font-size:12px}
-#blockKey i{width:11px;height:11px}
+#shellKey{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;font-size:12px}
+#shellKey span{padding:2px}
+#parityKey{width:100%;border-spacing:0;text-align:left;font:500 12px/1.6 var(--mono)}
+#parityKey th{font:500 12px Archivo,sans-serif;color:var(--muted);padding-bottom:4px}
+#parityKey td{padding:0 2px}
+#parityKey i{margin-right:7px}
+#parityKey tr>:last-child{text-align:right}
+#bindingKey{display:block}
+#bindingBar{height:12px;position:relative;margin:0 4px 5px}
+#bindingBar i{position:absolute;top:-3px;height:18px;width:3px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px var(--ink)}
+#bindingTicks{display:grid;grid-template-columns:repeat(4,1fr) 0;gap:0;margin:0 4px;font-size:11px}
+#bindingTicks span{width:max-content;transform:translateX(-50%)}
+#bindingTicks span:last-child{transform:translateX(calc(-100% + 4px))}
+#bindingNotes{margin-top:10px;font-size:11px;color:var(--muted)}
 #levelKey{gap:3px;font-size:12px}
 #levelKey span{border-top:4px solid;padding:5px 0;justify-content:center;flex:1}
 #sizes{gap:clamp(5px,.53vw,10px)}
@@ -178,7 +200,7 @@ main{position:relative;overflow:hidden;isolation:isolate;background:#141412}
 #world:active{cursor:grabbing}
 #labels,#axes,#tooltip{pointer-events:none}
 #loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted)}
-#tooltip{position:absolute;padding:9px 13px;font:500 13px var(--mono);z-index:2}
+#tooltip{position:absolute;padding:9px 13px;font:500 13px var(--mono);z-index:2;max-width:calc(100% - 8px)}
 #tooltip span{margin-left:14px;color:var(--text)}
 #view,#tools,#axes{position:absolute;right:var(--edge)}
 #view{top:var(--edge);gap:8px;z-index:4}
@@ -334,6 +356,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #axes{bottom:140px}
   #layouts button{font-size:13px;gap:6px}
   #appearance select{width:121px}
+  #appearance #scheme{font-size:12px;padding-inline:3px;letter-spacing:-.015em}
   #inspect{padding:15px}
   .level{font-size:10px;gap:2px;padding-inline:2px}
   .row{gap:9px}
@@ -426,6 +449,9 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #inspect{top:auto;bottom:134px;max-height:min(38%,100% - 200px);width:min(340px,100% - 24px)}
 }
 /* On tall phones the same key fits above the playback controls. */
+#dock:has(.pinned) details:not(.pinned) .group{
+  z-index:1;max-height:calc(100dvh - var(--head) - var(--foot) - var(--control) - 2 * var(--edge) - 340px)
+}
 #dock #legend.pinned .group{
   position:fixed;inset:auto 0 calc(var(--foot) + var(--edge) + 134px);
   width:auto;padding:0 calc(var(--edge) + 12px);border:0;box-shadow:none;background:none;
@@ -443,11 +469,17 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
 .pinned #paths div{font-size:11px;gap:14px 6px}
 .pinned .line{width:14px}
 .pinned section span{gap:5px}
-.pinned #lifetime,.pinned #blocks,.pinned #indices{grid-column:1}
+.pinned #lifetime,.pinned #scale{grid-column:1}
+.pinned #scaleGuide{pointer-events:auto}
+.pinned #scaleGuide svg{display:none}
+.pinned :is(#blockKey,#shellKey,#parityKey,#bindingNotes) i{width:9px;height:9px}
+.pinned #shellKey{font-size:10px;gap:1px 4px}
+.pinned #parityKey,.pinned #parityKey th{font-size:10px;line-height:1.35}
+.pinned #parityKey i{margin-right:4px}
+.pinned #bindingTicks,.pinned #bindingNotes,.pinned #levelKey{font-size:10px}
 .pinned #lifetime div{font-size:10px}
 .pinned #sizes{gap:3px}
 .pinned #blockKey{font-size:11px}
-.pinned #blockKey i{width:9px;height:9px}
 @media(max-width:530px){
   #layouts span,#layouts svg{display:none}
   #layouts button{font-size:12px}

@@ -7,18 +7,28 @@ export const closures={
   neutron:[2,8,20,28,50,82,126]
 }
 
+export function shellRows(kind){
+  const ends=closures[kind]
+  const starts=[kind==='neutron'?0:1,...ends.map(n=>n+1)]
+  return starts.map((n,i)=>ends[i]?`${n}–${ends[i]}`:`${n}+`)
+}
+
+export function shellIndex(kind,count){
+  const ends=closures[kind]
+  const index=ends.findIndex(end=>count<=end)
+  return index<0?ends.length:index
+}
+
 // Each closed row ends in the same column. Reserve a gap on the right
 // of the unfinished row so the last observed count never looks magic.
 function nuclearTable(kind,maxCount){
   const ends=closures[kind]
   const width=Math.max(maxCount-ends.at(-1)+2,...ends.map((n,i)=>n-(ends[i-1]??0)))
-  const starts=[kind==='neutron'?0:1,...ends.map(n=>n+1)]
-  const rows=starts.map((n,i)=>ends[i]?`${n}–${ends[i]}`:`${n}+`)
+  const rows=shellRows(kind)
   const cells=Array.from({length:maxCount+1},(_,count)=>{
-    const index=ends.findIndex(end=>count<=end)
-    return index<0
-      ? {period:rows.length,col:count-ends.at(-1)}
-      : {period:index+1,col:width-(ends[index]-count)}
+    const index=shellIndex(kind,count)
+    const col=index===ends.length?count-ends.at(-1):width-(ends[index]-count)
+    return {period:index+1,col}
   })
   return {width,rows,cells}
 }

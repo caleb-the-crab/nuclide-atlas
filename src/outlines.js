@@ -12,14 +12,17 @@ export function makeOutlines(box,count){
   geometry.setAttribute('strength',strengths)
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{tint:{value:new T.Color(isomerColor).convertLinearToSRGB()}},
+    uniforms:{tint:{value:new T.Color(isomerColor).convertLinearToSRGB()},viewportHeight:{value:1}},
     vertexShader:`
       attribute vec4 box;
       attribute float strength;
+      uniform float viewportHeight;
       varying float alpha;
       void main(){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(box.xyz+position*box.w*1.008,1.);
-        alpha=strength;
+        // At overview scale the twelve edges can cover the whole face.
+        float pixels=.5*viewportHeight*projectionMatrix[1][1]*box.w/max(gl_Position.w,.01);
+        alpha=strength*mix(.1,1.,smoothstep(3.,12.,pixels));
       }`,
     fragmentShader:`
       uniform vec3 tint;
@@ -31,6 +34,7 @@ export function makeOutlines(box,count){
   mesh.renderOrder=2
   return {
     mesh,
+    resize(height){material.uniforms.viewportHeight.value=height},
     reset(){geometry.instanceCount=0},
     add(n,strength){
       const id=geometry.instanceCount++
