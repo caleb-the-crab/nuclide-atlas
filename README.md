@@ -15,7 +15,7 @@ Fold between 3D periodic tables organized by electron, proton, and neutron shell
 
 
 
-This page is for getting the atlas running on your own computer. Visit the [Nuclide Atlas website](https://atlas.binder.casa) if you would like to use a hosted instance of this application instead.
+This page is for getting the atlas running on your own computer. Visit the [Nuclide Atlas website](https://nuclideatlas.org/) if you would like to use a hosted instance of this application instead.
 
 To learn the physics with it, open the [learning guide](docs/learning-guide.md) and follow along with the Atlas open in another browser window.
 
