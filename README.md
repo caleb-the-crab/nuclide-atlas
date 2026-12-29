@@ -2,7 +2,9 @@
 
 Nuclide Atlas is an interactive 3D chart of atomic nuclei that runs in your browser. Search for a nuclide, follow its radioactive decay and fold the chart into a periodic table. It covers 3,402 ground-state records across 118 elements.
 
-This page gets the atlas running on your computer. To learn the physics with it, open the [learning guide](docs/learning-guide.md).
+This page is for getting the atlas running on your own computer. Visit the [Nuclide Atlas website](https://atlas.binder.casa) if you would like to use a hosted instance of this application instead.
+
+To learn the physics with it, open the [learning guide](docs/learning-guide.md) and follow along with the Atlas open in another browser window.
 
 ## Quickstart
 
