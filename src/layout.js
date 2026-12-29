@@ -1,6 +1,7 @@
 import {Vector3} from 'three'
 
 export const shells=['electron','proton','neutron']
+export const indexSpacing=2.6
 export const closures={
   proton:[2,8,20,28,50,82],
   neutron:[2,8,20,28,50,82,126]
@@ -29,7 +30,7 @@ export function createLayouts(nodes){
     neutron:nuclearTable('neutron',Math.max(...nodes.map(n=>n.n)))
   }
   for(const n of nodes){
-    n.points={chart:new Vector3(n.n-90,n.z-59,0)}
+    n.points={chart:new Vector3(n.n-90,n.z-59,indexSpacing*(n.m||0))}
     for(const kind of shells)n.points[kind]=new Vector3()
   }
   // Recompute the endpoints only for changes to spacing or depth.
@@ -82,4 +83,19 @@ export function positionAt(target,points,view){
   target.copy(points.chart).multiplyScalar(view.chart)
   for(const kind of shells)if(view[kind])target.addScaledVector(points[kind],view[kind])
   return target
+}
+
+// Reserve half a maximum ground cube at either end of the period gap.
+// Keep the index (including any gaps in the source), even under filtering.
+export function stackGeometry(n,s,open){
+  const {view,size,spacing}=s
+  const gap=(6.5+3.5*view.neutron)*spacing
+  const margin=.49*size
+  const step=Math.min(1.65,(gap-2*margin)/n.levels.at(-1).m)
+  const lift=step*n.m+Math.max(0,margin-step/2)
+  const height=lift*open*(1-view.chart)
+  const side=Math.min(n.unit*size,.8*step)
+  // The chart contracts along depth, the open table extends along Y.
+  const scale=view.chart*n.unit*size+(1-view.chart)*open*side
+  return {height,scale}
 }

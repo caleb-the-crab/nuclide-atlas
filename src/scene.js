@@ -1,7 +1,9 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {makeArrows} from './arrows.js'
-import {closures,createLayouts,positionAt,shells} from './layout.js'
+import {makeOutlines} from './outlines.js'
+import {expanded,isomerColor,levelColors} from './nuclides.js'
+import {closures,createLayouts,positionAt,shells,stackGeometry,indexSpacing} from './layout.js'
 
 const $=id=>document.getElementById(id)
 const {min,max,abs,log10}=Math
@@ -12,7 +14,7 @@ const mix=T.MathUtils.lerp
 // OrbitControls measures azimuth and polar angle around the Y axis.
 export function createCameraDirection(){
   let previous,expected,azimuth=0,polar=0
-  return (view,current)=>{
+  return (view,current,tilted=false)=>{
     if(!current){
       azimuth=polar=0
     }else if(previous&&current.distanceToSquared(expected)>1e-16){
@@ -23,7 +25,8 @@ export function createCameraDirection(){
       polar=actual.phi-previous.phi
     }
     const fold=1-view.chart
-    previous=new T.Spherical().setFromCartesianCoords(-.87*fold,.43*fold,1)
+    // Look across the isomer axis so a stack is visible on first arrival.
+    previous=new T.Spherical().setFromCartesianCoords(mix(tilted?-.32:0,-.87,fold),mix(tilted?-.65:0,.43,fold),1)
     const orbit=new T.Spherical(1,previous.phi+polar,previous.theta+azimuth)
     expected=v().setFromSpherical(orbit.makeSafe())
     return expected
@@ -50,46 +53,75 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   controls.addEventListener('start',()=>{fitted=false;tween=null;hideTip()})
   const geometry=new T.BoxGeometry()
   const solid=new T.MeshLambertMaterial()
-  const cubes=new T.InstancedMesh(geometry,solid,nodes.length)
-  const hollow=new T.InstancedMesh(geometry,new T.MeshBasicMaterial({wireframe:true}),nodes.length)
-  for(const mesh of [cubes,hollow]){
-    mesh.frustumCulled=false
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-    scene.add(mesh)
+  const wire=new T.MeshBasicMaterial({wireframe:true})
+  function cubeLayer(scene){
+    const cubes=new T.InstancedMesh(geometry,solid,nodes.length)
+    const hollow=new T.InstancedMesh(geometry,wire,nodes.length)
+    const outlines=makeOutlines(geometry,nodes.length)
+    for(const mesh of [cubes,hollow]){
+      mesh.frustumCulled=false
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      scene.add(mesh)
+    }
+    const key=new T.DirectionalLight(0xfff6e8,3.6)
+    key.position.set(-1,10,6)
+    scene.add(new T.HemisphereLight(0xfff9f3,0xbab7b4,1.48),key,outlines.mesh)
+    return {scene,cubes,hollow,outlines}
   }
-  const key=new T.DirectionalLight(0xfff6e8,3.6)
-  key.position.set(-1,10,6)
-  scene.add(new T.HemisphereLight(0xfff9f3,0xbab7b4,1.48),key)
+  // Nearby unselected states must not bury a stack or part of a decay path.
+  const backdrop=cubeLayer(scene),foreground=cubeLayer(new T.Scene())
+  renderer.autoClear=false
   const arrows=makeArrows(edges.length)
-  scene.add(arrows.mesh)
+  foreground.scene.add(arrows.mesh)
   const grid=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({
     color:0xb6a88d,transparent:true,opacity:.22,depthWrite:false
   }))
   scene.add(grid)
   const ticks=[]
   const layouts=createLayouts(nodes)
-  let spacing,excess,active,gridStrength
+  let spacing,excess,active,gridStrength,groundOnly
+  const levelShades=levelColors.map(color=>new T.Color(color))
   for(const n of nodes){
     n.pos=v()
+    n.open=0
+    n.target=0
     n.shade=new T.Color(n.color)
     n.unit=n.stable?.98:n.t==null?.38:clamp(.44+.45*(log10(n.t)+5)/23,.34,.89)
     n.screen=v()
   }
   const matrix=new T.Matrix4(), ink=new T.Color(), neutral=new T.Color('#d8d1c5')
-  function updatePositions(){
+  let animating=false, lastFrame=0
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  function updatePositions(step=0){
     const changed=spacing!==s.spacing||excess!==s.excess
     if(changed){
       spacing=s.spacing
       excess=s.excess
       layouts.configure(spacing,excess)
     }
-    for(const n of nodes)positionAt(n.pos,n.points,s.view)
+    animating=false
+    for(const n of nodes){
+      positionAt(n.pos,n.points,s.view)
+      n.highlight=!!s.selected&&(s.chain.nodes.has(n)||s.selected.levels===n.levels)
+      n.size=n.unit*s.size
+      if(!n.m)continue
+      n.target=expanded(n,s)?1:0
+      if(reduced.matches||s.view.chart===1||!s.cubes||!n.levels[0].visible)n.open=n.target
+      else n.open+=clamp(n.target-n.open,-step,step)
+      if(n.open!==n.target)animating=true
+      const stack=stackGeometry(n,s,n.open*n.open*(3-2*n.open))
+      n.pos.y+=stack.height
+      n.size=stack.scale
+    }
     const prev=active
     active=shells.reduce((a,b)=>s.view[b]>s.view[a]?b:a,'chart')
     gridStrength=max(0,2*s.view[active]-1)
     grid.visible=s.grid
     grid.material.opacity=.22*Math.pow(gridStrength,.7)
-    if(changed||prev!==active)buildGrid()
+    if(changed||prev!==active||groundOnly!==s.groundOnly){
+      groundOnly=s.groundOnly
+      buildGrid()
+    }
   }
   function buildGrid(){
     ticks.length=0
@@ -108,6 +140,12 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       }
       tick(v(78,-62,z),'Neutrons · N',21)
       tick(v(-90,61,z),'Protons · Z',-21)
+      if(!groundOnly){
+        const end=max(...nodes.map(n=>n.points.chart.z))
+        line(v(90,-59,0),v(90,-59,end))
+        for(let i=1;i*indexSpacing<=end;i++)line(v(90,-59,i*indexSpacing),v(92,-59,i*indexSpacing))
+        tick(v(90,-59,end),'Isomer · m',-15)
+      }
     }else{
       const {width,rows,dx,dy,depth,depthAt,min:lo,max:hi}=layouts.tables[active]
       const left=-width*dx/2,right=-left, y=-(rows.length/2+.1)*dy
@@ -131,28 +169,42 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     grid.geometry.dispose()
     grid.geometry=new T.BufferGeometry().setFromPoints(points)
   }
-  function update(){
-    updatePositions()
-    cubes.count=hollow.count=0
+  function update(step=0){
+    updatePositions(step)
+    for(const layer of [backdrop,foreground]){
+      layer.cubes.count=layer.hollow.count=0
+      layer.outlines.reset()
+    }
     for(const n of nodes){
-      n.size=n.unit*s.size
-      if(!s.cubes||!n.visible)continue
+      n.drawn=n.visible&&n.size>.001
+      if(!s.cubes||!n.drawn)continue
+      const {hollow,cubes,outlines}=n.highlight?foreground:backdrop
       const mesh=n.t==null?hollow:cubes
       const i=mesh.count++
       matrix.makeScale(n.size,n.size,n.size).setPosition(n.pos)
       mesh.setMatrixAt(i,matrix)
-      ink.copy(s.neutral?neutral:n.shade)
+      ink.copy(s.scheme==='neutral'?neutral:s.scheme==='index'?levelShades[n.m]:n.shade)
       if(n===s.selected)ink.set('#ffffff')
-      else if(s.chain&&!s.chain.nodes.has(n))ink.multiplyScalar(.06)
+      else if(s.chain&&!n.highlight)ink.multiplyScalar(.045)
+      else if(s.chain&&!s.chain.nodes.has(n))ink.multiplyScalar(.48)
       else if(n.stable)ink.lerp(new T.Color(1,1,1),.28)
       else ink.multiplyScalar(.53+.51*n.unit)
       mesh.setColorAt(i,ink)
+      const marked=n.m?1:n.levels.some(x=>x.m&&x.visible)?1-s.view.chart:0
+      if(marked)outlines.add(n,marked*(s.selected&&!n.highlight?.04:n.highlight?1:.8))
     }
-    for(const mesh of [cubes,hollow]){
-      mesh.instanceMatrix.needsUpdate=true
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+    for(const layer of [backdrop,foreground]){
+      layer.outlines.commit()
+      for(const mesh of [layer.cubes,layer.hollow]){
+        mesh.instanceMatrix.needsUpdate=true
+        if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+      }
     }
-    arrows.update(edges,s,w,h)
+    const count=arrows.update(edges,s,w,h)
+    if(count!==s.pathCount){
+      s.pathCount=count
+      $('acount').textContent=count.toLocaleString('en-US')
+    }
     dirty=true
   }
   function viewHeight(){
@@ -228,15 +280,19 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     controls.enableDamping=false
     controls.update()
     controls.enableDamping=true
-    fit(cameraDir(s.view))
+    fit(cameraDir(s.view,null,!s.groundOnly))
   }
   function localView(n,instant,dir=direction()){
     fitted=false
     focused=n
     const [right,up]=basis(dir)
     let l=0,r=0,b=0,top=0
-    for(const other of s.chain.nodes){
-      const offset=other.pos.clone().sub(n.pos)
+    const anchor=n.levels[0].pos
+    const near=new Set([...n.levels,...s.chain.nodes])
+    for(const other of near){
+      if(!other.visible)continue
+      const offset=positionAt(v(),other.points,s.view).sub(anchor)
+      if(other.m)offset.y+=stackGeometry(other,s,other.target).height
       const x=offset.dot(right),y=offset.dot(up)
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
@@ -244,7 +300,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     const left=34,rightMargin=small?34:min(w*.46,326)+42
     const height=max(9,(r-l+7)*h/max(190,w-left-rightMargin),(top-b+7)*h/max(h*.35,h-(small?450:240)))*
       (camera===ortho?1:1.18)
-    const center=n.pos.clone().addScaledVector(right,(l+r)/2+(rightMargin-left)*height/(2*h))
+    const center=anchor.clone().addScaledVector(right,(l+r)/2+(rightMargin-left)*height/(2*h))
       .addScaledVector(up,(b+top)/2-height*(small?.225:.065))
     if(instant){place(center,dir,height);return}
     tween={start:performance.now(),origin:controls.target.clone(),center,initial:viewHeight(),height,dir}
@@ -253,7 +309,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     tween=null
     hideTip()
     update()
-    const dir=cameraDir(s.view,direction())
+    const dir=cameraDir(s.view,direction(),!s.groundOnly)
     if(focused)localView(focused,true,dir)
     else fit(dir)
   }
@@ -263,7 +319,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     const view=$('view')
     topInset=view.offsetTop+view.offsetHeight+10
     bottomInset=h-$('fold').offsetTop+14
-    if($('legend').classList.contains('pinned'))bottomInset+=138
+    if($('legend').classList.contains('pinned'))bottomInset+=170
     dpr=min(devicePixelRatio,2)
     renderer.setPixelRatio(dpr)
     renderer.setSize(w,h,false)
@@ -294,13 +350,13 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     const inv=camera.quaternion.clone().invert()
     // Proton count decreases along positive depth. Keep the basis fixed.
     const depth=s.excess?'Δ':active==='neutron'?'−Z':'N'
-    const axes=active==='chart'?['N','Z','']:['X','Y',depth]
+    const axes=active==='chart'?['N','Z',groundOnly?'':'m']:['X','Y',depth]
     const dirs=[v(1,0,0),v(0,1,0),v(0,0,1)].map((p,i)=>({p:p.applyQuaternion(inv),i})).sort((a,b)=>a.p.z-b.p.z)
     c.translate(54,50)
     c.lineWidth=1.5;c.textAlign='center';c.textBaseline='middle';c.font='500 12px "IBM Plex Mono",monospace'
     for(const {p,i} of dirs){
-      if(abs(p.z)>.995)continue
-      const col=['#ff8965','#a6d6a5','#91c4eb'][i]
+      if(abs(p.z)>.995||!axes[i])continue
+      const col=['#ff8965','#a6d6a5',active==='chart'?isomerColor:'#91c4eb'][i]
       const x=p.x*33,y=-p.y*33
       c.strokeStyle=col;c.fillStyle=col
       c.globalAlpha=.3;c.beginPath();c.moveTo(-x,-y);c.lineTo(0,0);c.stroke()
@@ -320,33 +376,51 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     ctx.lineWidth=3.2;ctx.strokeStyle='#141412';ctx.lineJoin='round'
     used.length=0
     function label(n,text,focus,closed=false){
-      if(!n.visible&&!focus)return
+      if(!n.drawn)return
       const p=n.screen
       if(abs(p.z)>1||p.x<6||p.x>w-6||p.y<5||p.y>h-5)return
-      const half=focus?30:text.length*3.6
-      const x=clamp(p.x,half+3,w-half-3),offset=scale*n.size*.62+(focus?19:11)
-      const gap=focus?64:closed?66:clamp(280/scale,active==='neutron'?42:29,70)
+      const half=focus?max(30,text.length*4+6):text.length*3.6
+      let x=clamp(p.x,half+3,w-half-3)
+      const offset=scale*n.size*.62+(focus?19:11)
+      const gap=focus?half*2+4:closed?66:clamp(280/scale,active==='neutron'?42:29,70)
       function crowded(y){
         if(used.some(q=>abs(q.x-x)<max(gap,q.gap)&&abs(q.y-y)<(focus?26:closed?18:gap*.73)))return true
-        if(!focus||n===s.selected)return false
+        if(!focus)return false
         // Keep other highlighted cubes and arrow endpoints clear in dense chains.
-        for(const other of s.chain.nodes){
-          if(other===n)continue
+        for(const other of focusNodes){
+          if(other===n||!other.drawn)continue
           const radius=max(8,scale*other.size*.62)
           if(abs(other.screen.x-x)<half+radius&&abs(other.screen.y-y)<11+radius)return true
         }
+        // Project the portion of each path inside the label's horizontal
+        // span. A label should not hide the middle of a highlighted arrow.
+        for(const edge of s.chain.edges){
+          if(!edge.drawn)continue
+          const a=edge.node.screen,b=edge.child.screen,dx=b.x-a.x
+          if(min(a.x,b.x)>x+half+3||max(a.x,b.x)<x-half-3)continue
+          const y1=dx?mix(a.y,b.y,clamp((x-half-3-a.x)/dx,0,1)):a.y
+          const y2=dx?mix(a.y,b.y,clamp((x+half+3-a.x)/dx,0,1)):b.y
+          if(min(y1,y2)<y+15&&max(y1,y2)>y-15)return true
+        }
         return false
       }
-      let y=p.y-offset
-      if(crowded(y)){
-        y=p.y+offset
-        if(!focus||crowded(y))return
+      const side=scale*n.size*.74+half+8
+      const vertical=[[x,p.y-offset],[x,p.y+offset]]
+      const lateral=[[p.x+side,p.y],[p.x-side,p.y]]
+      const positions=n.levels.length>1&&focus?lateral.concat(vertical):vertical.concat(lateral)
+      let y=null
+      for(const [cx,cy] of positions){
+        x=cx
+        if(x>half&&x<w-half&&cy>10&&cy<h-10&&!crowded(cy)){y=cy;break}
+        if(!focus)break
       }
-      used.push({x,y,gap,half})
+      if(y===null&&n===s.selected)[x,y]=positions[0]
+      if(y===null)return
+      used.push({x,y,gap,half,node:focus?n:null})
       ctx.font='500 '+(focus?'13px':'12px')+' "IBM Plex Mono",monospace'
       if(focus){
-        ctx.fillStyle=n===s.selected?'#ff7845':'#ede6d8'
-        ctx.fillRect(x-30,y-11,60,22)
+        ctx.fillStyle=n===s.selected?'#ff7845':n.m?isomerColor:'#ede6d8'
+        ctx.fillRect(x-half,y-11,half*2,22)
         ctx.fillStyle='#181715'
       }else{
         ctx.strokeText(text,x,y)
@@ -354,9 +428,10 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       }
       ctx.fillText(text,x,y)
     }
+    const focusNodes=s.selected?new Set([...s.selected.levels,...s.chain.nodes]):null
     if(s.selected){
       const p=s.selected.screen
-      if(abs(p.z)<=1){
+      if(s.selected.drawn&&abs(p.z)<=1){
         const r=max(8,scale*s.selected.size*.84)
         ctx.save()
         ctx.strokeStyle='#ff7845';ctx.lineWidth=2
@@ -371,13 +446,13 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       }
       if(s.symbols){
         label(s.selected,s.selected.label,true)
-        for(const n of s.chain.nodes)if(n!==s.selected)label(n,n.label,true)
+        for(const n of focusNodes)if(n!==s.selected)label(n,n.label,true)
       }
     }else if(s.symbols){
       const neutron=active==='neutron', key=neutron?'n':'z'
       const groups=neutron?isotones:families
       function stackLabel(n,closed){
-        const anchor=n.visible?n:nodes.find(x=>x[key]===n[key]&&x.visible)
+        const anchor=n.drawn?n:nodes.find(x=>x[key]===n[key]&&x.drawn)
         if(!anchor)return
         const text=neutron?'N='+n.n:closed?n.e.symbol+' · Z='+n.z:n.e.symbol
         label(anchor,text,false,closed)
@@ -412,15 +487,19 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     const scale=h/viewHeight()
     let found=null,best=Infinity
     if(s.cubes){
+      for(const label of used){
+        if(label.node&&abs(label.x-x)<=label.half&&abs(label.y-y)<=11)return label.node
+      }
       for(const n of nodes){
         const p=n.screen
-        if(!n.visible||abs(p.z)>1)continue
+        if(!n.drawn||abs(p.z)>1)continue
         const dist=Math.hypot(p.x-x,p.y-y)
-        if(dist<=max(4,scale*n.size*.72)&&dist<best){found=n;best=dist}
+        if(dist>max(4,scale*n.size*.72))continue
+        if(!found||n.highlight&&!found.highlight||n.highlight===found.highlight&&dist<best){found=n;best=dist}
       }
     }else if(s.arrows){
       for(const e of edges){
-        if(!e.visible)continue
+        if(!e.drawn)continue
         const a=e.node.screen,b=e.child.screen
         const dx=b.x-a.x,dy=b.y-a.y
         const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1)
@@ -437,7 +516,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   canvas.addEventListener('pointerup',e=>{
     if(!down||e.button!==0||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return
     const n=pick(e)
-    if(n||s.selected)select(n)
+    if(n||s.selected)select(n,!!n&&n.levels.length>1)
   })
   canvas.addEventListener('pointerleave',hideTip)
   canvas.addEventListener('pointermove',e=>{
@@ -446,13 +525,17 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     if(!n)return hideTip()
     locate(n)
     canvas.style.cursor='pointer'
-    tip.innerHTML='<strong style="color:'+n.color+'">'+n.label+'</strong><span>'+n.life+'</span>'
+    const count=n.levels.length-1
+    tip.innerHTML='<strong style="color:'+(n.m?isomerColor:n.color)+'">'+n.label+'</strong><span>'+n.life+'</span>'+
+      (count&&!n.m?'<span class="isomer">'+count+' isomer'+(count>1?'s':'')+'</span>':'')
     tip.hidden=false
     tip.style.left=clamp(e.offsetX+15,2,w-tip.offsetWidth-6)+'px'
     tip.style.top=max(6,e.offsetY-46)+'px'
   })
   function frame(now){
     requestAnimationFrame(frame)
+    if(animating)update(min(1,(now-lastFrame)/340))
+    lastFrame=now
     if(tween){
       const {origin,center,initial,height,dir,start}=tween
       const t=clamp((now-start)/620,0,1), f=t*t*(3-2*t)
@@ -461,7 +544,10 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     }
     controls.update()
     if(!dirty)return
+    renderer.clear()
     renderer.render(scene,camera)
+    if(s.selected)renderer.clearDepth()
+    renderer.render(foreground.scene,camera)
     drawLabels()
     dirty=false
   }

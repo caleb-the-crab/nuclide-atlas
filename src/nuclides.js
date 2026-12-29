@@ -1,0 +1,65 @@
+import {isTransition} from './decay.js'
+
+export const blocks={s:'#ff8068',p:'#ffcf73',d:'#83bff1',f:'#90d3a8'}
+export const isomerColor='#54e5cc'
+export const levelColors=['#adaba5',isomerColor,'#75bdff','#c5a0ff','#ff91b4','#ff9764','#ffdf79']
+export const modes={'α':'#ffd05b','β−':'#76caff','EC / β+':'#ee95b7','β+':'#ff795c','EC':'#bcadff',IT:isomerColor,Other:'#a5d78d'}
+const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC',IT:'IT'}[m]||'Other')
+
+export function createNetwork({elements,rows}){
+  const families=new Map()
+  const nodes=rows.map(([z,n,t,life,abundance,supplement,decays,m,spin,excitation,uncertainty,flags],id)=>{
+    const e=elements[z],a=z+n,stable=t==='stable'
+    const suffix=m===0?'':m===1?'m':'m'+m
+    const key=z+','+n
+    if(!families.has(key))families.set(key,[])
+    const levels=families.get(key)
+    const node={id,z,n,a,e,m,suffix,levels,spin,excitation,uncertainty,flags,
+      stable,t:stable?Infinity:t,life,abundance,supplement,decays,
+      label:e.symbol+'-'+a+suffix,color:blocks[e.block],parents:[],out:[]}
+    levels.push(node)
+    return node
+  })
+  const edges=[]
+  for(const node of nodes)for(const [mode,to,p,q,op,note] of node.decays){
+    const child=nodes[to], kind=group(mode)
+    const edge={node,child,mode,p,q,op,note,kind,color:modes[kind]}
+    node.out.push(edge)
+    if(isTransition(edge)){
+      edges.push(edge)
+      child.parents.push(edge)
+    }
+  }
+  return {nodes,edges}
+}
+
+export function findStates(input,nodes,representatives){
+  const s=input.toLowerCase().replace(/[\s−–‑-]/g,'')
+  if(!s)return ['Tc-99m','Ta-180m','Hf-178m2','Mo-99','K-40','U-238','C-14','Fe-56'].map(label=>nodes.find(n=>n.label===label))
+  // Parse suffixes separately from the mass. Accept both Tc-99m and 99mTc,
+  // while keeping mass-first names like 99Mo and 25Mg unambiguous.
+  const normal=s.match(/^([a-z]*)(\d+)(m\d*|g)?$/)
+  const reverse=s.match(/^(\d+)(m\d*)?([a-z]+)$/)
+  const mass=normal?.[2]||reverse?.[1]||''
+  let token=normal?.[1]??reverse?.[3]??s
+  let suffix=normal?.[3]??reverse?.[2]
+  if(reverse?.[2]==='m'&&representatives.some(n=>n.e.symbol.toLowerCase()==='m'+token||n.e.name.toLowerCase()==='m'+token)){
+    token='m'+token
+    suffix=undefined
+  }
+  const score=n=>[n.e.symbol.toLowerCase(),n.e.name.toLowerCase()].reduce((best,part)=>Math.min(best,part===token?0:part.startsWith(token)?1:9),9)
+  const index=suffix==='g'?0:suffix==='m'?1:suffix?Number(suffix.slice(1)):null
+  return (mass?nodes:representatives).filter(n=>score(n)<9&&String(n.a).startsWith(mass)&&
+    (index===null||n.m===index||suffix==='m'&&n.m>0)).sort((a,b)=>
+    score(a)-score(b)||(mass?a.a-b.a:a.z-b.z)||a.z-b.z||a.m-b.m).slice(0,8)
+}
+
+export function matchesState(n,filter){
+  return filter==='ground'?!n.m:filter==='isomers'?!!n.m:filter==='multiple'?n.levels.length>2:true
+}
+
+// A table can hide an isomer inside its ground state only if the latter
+// is drawn. Keep both ends of traced transitions available for inspection.
+export function expanded(n,s){
+  return !s.cubes||!n.levels[0].visible||n.levels===s.selected?.levels||!!s.chain?.nodes.has(n)
+}

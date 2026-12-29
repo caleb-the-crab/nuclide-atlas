@@ -1,7 +1,7 @@
 # Nuclide Atlas
 
 Nuclide Atlas is an interactive 3D chart of atomic nuclei that runs in your browser. Explore the inventory of nuclides which make up the natural world and learn about the processes which define them. Search for a
-nuclide, follow its radioactive decay path, and see how the natural orbital arrangements of protons, neutrons, and electrons influence its properties. This build covers 3,402 ground-state records across all 118 elements we have discovered so far.
+nuclide, follow its radioactive decay path, and see how the orbital arrangements of protons, neutrons, and electrons influence its properties. This build covers 3,402 ground states and 1,933 nuclear isomers across 118 elements.
 
 <img width="600" alt="u-235-decay-chain-image" src="https://github.com/user-attachments/assets/c6ca8753-1588-47ba-a382-990049a932db" />
 
@@ -50,11 +50,20 @@ The server accepts connections only from your own computer. The atlas works offl
 | Find a nuclide | Press **/** and type a name, symbol or isotope, such as `C-14` |
 | See its details and decay paths | Select its cube |
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
-| Switch between the flat chart and a periodic table | Move the slider between **Segrè chart** and **Periodic table** |
+| Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or a row in the panel |
+| Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2` |
+| Switch between the chart and a periodic table | Move the slider between **Segrè chart** and **Periodic table** |
+| See the original face-on chart | Choose **Segrè chart**, set **Filters → States → Ground only** and press **R** |
 | Show less | Open **Layers** or **Filters** |
 | Clear the selection and reset the view | Press **R** |
 
 **Guide**, at the top right, explains the symbols without leaving the app.
+
+### Explore an isomer
+
+Search for **Mo-99** and follow its main β− branch to **Tc-99m**. Follow the turquoise **IT** arrow to **Tc-99**. Compare the half-lives and the proton and neutron counts. Then search for **Ta-180m** and compare it with its short-lived ground state. The [isomer lesson](docs/learning-guide.md#why-can-an-excited-state-last-so-long) explains what makes these paths different.
+
+On the Segrè chart, depth shows the isomer index. In a table, the isomers fold into the ground cube. Selected stacks and states on the highlighted path stay open. Click empty space or press **Esc** to close them.
 
 ## If something goes wrong
 

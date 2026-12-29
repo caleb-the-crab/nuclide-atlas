@@ -19,6 +19,7 @@ export function traceDecay(selected,cutoff=0){
   }
   // Include direct parents without following their other decay branches.
   for(const edge of selected.parents){
+    if(!meetsBranchCutoff(edge,cutoff))continue
     edges.add(edge)
     nodes.add(edge.node)
   }

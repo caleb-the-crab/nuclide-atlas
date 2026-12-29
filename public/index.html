@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#22211f">
-<meta name="description" content="Explore isotopes in 3D. Follow radioactive decay from one nucleus to the next and compare the periodic table with proton and neutron shells.">
+<meta name="description" content="Explore isotopes and nuclear isomers in 3D. Follow decay paths and compare the periodic table with proton and neutron shells.">
 <title>Nuclide Atlas · Interactive chart of the nuclides</title>
 <link rel="icon" href="mark.svg?v=2">
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="app.js?v=6"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=7"></script>
 </head>
 <body>
 <header>
   <div class="brand"><img src="mark.svg?v=2" width="38" height="38" alt=""><span>Nuclide Atlas</span></div>
   <div id="searchbox">
-    <i data-icon="Search"></i><input id="search" autocomplete="off" spellcheck="false" aria-label="Search elements or nuclides" placeholder="Search element or nuclide…"><kbd>/</kbd>
+    <i data-icon="Search"></i><input id="search" autocomplete="off" spellcheck="false" aria-label="Search elements, nuclides or isomers" placeholder="Search elements or states, e.g. Tc-99m"><kbd>/</kbd>
     <div class="panel" id="results" hidden></div>
   </div>
   <nav><button id="guide" aria-label="Guide"><i data-icon="BookOpen"></i><span>Guide</span></button><b></b><button id="fullscreen" title="Full screen"><i data-icon="Maximize"></i></button></nav>
@@ -32,7 +32,9 @@
       </div>
     </details>
     <details id="filters"><summary><i data-icon="ListFilter"></i>Filters<span id="filterMark" hidden></span></summary>
-      <div class="group"><div class="sub">Decay modes</div><div id="modes"></div>
+      <div class="group">
+        <label>States<select id="states"><option value="all">All states</option><option value="ground">Ground only</option><option value="isomers">Isomers only</option><option value="multiple">Multiple isomers</option></select></label>
+        <div class="sub">Decay modes</div><div id="modes"></div>
         <label class="slider">Minimum branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
         <div class="sub">Half-life range</div>
         <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
@@ -41,7 +43,7 @@
     </details>
     <details id="appearance"><summary><i data-icon="SlidersHorizontal"></i>Appearance</summary>
       <div class="group">
-        <label>Colour<select id="scheme"><option>Orbital block</option><option>Neutral</option></select></label>
+        <label>Colour<select id="scheme"><option value="orbital">Orbital block</option><option value="index">Isomer index</option><option value="neutral">Neutral</option></select></label>
         <label>Depth<select id="depth"><option>Neutrons (N)</option><option>Excess (N − Z)</option></select></label>
         <label class="slider">Cube size<output></output><input id="size" type="range" min="0.5" max="1.25" step=".05" value="1"></label>
         <label class="slider">Table spacing<output></output><input id="spacing" type="range" min=".6" max="2" value="1" step=".05"></label>
@@ -55,13 +57,15 @@
           <div id="keyTable" aria-hidden="true"></div>
           <div id="blockKey"></div>
         </section>
+        <section id="indices" hidden><h3>Isomer index</h3><div id="levelKey"></div></section>
         <section id="lifetime"><h3>Half-life</h3><div>Short <span id="sizes"></span> Stable</div></section>
+        <button id="isomerKey"><i></i><span>Nuclear isomers<small id="isomerHint">Select outlined cubes</small></span><i data-icon="BookOpen"></i></button>
         <section id="paths"><h3>Decay mode</h3><div></div></section>
       </div>
     </details>
   </aside>
 <main>
-  <div id="stage"><canvas id="world" aria-label="Interactive 3D view of ground-state nuclides"></canvas><canvas id="labels"></canvas></div>
+  <div id="stage"><canvas id="world" aria-label="Interactive 3D view of nuclides and their nuclear isomers"></canvas><canvas id="labels"></canvas></div>
   <div id="loading">Loading nuclides…</div>
   <div id="tooltip" class="panel" hidden></div>
   <div id="view">
@@ -103,7 +107,7 @@
   <canvas id="axes" width="216" height="200" aria-label="View orientation"></canvas>
 </main>
 <footer>
-  <div><i data-icon="Box"></i><span id="ncount"></span> nuclides<b></b><i data-icon="Waypoints"></i><span id="acount"></span> decay paths</div>
+  <div><i data-icon="Box"></i><span id="ncount"></span> ground<span class="wide">states</span><b></b><span id="mcount"></span> isomers<b></b><i data-icon="Waypoints"></i><span id="acount"></span> paths</div>
   <div><i data-icon="Mouse"></i> Drag to orbit <b></b> Right-drag to pan <b></b> Scroll to zoom</div>
 </footer>
 <dialog aria-labelledby="guideTitle">
@@ -111,12 +115,21 @@
     <h1 id="guideTitle"><img src="mark.svg?v=2" width="34" height="34" alt="">Nuclide Atlas</h1>
     <button class="close" title="Close guide" aria-label="Close guide"><i data-icon="X"></i></button>
   </div>
-  <p>Each cube represents a <strong>nuclide</strong>. Count the protons (<strong>Z</strong>) and neutrons (<strong>N</strong>) in its nucleus to identify it. Their sum is the mass number, <strong>A&nbsp;=&nbsp;Z&nbsp;+&nbsp;N</strong>.</p>
+  <p>Each cube represents a nuclear state. A <strong>nuclide</strong> has a particular count of protons (<strong>Z</strong>) and neutrons (<strong>N</strong>). Their sum is the mass number, <strong>A&nbsp;=&nbsp;Z&nbsp;+&nbsp;N</strong>. The same nucleus can store different amounts of energy.</p>
 
   <h2>What changes when carbon-14 decays?</h2>
   <p>Compare <button class="example">C-12</button> and <button class="example">C-14</button>. Both have six protons, so both are carbon. Their different neutron counts make them <a href="https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" target="_blank" rel="noopener">isotopes</a> of the same element.</p>
   <p>Choose <strong>Segrè chart</strong> and follow the β− arrow from C-14. A neutron turns into a proton. Move one square left (one fewer neutron) and one up (one more proton). You land on nitrogen-14. Why is the mass number still 14?</p>
 
+  <details id="isomerGuide">
+    <summary>Explore nuclear isomers</summary>
+    <p>Start with <button class="example">Mo-99</button>. Its β− decay often leaves the daughter in <button class="example">Tc-99m</button>, a long-lived excited state called an <strong>isomer</strong>. Follow the turquoise <strong>IT</strong> arrow to <button class="example">Tc-99</button>. Both have 43 protons and 56 neutrons. Which state lasts longer?</p>
+    <p>In a table, select a cube with turquoise edges to open its stack. On the <strong>Segrè chart</strong>, rotate to see the stacks along the third axis. The ground state is <strong>g</strong>. The isomer index runs <strong>m</strong> (also m1), <strong>m2</strong>, <strong>m3</strong> and so on. Spacing shows index. Read the excitation energy above ground in keV from the panel. Select a row to compare paths.</p>
+    <p>Decay or a nuclear reaction can leave a nucleus excited. It usually loses this energy quickly. An <strong>isomeric transition (IT)</strong> can release gamma rays or transfer energy to an atomic electron, ejecting it by <strong>internal conversion</strong>. An arrow can include several steps. The energy drop can exceed the energy of any single photon.</p>
+    <p><strong>Why the wait?</strong> The number in Jπ gives nuclear spin and the sign gives parity, how the state behaves under spatial inversion. A large spin change, a parity change or little energy to release can slow a transition. Parentheses mark tentative assignments and ≈ marks estimates. A dash means missing data.</p>
+    <p>Compare the 9− state <button class="example">Ta-180m</button> with its 1+ ground state. The isomer survives in nature and no decay has been observed. Look at the rare β− branch from <button class="example">Hf-180m</button> that feeds it. Then follow <button class="example">Hf-178m2</button> through a second isomer or try <button class="example">Al-26m</button>, which changes element instead.</p>
+    <p>Choose <strong>Filters → States → Isomers only</strong> and vary the half-life range to locate long-lived states. <strong>Multiple isomers</strong> keeps nuclides with at least two isomers. Use <strong>Appearance → Colour → Isomer index</strong> to pick out higher states. For a face-on chart select <strong>Ground only</strong> and press <kbd>R</kbd>.</p>
+  </details>
   <details>
     <summary>Find a nuclide and move around</summary>
     <p>Select a cube or press <kbd>/</kbd> to search by element name, symbol or mass number. Include the number to find a particular isotope. A name alone suggests one isotope, usually the most abundant.</p>
@@ -127,6 +140,7 @@
     <summary>Read the decay arrows</summary>
     <p>An arrow leads from a <strong>parent</strong> nucleus to its <strong>daughter</strong>. On the Segrè chart, N increases to the right and Z increases upwards.</p>
     <ul>
+      <li><strong>IT · Isomeric transition</strong> lowers nuclear energy at fixed Z and N. Try <button class="example">Ba-137m</button>.</li>
       <li><strong>β− · Beta minus</strong> turns a neutron into a proton and emits an electron and an electron antineutrino. Try <button class="example">C-14</button>.</li>
       <li><strong>β+ · Positron emission</strong> turns a proton into a neutron and emits a positron (the electron’s antiparticle) and an electron neutrino.</li>
       <li><strong>EC · Electron capture</strong> pairs an atomic electron with a proton to form a neutron and an electron neutrino. Compare the <a href="https://www.nndc.bnl.gov/nudat3/guide/betadecay.html" target="_blank" rel="noopener">two paths</a> from <button class="example">Na-22</button> to Ne-22.</li>
@@ -135,7 +149,8 @@
     <p><strong>Other</strong> includes particle emission and decays with several steps. For <button class="example">Li-9</button>, β−n means beta decay followed by neutron emission. The arrow ends at Be-8. Fission has many possible products, so it has no single arrow.</p>
     <h3>Probability and energy</h3>
     <p>A <strong>branch</strong> is one possible decay path. More probable branches have more opaque arrows. In this dataset, 89.28% of <button class="example">K-40</button> decays lead to Ca-40 and 10.72% to Ar-40. The second figure combines EC and β+. Compare those percentages with the <strong>natural abundance</strong> of K-40, the fraction of potassium atoms that are K-40 in a natural sample.</p>
-    <p>Wider arrows mean more energy is available. The <a href="https://www.nndc.bnl.gov/qcalc/" target="_blank" rel="noopener">ground-state Q value</a> comes from the mass difference. The products share that energy, and the daughter may start in an excited state. One megaelectronvolt (MeV) equals 1,000 keV.</p>
+    <p>Wider arrows mean more energy is available. The atlas adjusts the <a href="https://www.nndc.bnl.gov/qcalc/" target="_blank" rel="noopener">ground-state Q value</a> for excitation at either end. The products share that energy. One megaelectronvolt (MeV) equals 1,000 keV.</p>
+    <p>Some branches give only a total for the daughter isotope. Their arrows end at its ground cube as a reference. The actual feeding of individual levels may be unknown. When several lower states are possible and the IT destination is unresolved, only the panel shows the total.</p>
     <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means Q or the branch percentage is unknown.</p>
     <p><strong>Minimum branch</strong> hides arrows below the chosen percentage. Above 0%, it also hides arrows with unknown percentages. Highlighting follows a path from the selected cube only as long as each branch meets the minimum.</p>
   </details>
@@ -155,9 +170,10 @@
   </details>
   <details>
     <summary>Check the data and explore further</summary>
-    <p>This snapshot covers 3,402 ground-state records across 118 elements. A ground state is the lowest energy state. Some entries are tentative or incomplete. For excited states, gamma rays and uncertainties, look up a nuclide in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
+    <p>This snapshot covers 3,402 ground states and 1,933 isomers across 118 elements. The ground state has the lowest energy. The atlas uses a nominal 100 ns cutoff for isomers and keeps the original indices, including gaps. Some entries are tentative or incomplete. Look up individual levels, gamma rays and uncertainties in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
     <ul>
       <li>F. G. Kondev and colleagues’ <a href="https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf" target="_blank" rel="noopener">NUBASE2020 evaluation</a> supplies the main half-lives and branches.</li>
+      <li>State feeding uses <a href="https://www.nndc.bnl.gov/endf-b8.0/download.html" target="_blank" rel="noopener">ENDF/B-VIII.0</a> with selected paths from <a href="https://www-pub.iaea.org/MTCD/Publications/PDF/P1743_web.pdf#page=16" target="_blank" rel="noopener">IAEA</a>, <a href="https://www.lnhb.fr/home/nuclear-data/nuclear-data-table/" target="_blank" rel="noopener">DDEP</a> and <a href="https://www.nndc.bnl.gov/ensdf/" target="_blank" rel="noopener">ENSDF</a>. See the <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">direct Ta-180m measurement</a> and <a href="https://arxiv.org/abs/2306.01965" target="_blank" rel="noopener">decay search</a>.</li>
       <li>The <a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html" target="_blank" rel="noopener">IAEA LiveChart</a> export of 18 October 2023 supplies additional records, masses and abundances. See its <a href="https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html" target="_blank" rel="noopener">data guide</a> for sources.</li>
       <li>Ł. Mentel’s <a href="https://github.com/lmmentel/mendeleev-data" target="_blank" rel="noopener">mendeleev-data</a> supplies orbital blocks and neutral-atom configurations. Some heavy-element configurations are predictions.</li>
       <li>A. B. Więckowski’s <a href="https://rjp.nipne.ro/2019_64_5-6/RomJPhys.64.303.pdf" target="_blank" rel="noopener">2019 paper</a> explores periodic tables based on nuclear shells.</li>

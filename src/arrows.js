@@ -59,23 +59,29 @@ export function makeArrows(max) {
     const {tail,tip,tint,params}=geo.attributes
     let count=0
     for(const e of edges){
-      if(!e.visible)continue
       const {node:a,child:b,p,q}=e
+      // Folded states have no independent endpoints. A hidden daughter
+      // due to a lifetime filter still has a position, as in the chart.
+      e.drawn=e.visible&&a.size>.001&&b.size>.001
+      if(!e.drawn)continue
       const focus=s.chain?.edges.has(e)
       const side=n=>s.cubes&&n.visible?n.size:0
       tail.setXYZW(count,a.pos.x,a.pos.y,a.pos.z,side(a))
       tip.setXYZW(count,b.pos.x,b.pos.y,b.pos.z,side(b))
       rgb.set(e.color).convertLinearToSRGB()
-      const alpha=p==null?.35:.13+.87*Math.sqrt(p/100)
+      const floor=focus?.52:.13
+      const alpha=p==null?(focus?.72:.35):floor+(1-floor)*Math.sqrt(p/100)
       const strength=focus?1:s.selected?.045:s.cubes?s.opacity:Math.min(1,2.15*s.opacity)
       tint.setXYZW(count,rgb.r,rgb.g,rgb.b,alpha*strength)
       const split=a.out.some(x=>x!==e&&x.child===b)
+      const bypass=e.mode==='IT'&&a.m-b.m>1
       params.setXYZW(count,.024+.019*Math.sqrt(Math.min(25,(q||0)/1000)),p==null||q==null?1:0,
-        s.width*(focus?-1.65:1),split?(e.mode==='EC'?1:-1):0)
+        s.width*(focus?-1.65:1),bypass?2.8:split?(e.mode==='EC'?1:-1):0)
       count++
     }
     geo.instanceCount=count
     for(const attr of [tail,tip,tint,params])attr.needsUpdate=true
+    return count
   }
   return {mesh,update}
 }

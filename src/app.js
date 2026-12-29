@@ -2,7 +2,8 @@ import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListF
   SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
   ChartNoAxesColumn, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
-import {isTransition,meetsBranchCutoff,traceDecay} from './decay.js'
+import {meetsBranchCutoff,traceDecay} from './decay.js'
+import {blocks,modes,createNetwork,findStates,matchesState,isomerColor,levelColors} from './nuclides.js'
 import {closures,shells,viewAt} from './layout.js'
 import {createTransform} from './transform.js'
 
@@ -11,11 +12,8 @@ const icons={BookOpen,Maximize,Search,Layers,Box,Waypoints,ListFilter,
 const $=id=>document.getElementById(id)
 const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
-const blocks={s:'#ff8068',p:'#ffcf73',d:'#83bff1',f:'#90d3a8'}
-const modes={'α':'#ffd05b','β−':'#76caff','EC / β+':'#ee95b7','β+':'#ff795c','EC':'#bcadff','Other':'#a5d78d'}
 const modeNames={'α':'Alpha decay','β−':'Beta minus decay','EC / β+':'Electron capture or positron emission',
-  'β+':'Positron emission','EC':'Electron capture','Other':'Other modes, including particle emission'}
-const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC'}[m]||'Other')
+  'β+':'Positron emission','EC':'Electron capture','IT':'Isomeric transition','Other':'Other modes, including particle emission'}
 const line=m=>'<i class="line" style="color:'+modes[m]+'"></i>'
 const str=n=>n.toLocaleString('en-US')
 const compact=matchMedia('(max-width: 800px), (max-height: 490px)')
@@ -35,38 +33,26 @@ arrangeDock()
 const dialog=document.querySelector('dialog')
 $('guide').onclick=()=>dialog.showModal()
 document.querySelector('dialog .close').onclick=()=>dialog.close()
-function explainDecays(){
-  const section=$('decayGuide')
+function explain(id){
+  const section=$(id)
   section.open=true
   dialog.showModal()
   section.querySelector('summary').focus()
   section.scrollIntoView({block:'start'})
 }
+$('isomerKey').onclick=()=>explain('isomerGuide')
 
 async function init(){
-  const res=await fetch('data.json')
+  const res=await fetch('data.json?v=2')
   if(!res.ok)throw Error('Could not load data.json')
   const {elements,rows}=await res.json()
-  const nodes=rows.map(([z,n,t,life,abundance,supplement,decays],id)=>{
-    const e=elements[z], a=z+n, stable=t==='stable'
-    return {id,z,n,a,e,stable,t:stable?Infinity:t,life,abundance,supplement,decays,
-      label:e.symbol+'-'+a,color:blocks[e.block],parents:[],out:[]}
-  })
-  const edges=[]
-  for(const node of nodes)for(const [mode,to,p,q,op,note] of node.decays){
-    const child=nodes[to], kind=group(mode)
-    const edge={node,child,mode,p,q,op,note,kind,color:modes[kind]}
-    node.out.push(edge)
-    if(isTransition(edge)){
-      edges.push(edge)
-      child.parents.push(edge)
-    }
-  }
+  const {nodes,edges}=createNetwork({elements,rows})
   function representatives(key){
     // Prefer a naturally abundant isotope, then longest known lifetime.
     const rank=n=>n.abundance?1000+Number(n.abundance):n.stable?500:Math.log10(n.t||1e-30)
     const best=new Map()
     for(const n of nodes){
+      if(n.m)continue
       const current=best.get(n[key])
       if(!current||rank(n)>rank(current))best.set(n[key],n)
     }
@@ -96,6 +82,7 @@ async function init(){
   const atlas=createAtlas({nodes,edges,families,isotones,state,select,locate})
   $('loading').hidden=true
   $('blockKey').innerHTML=Object.entries(blocks).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+k+'</span>').join('')
+  $('levelKey').innerHTML=levelColors.map((color,i)=>'<span style="color:'+color+'">'+(i===0?'g':i===1?'m':'m'+i)+'</span>').join('')
   $('sizes').innerHTML=[3,5,7,9,12,15].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
   for(const k of Object.keys(modes)){
     const btn=document.createElement('button')
@@ -125,6 +112,7 @@ async function init(){
     }
   }
   function clear(){
+    $('states').value='all'
     $('from').value='0'
     $('to').selectedIndex=$('to').length-1
     $('branch').value='0'
@@ -142,30 +130,37 @@ async function init(){
       range($(id))
     }
     state.excess=$('depth').selectedIndex===1
-    state.neutral=$('scheme').selectedIndex===1
+    state.scheme=$('scheme').value
     $('only').setAttribute('aria-pressed',!state.cubes && state.arrows)
-    $('blocks').hidden=!state.cubes||state.neutral
+    $('blocks').hidden=!state.cubes||state.scheme!=='orbital'
+    $('indices').hidden=!state.cubes||state.scheme!=='index'
     $('lifetime').hidden=!state.cubes
     const min=+$('from').value, max=+$('to').value, cutoff=+$('branch').value
     const limited=min>0||max<Infinity
-    $('filterMark').hidden=!limited && cutoff===0 && state.modes.size===6
+    const filter=$('states').value
+    const previousFilter=state.filter
+    state.filter=filter
+    state.groundOnly=filter==='ground'
+    $('filterMark').hidden=!limited&&filter==='all'&&cutoff===0&&state.modes.size===Object.keys(modes).length
     $('brval').textContent=cutoff+'%'
     range($('branch'))
     if(cutoff!==state.cutoff){
       state.cutoff=cutoff
       if(state.selected)state.chain=traceDecay(state.selected,cutoff)
     }
-    for(const node of nodes)node.visible=!limited||(node.t!=null&&node.t>=min&&node.t<=max)
-    for(const e of edges)e.visible=state.arrows&&e.node.visible&&state.modes.has(e.kind)&&meetsBranchCutoff(e,cutoff)
-    $('ncount').textContent=str(state.cubes?nodes.filter(n=>n.visible).length:0)
-    $('acount').textContent=str(edges.filter(e=>e.visible).length)
+    for(const node of nodes)node.visible=matchesState(node,filter)&&(!limited||(node.t!=null&&node.t>=min&&node.t<=max))
+    for(const e of edges)e.visible=state.arrows&&e.node.visible&&!(state.groundOnly&&e.child.m)&&state.modes.has(e.kind)&&meetsBranchCutoff(e,cutoff)
+    $('ncount').textContent=str(state.cubes?nodes.filter(n=>n.visible&&!n.m).length:0)
+    $('mcount').textContent=str(state.cubes?nodes.filter(n=>n.visible&&n.m).length:0)
+    $('isomerKey').hidden=!state.cubes||filter==='ground'
     all('#paths span').forEach((s,i)=>s.hidden=!state.modes.has(Object.keys(modes)[i]))
     $('paths').hidden=!state.arrows||!state.modes.size
     $('legend').hidden=$('lifetime').hidden&&$('paths').hidden
     if(state.selected)inspect(state.selected)
-    atlas.update()
+    if(previousFilter&&previousFilter!==filter)atlas.fold()
+    else atlas.update()
   }
-  all('#dock input, #appearance select').forEach(input=>input.oninput=()=>{
+  all('#dock input, #appearance select, #states').forEach(input=>input.oninput=()=>{
     sync()
     if(['depth','spacing','grid'].includes(input.id))atlas.reframe()
   })
@@ -225,6 +220,8 @@ async function init(){
     const label=view.neutron>.5?'Neutron labels':'Element labels'
     if($('labelType').textContent!==label)$('labelType').textContent=label
     state.view=view
+    const hint=view.chart>.5?'Depth by isomer index':'Select outlined cubes'
+    if($('isomerHint').textContent!==hint)$('isomerHint').textContent=hint
     atlas.fold()
   })
   layouts.forEach(b=>b.onclick=()=>transform.choose(b.dataset.mode))
@@ -249,22 +246,44 @@ async function init(){
   })
   function inspect(n){
     const display=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
-    const energy=q=>q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
+    const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
+    const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
+    const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation
+    const hasLevels=n.levels.length>1
+    const insight={
+      'Tc-99m':'The nucleus usually sheds 142.68 keV in stages. A conversion electron takes energy in the first step. The familiar 140.5 keV gamma ray comes from the next step.',
+      'Tc-99':'Compare the 211,100 years here with six hours in Tc-99m. Both states can reach Ru-99 by β− decay.',
+      'Mo-99':'About 88 in 100 decays reach Tc-99m. Follow that branch, then IT, to see where the remaining excitation goes.',
+      'Ta-180m':'A large change in spin, a change in parity and little energy to release make the return to 1+ extremely slow. No decay has been observed. Compare the 8.154-hour ground state.',
+      'Ta-180':'Naturally occurring Ta-180 is in the 9− isomer. This 1+ ground state decays in hours.',
+      'Hf-180m':'A rare β− branch links two isomers. The change from 8− to 9− leaves the daughter in the long-lived Ta-180m state.',
+      'Hf-178m2':'Follow the main cascade from 16+ to the 8− isomer. The nucleus can wait years at the first level and seconds at the next.',
+      'Al-26m':'The 0+ isomer can decay by a weak interaction before it makes the large spin change to the 5+ ground state.'
+    }[n.label]
+    function levelRow(x){
+      return `<button class="level" data-id="${x.id}" aria-pressed="${x===n}" aria-label="${x.label} · ${x.life}">
+        <strong>${x.suffix||'g'}</strong><span>${excitation(x)}</span><span>${spin(x)}</span><span>${x.stable&&x.m?'Obs. stable':x.life}</span></button>`
+    }
     function edgeRow(e,incoming=false){
       const {mode,child,node,op,p,q,note,kind}=e
       const other=incoming?node:child, tag=other?'button':'div'
       const title=incoming?node.label+' via '+display(mode):display(mode)+(child?' → '+child.label:'')
       const prob=p==null?'Unknown':op.replace('<','&lt;')+p+'%'
       // Always read counts from parent to daughter, including incoming branches.
-      const counts=child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
+      const counts=mode==='IT'?'Z and N unchanged<br>':child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
       let info=mode.includes('SF')?'Multiple fission products':q==null?'Q unknown':'Q '+energy(q)
+      if(mode==='IT')info=q==null?'Energy drop unknown':'Energy drop '+q+' keV'
       if(mode.startsWith('B+')&&q!=null){
         info='Q<sub>EC</sub> '+energy(q)
         if(q>1021.9979)info+=' · Q<sub>β+</sub> '+energy(q-1021.9979)
       }
-      if(note)info+='<br>'+(note==='residual'?'Share excludes delayed branches':note.replace('inclusive ','Including delayed branches · '))
+      if(note==='unresolved')info='Total IT · final level unresolved'
+      else if(note==='endf')info+='<br>State feeding · ENDF/B-VIII.0'
+      else if(note==='cascade')info+='<br>Includes prompt cascades'
+      else if(note)info+='<br>'+(note==='residual'?'Share excludes delayed branches':note.replace('inclusive ','Including delayed branches · '))
+      if(mode!=='IT'&&child?.levels.length>1&&note!=='cascade'&&note!=='endf')info+='<br>Isotope total · state feeding unknown'
       if(op==='>'||op==='<')info+='<br>Limit on branch percentage'
-      if(!child&&!mode.includes('SF'))info+=' · daughter unavailable'
+      if(!child&&!mode.includes('SF')&&mode!=='IT')info+=' · daughter unavailable'
       return '<'+tag+' class="edge" data-id="'+(other?.id??'')+'">'+line(kind)+'<strong>'+title+'</strong><span>'+prob+'</span><small>'+counts+info+'</small></'+tag+'>'
     }
     // The source omits a superscript for subshells with one electron.
@@ -273,25 +292,38 @@ async function init(){
     $('inspect').innerHTML=`
       <button id="close" class="close" title="Close selection"></button>
       <div class="row"><div class="tile" style="color:${n.color}">${n.z}<strong>${n.e.symbol}</strong></div>
-        <div><h2>${n.e.name}-${n.a}</h2><small>${n.e.block}-block · Period ${n.e.period}</small></div></div>
+        <div><h2>${n.e.name}-${n.a}${n.suffix}</h2><small class="${n.m?'isomer':''}">${n.m?'Metastable · m'+n.m:'Ground state'}</small></div></div>
+      ${hasLevels?`<div class="levels">
+        <div class="level"><span>State</span><span>keV</span><span title="Spin and parity">Jπ</span><span>Half-life</span></div>
+        ${[...n.levels].reverse().map(levelRow).join('')}
+      </div><button class="help" id="explainIsomers">How nuclear isomers work</button>`:''}
+      ${insight?`<p class="insight">${insight}</p>`:''}
+      ${!n.visible?'<p>Hidden by the current filters</p>':''}
+      ${n.flags.includes('*')?'<p>Ground state and isomer ordering is uncertain.</p>':''}
+      ${n.flags.includes('&')?'<p>ENSDF and NUBASE order these states differently.</p>':''}
+      <dl><dt>Half-life</dt><dd>${n.life}</dd>
+        ${n.m?`<dt>Excitation</dt><dd>${n.excitation==null?'Unresolved':excitation(n)+(n.uncertainty?' ± '+n.uncertainty:'')+' keV'}</dd>`:''}
+        ${n.spin?`<dt>Spin &amp; parity (Jπ)</dt><dd>${spin(n)}</dd>`:''}
+        ${n.abundance?'<dt>Natural abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
+      <h3>Decay branches</h3>
+      ${n.out.map(e=>edgeRow(e)).join('')||'<p>'+(n.stable?n.m?'No decay observed':'Classified as stable':'No branch listed in this dataset')+'</p>'}
+      ${n.parents.length?'<h3>Parent states</h3>'+n.parents.map(e=>edgeRow(e,true)).join(''):''}
+      ${n.out.length||n.parents.length?'<button class="help" id="explainDecays">How to read decay arrows</button>':''}
+      <h3>${n.e.block}-block · Period ${n.e.period}</h3>
       <dl><dt>Protons (Z)</dt><dd>${n.z}</dd>
         <dt>Neutrons (N)</dt><dd>${n.n}</dd>
         <dt>Mass number (A)</dt><dd>${n.z} + ${n.n} = ${n.a}</dd>
         ${closed.length?'<dt title="Conventional proton or neutron shell closures">Magic numbers</dt><dd>'+closed.join(' · ')+'</dd>':''}
-        <dt title="Electron configuration of the neutral atom">Electron config.</dt><dd>${config}</dd>
-        <dt>Half-life</dt><dd>${n.life}</dd>${n.abundance?'<dt>Natural abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
-      ${!n.visible?'<p>Hidden by half-life filter</p>':''}
-      <h3>Decay branches</h3>
-      ${n.out.map(e=>edgeRow(e)).join('')||'<p>'+(n.stable?'Classified as stable':'No branch listed in this dataset')+'</p>'}
-      ${n.out.length||n.parents.length?'<button class="help" id="explainDecays">How to read decay arrows</button>':''}
-      ${n.parents.length?'<h3>Parent nuclides</h3>'+n.parents.map(e=>edgeRow(e,true)).join(''):''}
-      <p><small>Ground state · ${n.supplement?'IAEA LiveChart':'NUBASE2020'} · <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">Explore NuDat</a></small></p>
+        <dt title="Electron configuration of the neutral atom">Electron config.</dt><dd>${config}</dd></dl>
+      <p><small>${n.supplement?'IAEA LiveChart':'NUBASE2020'} · <a href="https://www.nndc.bnl.gov/nudat3/getdataset.jsp?nucleus=${n.a}${n.e.symbol.toUpperCase()}" target="_blank" rel="noopener">Explore NuDat</a>
+        ${n.label==='Ta-180m'?' · <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">2022 excitation measurement</a>':''}</small></p>
       <button class="outline" id="focus">Centre on ${n.label}</button>`
     $('close').append(createElement(X))
     $('close').onclick=()=>select(null)
-    if($('explainDecays'))$('explainDecays').onclick=explainDecays
+    if($('explainDecays'))$('explainDecays').onclick=()=>explain('decayGuide')
+    if($('explainIsomers'))$('explainIsomers').onclick=()=>explain('isomerGuide')
     $('focus').onclick=()=>atlas.focus(n)
-    all('button.edge').forEach(btn=>btn.onclick=()=>select(nodes[btn.dataset.id],true))
+    all('button.edge,button.level').forEach(btn=>btn.onclick=()=>choose(nodes[btn.dataset.id]))
   }
   function select(n,focus=false){
     const switchingPanel=Boolean(n)!==Boolean(state.selected)
@@ -317,19 +349,22 @@ async function init(){
     search.value=''
     results.hidden=true
     search.blur()
-    if(!n.visible){clear();sync()}
+    if(!n.visible){
+      if(!matchesState(n,$('states').value))$('states').value='all'
+      if(n.t==null||n.t<+$('from').value||n.t>+$('to').value){
+        $('from').value='0'
+        $('to').selectedIndex=$('to').length-1
+      }
+      sync()
+    }
     if(!state.cubes&&!state.arrows){$('cubes').checked=true;sync()}
     select(n,true)
   }
   function suggest(){
-    const s=search.value.toLowerCase().replace(/[\s–−-]/g,'')
-    const token=s.replace(/\d/g,''), number=s.replace(/\D/g,'')
-    const score=n=>[n.e.symbol.toLowerCase(),n.e.name.toLowerCase()].reduce((best,part)=>Math.min(best,part===token?0:part.startsWith(token)?1:9),9)
-    matches=s?(number?nodes:families).filter(n=>score(n)<9&&(''+n.a).startsWith(number)).sort((a,b)=>
-      score(a)-score(b)||(number?a.a-b.a:a.z-b.z)).slice(0,8):['K-40','U-238','C-14','Fe-56'].map(s=>nodes.find(n=>n.label===s))
+    matches=findStates(search.value,nodes,families)
     index=0
     results.hidden=false
-    results.innerHTML=matches.map(n=>'<button><strong style="color:'+n.color+'">'+n.label+'</strong>'+n.e.name+'<small>'+n.life+'</small></button>').join('')||'<p>No matching nuclide</p>'
+    results.innerHTML=matches.map(n=>'<button><strong style="color:'+(n.m?isomerColor:n.color)+'">'+n.label+'</strong>'+n.e.name+'<small>'+n.life+'</small></button>').join('')||'<p>No matching nuclide</p>'
     all('#results button').forEach((b,i)=>{b.classList.toggle('active',!i);b.onclick=()=>choose(matches[i])})
   }
   search.onfocus=search.oninput=suggest

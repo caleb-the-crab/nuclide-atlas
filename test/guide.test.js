@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {createNetwork} from '../src/nuclides.js'
 
 const read=name=>readFileSync(new URL('../public/'+name,import.meta.url),'utf8')
 const {rows,elements}=JSON.parse(read('data.json'))
-const labels=rows.map(([z,n])=>elements[z].symbol+'-'+(z+n))
+const labels=createNetwork({rows,elements}).nodes.map(n=>n.label)
 const record=label=>rows[labels.indexOf(label)]
 
 test('each Guide example opens a nuclide in the bundled snapshot',()=>{

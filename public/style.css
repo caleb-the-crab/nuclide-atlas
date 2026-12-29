@@ -11,7 +11,7 @@
   --paper:#f4eee3;--text:#d8d3ca;--muted:#b2aba0;--dim:#928b80;
   --ink:#171614;--face:#22211f;--panel:#282725;--inset:#1a1917;
   --line:#403e39;--edge-line:#55514a;--hover:#35332f;
-  --accent:#ff7845;--active:#ff9166;--focus:#ffc397;
+  --accent:#ff7845;--active:#ff9166;--focus:#ffc397;--isomer:#54e5cc;
   --mono:'IBM Plex Mono',Consolas,monospace;
   --edge:clamp(19px,1.6vw,30px);--rail:clamp(244px,18.5vw,290px);
   --head:70px;--foot:37px;--pad:clamp(20px,1.6vw,26px);
@@ -66,7 +66,7 @@ kbd{border:1px solid var(--edge-line);padding:1px 6px;border-radius:2px;font:500
 #results button.active,#camMenu .active{background:var(--line);color:var(--paper)}
 #camMenu .active:after{content:'✓';margin-left:auto;color:var(--active)}
 #results small{margin-left:auto}
-#results strong{text-align:left;width:61px;font:500 13px var(--mono)}
+#results strong{text-align:left;min-width:76px;font:500 13px var(--mono)}
 #results p{margin:10px;color:var(--text)}
 
 /* Control column */
@@ -110,6 +110,7 @@ label:hover input[type=checkbox]{border-color:var(--muted)}
 .group>button[aria-pressed=true]{color:var(--active);border-color:var(--accent)}
 .group>button svg{width:16px}
 #filterMark{width:6px;height:6px;background:var(--accent)}
+#filters label:first-child{margin-bottom:14px}
 .sub,h3{font:500 12px/1.25 var(--mono);color:var(--muted);margin:0 0 12px}
 #modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #modes button{font:500 12px var(--mono);height:32px;gap:6px}
@@ -149,9 +150,20 @@ section span,#sizes{display:flex;align-items:center;gap:8px}
 #keyTable .marked{position:relative;outline:2px solid var(--paper);outline-offset:1px;box-shadow:0 0 0 4px var(--ink)}
 #keyTable:after{content:attr(data-label);position:absolute;top:0;left:14%;font-size:12px}
 #blockKey i{width:11px;height:11px}
+#levelKey{gap:3px;font-size:12px}
+#levelKey span{border-top:4px solid;padding:5px 0;justify-content:center;flex:1}
 #sizes{gap:clamp(5px,.53vw,10px)}
 #sizes i{background:var(--text)}
 #lifetime div{font-size:12px}
+#isomerKey{
+  color:var(--isomer);height:auto;padding:9px 0;gap:10px;text-align:left;
+  background:none;border:0;justify-content:flex-start;margin:12px 0
+}
+#isomerKey:hover{background:var(--hover)}
+#isomerKey i{width:13px;height:13px;border:2px solid;flex:none}
+#isomerKey small{display:block;font-size:11px;margin-top:1px}
+#isomerKey svg{margin-left:auto}
+.isomer,#tooltip .isomer{color:var(--isomer)}
 #paths div{display:grid;grid-template-columns:1fr 1fr;gap:11px 13px}
 .line{display:inline-block;flex:none;width:21px;height:2px;position:relative;background:currentColor}
 .line:after{
@@ -227,6 +239,7 @@ main{position:relative;overflow:hidden;isolation:isolate;background:#141412}
 footer{border-top:1px solid var(--line);color:var(--muted);font:500 12px var(--mono)}
 footer div{gap:6px}
 footer span{color:var(--paper)}
+footer .wide{color:inherit}
 footer b{height:12px;margin:0 10px}
 footer svg{width:15px;margin-right:2px}
 
@@ -250,6 +263,19 @@ dt{color:var(--muted)}
 dd{text-align:right;margin:0;font:500 12px/1.45 var(--mono);overflow-wrap:anywhere}
 #inspect h3{margin-top:17px;border-top:1px solid var(--edge-line);padding-top:15px;color:var(--active)}
 #inspect .help{font-size:13px;margin:10px 0}
+.levels{margin-top:15px;font:500 11px var(--mono)}
+.level{
+  display:grid;grid-template-columns:36px 1fr .88fr 1.2fr;gap:4px;
+  text-align:right;width:100%;padding:7px 5px;align-items:center;overflow-wrap:anywhere
+}
+.level:first-child{color:var(--muted)}
+.level>:first-child{text-align:left}
+button.level{border-top:1px solid var(--line);border-radius:0;min-height:33px}
+.level strong{color:var(--isomer);font-weight:500;padding-left:5px}
+.level:last-child strong{color:var(--paper)}
+.level[aria-pressed=true]{background:#21423d;box-shadow:inset 2px 0 var(--isomer);color:white}
+#inspect .insight{margin:4px 0 13px;border-left:2px solid var(--isomer);padding-left:10px}
+#inspect dl{margin:13px 0;gap:7px}
 #inspect a:hover,.help:hover,dialog a:hover,.example:hover{color:var(--focus)}
 #inspect .edge{display:grid;grid-template-columns:auto 1fr auto;width:100%;padding:8px 4px;text-align:left;gap:5px 10px}
 .edge small{grid-column:2/-1}
@@ -309,6 +335,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #layouts button{font-size:13px;gap:6px}
   #appearance select{width:121px}
   #inspect{padding:15px}
+  .level{font-size:10px;gap:2px;padding-inline:2px}
   .row{gap:9px}
   h2{font-size:17px}
   #inspect dl{grid-template-columns:1fr 1.25fr}
@@ -323,6 +350,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   section+section{margin-top:17px}
   section h3{margin-bottom:9px}
   #paths div{row-gap:7px}
+  #isomerKey{padding:4px 0;margin:8px 0 11px}
   #fold{bottom:14px}
   #layouts button{height:37px}
   .transport{padding:10px 16px 12px}
@@ -372,6 +400,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   footer{justify-content:center;font-size:11px}
 }
 @media(max-width:700px){
+  footer .wide{display:none}
   nav b,nav span,#searchbox kbd,#camera span,#camera svg:last-child{display:none}
   header{padding:0 var(--edge)}
   nav{gap:0}
@@ -408,10 +437,13 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
 .pinned #keyTable{margin-bottom:7px}
 .pinned #keyTable:after{font-size:10px}
 .pinned #paths{grid-column:2;grid-row:1/3}
+#legend.pinned #isomerKey{grid-column:1/-1;grid-row:3;margin:0;justify-content:center;padding:0;pointer-events:auto}
+.pinned #isomerKey small{display:inline;margin-left:10px}
+.pinned #isomerKey svg{display:none}
 .pinned #paths div{font-size:11px;gap:14px 6px}
 .pinned .line{width:14px}
 .pinned section span{gap:5px}
-.pinned #lifetime,.pinned #blocks{grid-column:1}
+.pinned #lifetime,.pinned #blocks,.pinned #indices{grid-column:1}
 .pinned #lifetime div{font-size:10px}
 .pinned #sizes{gap:3px}
 .pinned #blockKey{font-size:11px}
@@ -428,6 +460,8 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #mixval{width:36px;font-size:14px}
 }
 @media(max-width:390px){
+  footer div{gap:4px;font-size:10px}
+  footer svg{display:none}
   :root{--edge:8px}
   #layouts button{font-size:11px}
   .ends svg{display:none}

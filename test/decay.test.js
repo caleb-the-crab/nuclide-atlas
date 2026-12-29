@@ -1,28 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {isTransition,traceDecay} from '../src/decay.js'
+import {traceDecay} from '../src/decay.js'
+import {createNetwork} from '../src/nuclides.js'
 
 const {rows,elements}=JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url)))
-const nodes=rows.map(([z,n])=>({label:elements[z].symbol+'-'+(z+n),out:[],parents:[]}))
-for(const [id,row] of rows.entries()){
-  const node=nodes[id]
-  for(const [,to,p,,op] of row[6]){
-    const edge={node,child:nodes[to],p,op}
-    node.out.push(edge)
-    if(isTransition(edge))edge.child.parents.push(edge)
-  }
-}
+const {nodes}=createNetwork({rows,elements})
 const uranium=nodes.find(n=>n.label==='U-238')
 
 test('U-238 highlights both parents and successive daughters on multiple branches',()=>{
   const chain=traceDecay(uranium)
   const labels=new Set([...chain.nodes].map(n=>n.label))
-  for(const label of ['Pa-238','Pu-242','U-238','Th-234','Pa-234','U-234','Ra-226','Pb-206','Pb-208']){
+  for(const label of ['Pa-238','Pu-242','U-238','Th-234','Pa-234m','Pa-234','U-234','Ra-226','Pb-206','Pb-208']){
     assert.ok(labels.has(label),label)
   }
   const incoming=[...chain.edges].filter(e=>e.child.label==='U-234')
-  assert.deepEqual(incoming.map(e=>e.node.label).sort(),['Pa-234','Pu-238'])
+  assert.deepEqual(incoming.map(e=>e.node.label).sort(),['Pa-234','Pa-234m','Pu-238'])
 })
 
 test('a 10% cutoff stops entire U-238 branches but keeps daughters reached by another route',()=>{
@@ -34,7 +27,7 @@ test('a 10% cutoff stops entire U-238 branches but keeps daughters reached by an
   }
   for(const label of ['U-238','U-234','Ra-226','Pb-206'])assert.ok(labels.has(label),label)
   const incoming=[...chain.edges].filter(e=>e.child.label==='U-234')
-  assert.deepEqual(incoming.map(e=>e.node.label),['Pa-234'])
+  assert.deepEqual(incoming.map(e=>e.node.label),['Pa-234m'])
   assert.ok(![...chain.edges].some(e=>e.node.label==='Pb-212'))
 })
 

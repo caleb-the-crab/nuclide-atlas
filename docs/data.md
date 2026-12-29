@@ -2,18 +2,36 @@
 
 [Back to Nuclide Atlas](../README.md) · [Learning guide](learning-guide.md)
 
-The atlas uses **Z** for the number of protons, **N** for the number of neutrons and **A = Z + N** for the mass number. One cube represents one pair (Z, N) in the ground state, the lowest nuclear energy state. An arrow identifies a decay product. It can stand for several steps through higher energy states.
+The atlas uses **Z** for the number of protons, **N** for the number of neutrons and **A = Z + N** for the mass number. A nuclear state has a third identifier, its isomer index. Zero denotes the lowest energy state, or ground state. An arrow can include several steps through short-lived levels.
 
 ## Which nuclei appear?
 
-[The preparation script](../tools/prepare.py) combines two sets of records with at least one proton. A given pair (Z, N) appears only once.
+[The preparation script](../tools/prepare.py) combines two sets of ground-state records with at least one proton, then adds isomers.
 
 - **3,339 records** come from the [NUBASE2020 table](../raw/nubase.txt). The atlas selects ground states with a discovery year and uses their half-lives and decay modes. F. G. Kondev and colleagues explain the measurements, estimates and notation in [the evaluation](https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf) (*Chinese Physics C* 45, 030001, 2021).
 - **63 additional records** come from the [IAEA LiveChart export](../raw/iaea.csv) dated 18 October 2023. This file also supplies atomic masses, natural abundances and some missing half-lives. The [LiveChart field guide](https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html) describes its use of the [Evaluated Nuclear Structure Data File](https://www.nndc.bnl.gov/ensdf/) and the [2020 Atomic Mass Evaluation](https://www-nds.iaea.org/amdc/).
 
-This selection includes tentative entries and leaves out some known states. A long-lived excited state is called a *nuclear isomer*. Isomers have no separate cubes here. Gamma emission can lower a nucleus’s energy while leaving both Z and N unchanged, so it has no separate arrow either. Use [NuDat](https://www.nndc.bnl.gov/nudat3/) to examine individual energy levels and transitions.
+- **1,933 isomers** belong to **1,328** of those nuclides. The script selects NUBASE indices 1–6 with a discovery year and a nominal half-life or bound of at least 100 ns, plus observationally stable Ta-180m. It excludes withdrawn entries, the explicit <100 ns bound, isobaric analogue records and levels without a qualifying lifetime. An upper limit above 100 ns does not establish that the actual lifetime exceeds 100 ns. This reproducible subset differs slightly from the evaluation’s headline count.
 
-The script uses the three bundled inputs when present and downloads any missing input. A new LiveChart export may differ from this snapshot. For reproducible comparisons, keep the original files. Consult the evaluations for uncertainties. The number of digits on screen does not establish the precision of a measurement.
+NUBASE uses letters m, n, p, q, r and x for successive indices. The atlas labels them m, m2, m3, m4, m5 and m6. Search also accepts m1 for m. Missing indices stay empty. Numbers can differ between evaluations, so compare excitation, spin and half-life when identifying a level. Index spacing is uniform even where energies differ by orders of magnitude.
+
+The panel gives excitation above ground in keV with the source uncertainty where available. It marks systematic estimates with ≈, preserves tentative spin and parity assignments in parentheses and warns about uncertain or reversed ordering. Nonpositive excitation estimates with uncertain ordering appear as unresolved. The atlas uses the [2022 direct measurement](https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content) of **76.79 ± 0.55 keV** for Ta-180m. Its abundance of 0.01201% comes from the isomer’s NUBASE record. It is included by the Stable filter because [no decay has been observed](https://arxiv.org/abs/2306.01965).
+
+All inputs are bundled. The script can download missing original NUBASE, LiveChart and element files. A new LiveChart export may differ from this snapshot. The state-feeding extract below is versioned separately. Consult the evaluations for uncertainties and [NuDat](https://www.nndc.bnl.gov/nudat3/) for detailed level schemes.
+
+## Which state does a decay reach?
+
+An **isomeric transition (IT)** lowers the excitation at fixed Z and N. NUBASE often supplies only the total IT fraction. For an unambiguous first isomer the atlas draws the net return to ground. For higher isomers it needs an identified endpoint. **551** IT entries have unresolved endpoints in this build. Their totals remain in the panel without a guessed arrow. Limits are also excluded from the graph.
+
+For changes of isotope, an **isotope total** uses the ground cube as a reference when feeding of the daughter’s individual states is unavailable. Such an arrow alone cannot establish that the ground state was populated directly. Tracing beyond that point follows the displayed ground-state route. The atlas cannot give a complete population balance or a gamma spectrum.
+
+The [ENDF/B-VIII.0 decay sublibrary](https://www.nndc.bnl.gov/endf-b8.0/download.html) supplies daughter-state assignments for **256 branches**. The importer compares both ends by Z, A and index, checks half-lives within 15% and excitation energies within 0.5 keV or 0.5%, and rejects flagged levels. The decay mode totals must agree within 10% relative. These are matching tolerances, not experimental uncertainties. If the whole group matches, its relative feeding fractions divide the NUBASE total. The atlas skips this step for limits, delayed-branch adjustments and separately measured EC and positron components.
+
+For example, follow [Th-234](https://www.lnhb.fr/nuclides/Th-234_tables.pdf) through Pa-234m, the [31-year Hf-178m2 cascade](https://www.nndc.bnl.gov/nudat3/getdecaydataset.jsp?dsid=178hf+it+decay+%2831+y%29&nucleus=178HF) through Hf-178m, or [Hf-180m β− decay](https://www.nndc.bnl.gov/ensnds/180/Ta/beta_decay_5.53_h.pdf) into Ta-180m. The library can represent a dominant path as 100% even when the full scheme includes weak alternatives.
+
+Three selected schemes take precedence. The [IAEA Mo-99 scheme](https://www-pub.iaea.org/MTCD/Publications/PDF/P1743_web.pdf#page=16) gives about 87.6% feeding of Tc-99m. The [DDEP Cs-137 evaluation](https://www.lnhb.fr/nuclides/Cs-137_tables.pdf) gives 94.57% feeding of Ba-137m. The complements include prompt cascades that bypass those isomers. The [Ta-180 level scheme](https://www.nndc.bnl.gov/ensnds/180/Ta/adopted.pdf) places the [15− isomer’s decay](https://journals.aps.org/prc/abstract/10.1103/PhysRevC.53.1205) into the 9− band. The atlas shows the net path to Ta-180m.
+
+To reproduce [the small feeding extract](../raw/endf-feeding.csv), download the [NNDC archive](https://www.nndc.bnl.gov/endf-b8.0/zips/ENDF-B-VIII.0_decay.zip) and run `python -X utf8 tools/extract_feeding.py path/to/ENDF-B-VIII.0_decay.zip`, then `python -X utf8 tools/prepare.py`. The extractor checks the archive digest and reads the ENDF-6 state header and decay records. It keeps β−, EC/β+, IT and α groups feeding isomers and IT from higher isomers.
 
 ## How do the tables line up?
 
@@ -30,7 +48,9 @@ Hydrogen-1 occupies N = 0. Completed rows end at the right edge. The last row st
 
 ## What can a cube tell you?
 
-The side length grows with the logarithm of the half-life, within display limits. Each tenfold increase adds the same length until the scale reaches a limit. **Stable** follows the source classification. A very slow decay could still be possible. A wireframe means no half-life was available.
+The side length grows with the logarithm of the half-life, within display limits. Each tenfold increase adds the same length until the scale reaches a limit. Table stacks can cap cube size to fit between periods. **Stable** follows the source classification. A very slow decay could still be possible. A wireframe means no half-life was available.
+
+Turquoise edges mark isomers on the chart and cubes containing visible isomers in a table. Selection opens the family and any isomers along the highlighted path. Filtering out the ground state or choosing Arrows only exposes the remaining states. The footer counts included states, even when folded inside another cube. It counts only paths drawn separately in the current layout.
 
 Estimates and bounds use the quoted value for size and filtering. For example, a lower limit of >1 s is plotted at 1 s. A year is 365.25 days. A numerical half-life filter hides unknown values and applies to the parent of each arrow, so a visible arrow can end at a hidden daughter.
 
@@ -45,6 +65,8 @@ A branch percentage estimates how often a decay follows a particular path. The a
 ## Where does the energy go?
 
 The **Q value** is the difference in rest energy between the initial and final systems. The atlas calculates ground-state Q from atomic mass excesses, using the equivalent neutral-atom masses for emitted charged nuclei. Mass excess measures how far an atom’s mass differs from A atomic mass units. The A terms cancel when the mass numbers balance.
+
+For a resolved path, add the parent’s excitation and subtract the daughter’s. For IT the common mass cancels, leaving the excitation difference. The atlas omits calculations that need an estimated or uncertain excitation. A net energy drop can be shared among photons, conversion electrons, atomic relaxation and recoil.
 
 For **U-238 → Th-234 + He-4**, subtract the mass excesses of Th-234 and He-4 from that of U-238. The result is about 4.270 MeV. Even for a transition directly to the ground state, the recoiling thorium nucleus takes some of that energy. Excitation of the daughter can leave still less for the alpha particle. Try the same calculation in [QCalc](https://www.nndc.bnl.gov/qcalc/).
 

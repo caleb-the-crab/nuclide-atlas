@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs'
 import {Vector3} from 'three'
 import {createLayouts,positionAt,shells,viewAt} from '../src/layout.js'
 import {createTransform} from '../src/transform.js'
+import {createNetwork} from '../src/nuclides.js'
 
 const {rows,elements}=JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url)))
-const nodes=rows.map(([z,n])=>({z,n,e:elements[z]}))
+const {nodes}=createNetwork({rows,elements})
 const {tables,configure}=createLayouts(nodes)
 
 test('nuclear rows align the established closures and leave the last row open',()=>{
@@ -36,9 +37,10 @@ test('all chart folds share the original chart and reach distinct, correctly sta
     for(const kind of shells){
       const flat=viewAt(kind,0),half=viewAt(kind,50),full=viewAt(kind,100)
       const positions=new Set(), stacks=new Map()
-      for(const {z,n,e,points} of nodes){
-        assert.deepEqual(positionAt(p,points,flat).toArray(),[n-90,z-59,0])
+      for(const {z,n,e,m,levels,points} of nodes){
+        assert.deepEqual(positionAt(p,points,flat).toArray(),[n-90,z-59,m*2.6])
         positionAt(p,points,full)
+        assert.ok(p.equals(levels[0].points[kind]))
         assert.ok(p.toArray().every(Number.isFinite))
         assert.equal(p.z,excess?(n-z-30)*1.33:kind==='neutron'?59-z:n-89)
         if(kind==='electron'){
@@ -53,7 +55,7 @@ test('all chart folds share the original chart and reach distinct, correctly sta
         const midpoint=p.clone().add(points.chart).multiplyScalar(.5)
         assert.ok(positionAt(p,points,half).equals(midpoint))
       }
-      assert.equal(positions.size,nodes.length)
+      assert.equal(positions.size,nodes.filter(x=>!x.m).length)
       assert.equal(new Set(stacks.values()).size,stacks.size)
     }
   }

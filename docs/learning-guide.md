@@ -9,6 +9,7 @@ Work through it with [the atlas running](../README.md#quickstart). The lessons b
 1. [Read the chart](#1-read-the-chart)
 2. [Follow one decay](#2-follow-one-decay)
 3. [Predict where an arrow will land](#3-predict-where-an-arrow-will-land)
+   - [Why can an excited state last so long?](#why-can-an-excited-state-last-so-long)
 4. [Find the stable nuclides](#4-find-the-stable-nuclides)
 5. [Think in half-lives](#5-think-in-half-lives)
 6. [Compare competing branches](#6-compare-competing-branches)
@@ -21,11 +22,12 @@ There is a [glossary](#glossary) at the end.
 
 ## 1. Read the chart
 
-Select **Segrè chart** at the left end of the slider. Each cube is a **nuclide**, a nucleus with a particular number of protons and neutrons.
+Select **Segrè chart** at the left end of the slider. Each cube represents a state of a **nuclide**, a nucleus with a particular number of protons and neutrons.
 
 - **Z**, the number of protons, increases upwards. It identifies the element.
 - **N**, the number of neutrons, increases to the right.
 - **A = Z + N** is the **mass number**. It is the 14 in carbon-14.
+- **m**, the isomer index, increases out from the chart. Rotate the chart to see the stacks. For a face-on view choose **Filters → States → Ground only** and press **R**. Clear the filter before exploring isomers.
 
 A row therefore holds the [isotopes](https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism) of one element, which share Z. A column holds **isotones**, which share N. Nuclides with the same A are **isobars**, and they lie on diagonals running from upper left to lower right.
 
@@ -60,7 +62,7 @@ You can check both values in the [LiveChart data](../raw/iaea.csv). The `qbm` co
 
 ## 3. Predict where an arrow will land
 
-Every decay mode is a fixed move on the chart. If you know what leaves the nucleus or changes inside it, you can work out the daughter.
+What leaves the nucleus or changes inside it determines how far to move in Z and N. To work out the final state you may also need to follow a change of energy.
 
 | Mode | What happens | Move | Example |
 | --- | --- | --- | --- |
@@ -69,6 +71,7 @@ Every decay mode is a fixed move on the chart. If you know what leaves the nucle
 | **EC** · electron capture | A proton captures an atomic electron and becomes a neutron. An electron neutrino leaves. | 1 right, 1 down | Na-22 → Ne-22 |
 | **α** · [alpha decay](https://www.nndc.bnl.gov/nudat3/guide/alphadecay.html) | A helium-4 nucleus leaves, taking 2 protons and 2 neutrons. | 2 left, 2 down | U-238 → Th-234 |
 | **n** · neutron emission | A neutron leaves. | 1 left | He-5 → He-4 |
+| **IT** · isomeric transition | The nucleus loses excitation energy. | Same Z and N, lower energy | Tc-99m → Tc-99 |
 
 Positron emission and electron capture reach the same daughter by different routes. When the source does not separate them, the atlas shows one **EC / β+** arrow. Select **Na-22** to see them listed separately.
 
@@ -89,11 +92,36 @@ Some decays happen in quick succession and are drawn as one arrow. For **Li-9**,
 
 </details>
 
-**What about gamma rays?** Gamma emission lowers a nucleus's energy without changing Z or N. It is not a move on this chart, so it has no arrow. Spontaneous fission has no arrow either, because it can produce many different pairs of fragments.
+Spontaneous fission can produce many different pairs of fragments, so it has no single arrow.
+
+### Why can an excited state last so long?
+
+A decay or nuclear reaction can leave protons and neutrons in a higher-energy arrangement. Most excited nuclei lose the extra energy very quickly. A relatively long-lived excited state is a **nuclear isomer**. Even microseconds can be a long wait on this scale.
+
+1. Search for **Mo-99**. Follow the branch that reaches **Tc-99m** in about 88 out of 100 decays. Look for the turquoise **IT** arrow to **Tc-99**. Which numbers stay the same?
+2. Fold the chart into a table. Click empty space to collapse the stack, then select the turquoise-edged ground cube to reopen it. Select the rows in the panel to compare **m** and **g**. Both have Z = 43, N = 56 and A = 99. The isomer has about 142.68 keV of extra energy and a half-life of six hours. The ground state has a half-life of about 211,100 years.
+3. Look at the second branch from Tc-99m. A small fraction of nuclei can reach Ru-99 by β− decay without visiting the Tc-99 ground state. Which path disappears if you set **Minimum branch** to 0.1%? Clear the filter.
+
+**Why is the familiar gamma ray about 140.5 keV?** A nucleus can release energy as a gamma ray or transfer it to an atomic electron, ejecting it by *internal conversion*. In the [usual Tc-99m cascade](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1579_web.pdf#page=104), a small first step of about 2.17 keV typically ejects an electron. The next step can produce the 140.5 keV photon. One IT arrow can include both steps.
+
+**Try it.** Select **Ta-180m** and compare its half-life with the ground state. Does the state with the least energy always last longest?
+
+<details>
+<summary>Answer</summary>
+
+The Ta-180 ground state has a half-life of about eight hours. The isomer occurs naturally, and [searches for its decay](https://arxiv.org/abs/2306.01965) have only set limits. It is **observationally stable**.
+
+Read **Jπ** as spin and parity. Spin measures angular momentum in units of ℏ. Parity describes how the state transforms when spatial coordinates reverse. To reach the 1+ ground state from 9− directly, radiation would need to carry away a great deal of angular momentum with [only about 77 keV available](https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content). Parity changes too. In a deformed nucleus the projection of spin on its symmetry axis, called **K**, can further restrict the available transitions. These constraints can make decay extremely slow.
+
+Select **Hf-180m** under Parent states. Its rare β− path changes **both** Z and N and reaches the long-lived tantalum isomer. Compare this with the IT path into the same isomer from Ta-180m2.
+
+</details>
+
+**Map the pattern.** On the Segrè chart, choose **Filters → States → Isomers only**, then **Appearance → Colour → Isomer index**. Compare the light and heavy regions. Try a one-hour minimum half-life, then choose Stable. Only Ta-180m remains. Clear the filters and follow **Hf-178m2 → Hf-178m → Hf-178**. Index orders the cubes. Use the keV column to compare energy gaps. The jumps between indices need not have equal energies or similar waiting times.
 
 ## 4. Find the stable nuclides
 
-Open **Filters** and set the minimum half-life to **Stable**. Of the 3,402 records, **253** remain, in a narrow band often called the *valley of stability*.
+Open **Filters**, choose **Ground only** and set the minimum half-life to **Stable**. Of the 3,402 ground states, **253** remain, in a narrow band often called the *valley of stability*. The counts below use ground states only.
 
 **The band bends.** Light stable nuclei have similar numbers of protons and neutrons. Ca-40 has 20 of each. Pb-208 has 82 protons and 126 neutrons, about 1.5 neutrons per proton. Every proton repels every other proton electrically, while the attractive nuclear force acts only at short range. In heavier nuclei, extra neutrons add attraction without adding electric repulsion.
 
@@ -237,7 +265,7 @@ Following the most probable branch at each step gives:
 | --- | --- | --- | --- |
 | 1 | U-238 | α | 4.463 billion years |
 | 2 | Th-234 | β− | 24.1 days |
-| 3 | Pa-234 | β− | 6.70 hours |
+| 3 | Pa-234m | β− | 1.159 minutes |
 | 4 | U-234 | α | 245,500 years |
 | 5 | Th-230 | α | 75,400 years |
 | 6 | Ra-226 | α | 1,600 years |
@@ -250,6 +278,8 @@ Following the most probable branch at each step gives:
 | 13 | Bi-210 | β− | 5.01 days |
 | 14 | Po-210 | α | 138 days |
 | End | **Pb-206** | | Stable |
+
+Clear the branch cutoff and compare the slower detour through **Pa-234**, with a half-life of 6.70 hours. A small fraction of Pa-234m nuclei reach it by IT before decaying to U-234.
 
 **Why the zigzag?** Alpha decay removes equal numbers of protons and neutrons. A heavy nucleus has more neutrons to begin with, so its neutron-to-proton ratio rises. Beta minus decay then brings the ratio back down.
 
@@ -322,7 +352,7 @@ A clean chart can make its numbers look more certain than they are. As you explo
 
 - **"Stable" is a classification.** The atlas follows its source, and a very slow decay may still be possible. Select **Te-123**: the source calls it stable, yet also lists electron capture and a half-life of more than 2 × 10¹⁵ years.
 - **Some values are estimates or limits.** Look for ≈, <, > and "(est.)" in the panel.
-- **Only ground states have cubes.** Technetium-99m, widely used in medical imaging, is a long-lived excited state of Tc-99. The atlas shows only the Tc-99 ground state, with a half-life of 211,100 years, compared with about 6 hours for Tc-99m.
+- **Some destinations are unresolved.** An isotope total points to the ground cube as a reference. The exact daughter state may be unknown. An IT total with several possible endpoints can appear in the panel without an arrow.
 - **A missing arrow does not prove that a decay is impossible.** It may be unobserved, have only a limit or have no single daughter.
 
 For excited states, gamma rays and uncertainties, look up the nuclide in [NuDat](https://www.nndc.bnl.gov/nudat3/). The [data and display notes](data.md) explain the atlas's sources, calculations and omissions.
@@ -346,6 +376,8 @@ For excited states, gamma rays and uncertainties, look up the nuclide in [NuDat]
 | **Half-life** | The time for half of a large sample to decay |
 | **Isobars** | Nuclides with the same mass number, A |
 | **Isomer** | A long-lived excited state of a nucleus |
+| **Isomeric transition (IT)** | Loss of nuclear excitation without changing Z or N |
+| **Internal conversion** | The nucleus transfers energy directly to an atomic electron, which leaves the atom |
 | **Isotones** | Nuclides with the same number of neutrons, N |
 | **Isotopes** | Nuclides with the same number of protons, Z |
 | **Magic number** | A count of protons or neutrons that completes a nuclear shell |
