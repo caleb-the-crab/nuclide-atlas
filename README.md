@@ -1,12 +1,9 @@
 # Nuclide Atlas
 
+> **Follow this link to use the online tool:** https://nuclideatlas.org
+
 Nuclide Atlas is an interactive 3D chart of atomic nuclei that runs in your browser. Explore the inventory of nuclides which make up the natural world and learn about the processes which define them. Search for a
 nuclide, follow its radioactive decay path, and see how the orbital arrangements of protons, neutrons, and electrons influence its properties. This build covers 3,402 ground states and 1,933 nuclear isomers across 118 elements.
-
-<img width="600" alt="u-235-decay-chain-image" src="https://github.com/user-attachments/assets/c6ca8753-1588-47ba-a382-990049a932db" />
-
-Explore the decay chain of any nuclide
-
 
 
 <img width="600" alt="triple-periodic-anim" src="https://github.com/user-attachments/assets/53ebb292-add7-4720-ab3d-e13aa9c266cc" />
@@ -14,6 +11,17 @@ Explore the decay chain of any nuclide
 Fold between 3D periodic tables organized by electron, proton, and neutron shell closures
 
 
+<img width="600" alt="u-235-decay-chain-image" src="https://github.com/user-attachments/assets/c6ca8753-1588-47ba-a382-990049a932db" />
+
+Explore the decay chain of any nuclide
+
+
+
+<img width="600" alt="nuclear-isomer-decay-image" src="https://github.com/user-attachments/assets/5a9fdcd0-b19d-41cb-80da-f43b135956b4" />
+
+Intuitively view decays through paths including metastable nuclei
+
+***
 
 This page is for getting the atlas running on your own computer. Visit the [Nuclide Atlas website](https://nuclideatlas.org/) if you would like to use a hosted instance of this application instead.
 
