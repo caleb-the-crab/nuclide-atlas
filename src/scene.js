@@ -72,6 +72,8 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   // Nearby unselected states must not bury a stack or part of a decay path.
   const backdrop=cubeLayer(scene),foreground=cubeLayer(new T.Scene())
   renderer.autoClear=false
+  // Three clears to opaque black until the first render unless this is set.
+  renderer.setClearAlpha(0)
   const arrows=makeArrows(edges.length)
   foreground.scene.add(arrows.mesh)
   const grid=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({
