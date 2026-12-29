@@ -2,7 +2,7 @@ import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListF
   SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
   ChartNoAxesColumn, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
-import {isTransition,traceDecay} from './decay.js'
+import {isTransition,meetsBranchCutoff,traceDecay} from './decay.js'
 import {closures,shells,viewAt} from './layout.js'
 import {createTransform} from './transform.js'
 
@@ -151,8 +151,12 @@ async function init(){
     $('filterMark').hidden=!limited && cutoff===0 && state.modes.size===6
     $('brval').textContent=cutoff+'%'
     range($('branch'))
+    if(cutoff!==state.cutoff){
+      state.cutoff=cutoff
+      if(state.selected)state.chain=traceDecay(state.selected,cutoff)
+    }
     for(const node of nodes)node.visible=!limited||(node.t!=null&&node.t>=min&&node.t<=max)
-    for(const e of edges)e.visible=state.arrows&&e.node.visible&&state.modes.has(e.kind)&&(!cutoff||e.p>=cutoff)
+    for(const e of edges)e.visible=state.arrows&&e.node.visible&&state.modes.has(e.kind)&&meetsBranchCutoff(e,cutoff)
     $('ncount').textContent=str(state.cubes?nodes.filter(n=>n.visible).length:0)
     $('acount').textContent=str(edges.filter(e=>e.visible).length)
     all('#paths span').forEach((s,i)=>s.hidden=!state.modes.has(Object.keys(modes)[i]))
@@ -292,7 +296,7 @@ async function init(){
   function select(n,focus=false){
     const switchingPanel=Boolean(n)!==Boolean(state.selected)
     state.selected=n
-    state.chain=n?traceDecay(n):null
+    state.chain=n?traceDecay(n,state.cutoff):null
     locate(n)
     $('inspect').hidden=!n
     $('tools').hidden=!!n

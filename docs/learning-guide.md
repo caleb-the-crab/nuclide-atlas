@@ -229,7 +229,7 @@ The average peaks near iron and nickel. Joining very light nuclei can release en
 
 ## 8. Trace uranium to lead
 
-A daughter can itself be radioactive. Select **U-238** to highlight the full set of paths that follow from it. Some are extremely rare, so set **Filters → Minimum branch** to **50%** to leave only the main arrows. The daughters of hidden arrows stay highlighted.
+A daughter can itself be radioactive. Select **U-238** to highlight the full set of paths that follow from it. Set **Filters → Minimum branch** to **50%** to highlight the main chain. Highlighting stops at any branch below 50%. A daughter stays highlighted if another path reaches it with every branch at or above 50%.
 
 Following the most probable branch at each step gives:
 

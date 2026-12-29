@@ -10,7 +10,7 @@
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -136,7 +136,8 @@
     <h3>Probability and energy</h3>
     <p>A <strong>branch</strong> is one possible decay path. More probable branches have more opaque arrows. In this dataset, 89.28% of <button class="example">K-40</button> decays lead to Ca-40 and 10.72% to Ar-40. The second figure combines EC and β+. Compare those percentages with the <strong>natural abundance</strong> of K-40, the fraction of potassium atoms that are K-40 in a natural sample.</p>
     <p>Wider arrows mean more energy is available. The <a href="https://www.nndc.bnl.gov/qcalc/" target="_blank" rel="noopener">ground-state Q value</a> comes from the mass difference. The products share that energy, and the daughter may start in an excited state. One megaelectronvolt (MeV) equals 1,000 keV.</p>
-    <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means Q or the branch percentage is unknown. A positive minimum branch filter hides unknown percentages.</p>
+    <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means Q or the branch percentage is unknown.</p>
+    <p><strong>Minimum branch</strong> hides arrows below the chosen percentage. Above 0%, it also hides arrows with unknown percentages. Highlighting follows a path from the selected cube only as long as each branch meets the minimum.</p>
   </details>
   <details>
     <summary>Read cube sizes and half-lives</summary>
