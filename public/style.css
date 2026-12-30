@@ -214,6 +214,7 @@ section span,#sizes{display:flex;align-items:center;gap:8px}
 main{position:relative;overflow:hidden;isolation:isolate;background:#141412}
 #stage,#world,#labels{position:absolute;inset:0;width:100%;height:100%}
 #world{cursor:grab;outline:none;touch-action:none}
+#world:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 #world:active{cursor:grabbing}
 #labels,#axes,#tooltip{pointer-events:none}
 #loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted)}
@@ -508,34 +509,34 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   @media(max-width:1149px){#inspect{max-height:calc(100% - 198px)}}
   #axes{display:none}
 }
+#dock:where(.floating){
+  position:absolute;z-index:6;top:calc(var(--head) + var(--edge));left:var(--edge);
+  flex-direction:row;overflow:visible;background:var(--panel);
+  border:1px solid var(--edge-line);border-radius:4px
+}
+#dock:where(.floating) details{margin:0;border:0}
+#dock:where(.floating) details+details{border-left:1px solid var(--edge-line)}
+#dock:where(.floating) summary{
+  display:flex;justify-content:center;font-size:0;width:var(--control);
+  min-height:calc(var(--control) - 2px);padding:0;gap:0
+}
+#dock:where(.floating) summary:after{display:none}
+#dock:where(.floating) details[open] summary{background:var(--hover)}
+#dock:where(.floating) #legend:not(.pinned) summary,#dock:where(.floating) #filters summary{font-size:13px;width:auto;gap:6px;padding:0 10px}
+#dock:where(.floating) summary{position:relative}
+#dock:where(.floating) #filterMark{position:absolute;top:4px;right:4px;font-size:0;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#dock:where(.floating) #encoding{margin-top:14px}
+#dock:where(.floating) select,#dock:where(.floating) #modes button,#dock:where(.floating) #presets button{min-height:40px}
+#dock:where(.floating) .group>button{height:40px}
+#dock:where(.floating) .group{
+  position:absolute;top:calc(100% + 7px);left:-1px;overflow:auto;overscroll-behavior:contain;
+  width:min(274px,100vw - 2 * var(--edge));max-height:calc(100dvh - var(--head) - var(--foot) - var(--control) - 155px);
+  background:var(--panel);border:1px solid var(--edge-line);border-radius:4px;padding:12px 16px 16px;box-shadow:0 6px 18px #0005
+}
+#dock:where(.floating) summary svg{width:18px}
 @media(max-width:800px),(max-height:490px){
   :root{--head:56px;--foot:30px;--edge:12px;--pad:14px;--control:38px;--summary:38px;--row:36px}
   body{grid-template-columns:minmax(0,1fr)}
-  #dock{
-    position:absolute;z-index:6;top:calc(var(--head) + var(--edge));left:var(--edge);
-    flex-direction:row;overflow:visible;background:var(--panel);
-    border:1px solid var(--edge-line);border-radius:4px
-  }
-  #dock details{margin:0;border:0}
-  #dock details+details{border-left:1px solid var(--edge-line)}
-  #dock summary{
-    display:flex;justify-content:center;font-size:0;width:var(--control);
-    min-height:calc(var(--control) - 2px);padding:0;gap:0
-  }
-  #dock summary:after{display:none}
-  #dock details[open] summary{background:var(--hover)}
-  #dock #legend:not(.pinned) summary,#dock #filters summary{font-size:13px;width:auto;gap:6px;padding:0 10px}
-  #dock summary{position:relative}
-  #filterMark{position:absolute;top:4px;right:4px;font-size:0;width:6px;height:6px;border-radius:50%;background:var(--accent)}
-  #encoding{margin-top:14px}
-  #dock select,#modes button,#presets button{min-height:40px}
-  #dock .group>button{height:40px}
-  #dock .group{
-    position:absolute;top:calc(100% + 7px);left:-1px;overflow:auto;overscroll-behavior:contain;
-    width:min(274px,100vw - 2 * var(--edge));max-height:calc(100dvh - var(--head) - var(--foot) - var(--control) - 155px);
-    background:var(--panel);border:1px solid var(--edge-line);border-radius:4px;padding:12px 16px 16px;box-shadow:0 6px 18px #0005
-  }
-  #dock summary svg{width:18px}
   #inspect{width:min(330px,46%);max-height:calc(100% - 202px)}
   #axes,footer div:last-child{display:none}
   #fold{width:min(560px,100% - 2 * var(--edge));bottom:var(--edge)}
@@ -679,4 +680,225 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #inspect{top:45px;bottom:auto;max-height:calc(100% - 144px);width:min(336px,54%)}
   #tools{display:block;transform:translateY(-50%);top:44%}
   #tools button+button{border:0;border-top:1px solid var(--edge-line)}
+}
+
+/* Learning and branch explanations */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#learn{color:var(--paper)}
+#learn span{display:inline}
+body[data-lesson] #learn{color:var(--active)}
+body[data-lesson=minimised] #learn{background:var(--hover)}
+@media(max-width:1160px){
+  nav{gap:4px}
+  #searchbox{width:32vw}
+}
+@media(max-width:960px){
+  nav span,nav b{display:none}
+  #searchbox{width:38vw}
+}
+@media(max-width:760px){
+  #learn svg{display:none}
+  #learn{width:63px;padding:0}
+}
+@media(max-width:700px){
+  nav{gap:0}
+  #searchbox{right:calc(var(--edge) + 174px);width:calc(100% - 2 * var(--edge) - 174px)}
+  #searchbox:not(:focus-within):has(#results[hidden]){width:clamp(36px,100% - 380px,150px)}
+  #searchbox:focus-within, #searchbox:has(#results:not([hidden])){width:calc(100% - 2 * var(--edge));right:var(--edge);z-index:1}
+}
+@media(max-width:450px){
+  #searchbox:not(:focus-within):has(#results[hidden]):after{display:none}
+  .brand{font-size:18px;gap:6px}
+}
+@media(max-width:380px){.brand{font-size:16px}}
+@media(max-width:359px){.brand span{display:none}}
+
+.branch:has(>.concept:first-child){grid-template-columns:auto minmax(0,1fr) var(--hit)}
+.branch:has(>.concept:first-child) .edge{grid-template-columns:minmax(0,1fr) auto}
+.branch:has(.edge+.concept){grid-template-columns:auto minmax(0,1fr) auto var(--hit)}
+.edge:has(+.concept){grid-template-columns:auto auto;justify-content:start;padding-right:0}
+.edge:has(+.concept) .line{margin-right:0}
+.concept{gap:5px;padding:0 7px 0 1px;min-height:var(--hit);font:500 14px var(--mono)}
+.edge+.concept{justify-self:start;padding:0 7px}
+.concept svg{width:16px;height:16px;color:var(--muted)}
+.concept:hover svg,.concept:focus-visible svg{color:var(--focus)}
+.concept+span{font:500 12px var(--mono);color:var(--text);align-self:center;padding-right:4px}
+#learnDialog{width:min(490px,94vw);--guidePad:clamp(18px,4vw,26px);--guideHead:68px}
+#learnDialog h2{font-size:23px;margin:0}
+#learnDialog h3{margin:0 0 12px;font:500 13px var(--mono);color:var(--muted)}
+#learnDialog button{min-height:42px}
+#learnDialog .close{width:42px}
+.lessonEntry{border-block:1px solid var(--line);padding:17px 0;margin-bottom:14px}
+.lessonEntry h4{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:19px}
+.lessonEntry h4 small{flex:none;font-size:12px}
+.route{display:flex;align-items:center;gap:13px;padding:12px 15px;border-radius:3px;margin-bottom:16px;background:var(--inset);font:500 15px var(--mono)}
+.route .line{vertical-align:middle}
+#learnDialog .qualification{border-left:2px solid var(--edge-line);padding-left:12px;font-size:14px;color:var(--muted)}
+.primary,.secondaryAction{border:1px solid var(--edge-line);padding:8px 13px}
+.primary{background:var(--accent);color:var(--ink);font-weight:670;border-color:transparent}
+.primary:hover{background:var(--active);color:var(--ink)}
+.primary:focus-visible{outline-color:var(--ink);outline-offset:-4px}
+#learnContent button{width:100%;margin-top:9px}
+#learnContent>.secondaryAction{border-color:transparent}
+
+/* The floating dock leaves the left side of the chart available for reading. */
+body[data-lesson]{grid-template-columns:minmax(0,1fr);--drawer:clamp(320px,28vw,394px)}
+body[data-lesson] #dock .group{max-height:calc(100dvh - var(--head) - var(--foot) - var(--control) - 2 * var(--edge) - 12px)}
+body[data-lesson] #dock:has(details[open])~main #lesson{visibility:hidden}
+#lesson{
+  position:absolute;top:calc(var(--edge) + var(--control) + 10px);left:var(--edge);bottom:var(--edge);
+  width:var(--drawer);z-index:3;display:flex;flex-direction:column;--gutter:clamp(16px,1.5vw,24px)
+}
+#lessonRecord{display:none;position:absolute;right:var(--edge);top:calc(var(--edge) + var(--control) + 8px);
+  min-height:36px;padding:0 12px;font:500 12px var(--mono);gap:6px}
+.lessonHead,.lessonActions,.lessonNav{flex:none;display:flex;align-items:center}
+.lessonHead{border-bottom:1px solid var(--line);padding:5px 6px 5px var(--gutter)}
+#lessonTitle{font-size:17px;margin:0 8px 0 0}
+#lessonStep{font:500 12px var(--mono);color:var(--muted);margin-right:auto;white-space:nowrap}
+#lesson button{min-height:40px}
+.lessonHead button{width:40px;color:var(--muted);flex:none}
+.lessonHead button:hover,#lesson a:hover{color:var(--focus)}
+#passage{
+  flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge-line) transparent;
+  font-size:16px;line-height:1.55;color:var(--text);padding:var(--gutter);overflow-wrap:anywhere
+}
+#passageTitle{font:680 clamp(21px,1.7vw,26px)/1.14 Archivo,sans-serif;letter-spacing:-.03em;color:var(--paper);margin:0 0 16px}
+#passage p,#passage ol{margin:0 0 14px}
+#passage ol{padding-left:21px}
+#passage li+li{margin-top:10px}
+#passage li::marker{color:var(--active)}
+#passage strong{color:var(--paper);font-weight:630}
+#passage .equation{
+  background:var(--inset);border-radius:3px;font:500 16px/1.45 var(--mono);
+  padding:10px 6px;text-align:center;margin-top:-6px;color:var(--paper)
+}
+#passage var{font:500 15px var(--mono);color:var(--paper)}
+#passage #question{border-left:2px solid var(--accent);padding-left:13px;font-weight:570;color:var(--paper);margin:20px 0 2px}
+#passage .compactOnly{display:none}
+#passage h4{margin:23px 0 10px;border-top:1px solid var(--edge-line);padding-top:18px;font-size:19px;color:var(--paper);letter-spacing:-.02em}
+.reading{padding:0;list-style:none}
+.reading small{display:block;font-size:12px;margin-top:4px}
+.newTab{display:inline-block;font-size:.85em;margin-left:3px;text-decoration:none}
+.lessonActions{border-top:1px solid var(--line);justify-content:space-between;padding:3px calc(var(--gutter) - 6px)}
+.lessonActions button{font-size:13px;padding:0 6px;gap:6px}
+.lessonActions svg,.lessonNav svg{height:16px;width:16px}
+#exampleView{color:var(--active)}
+.lessonNav{gap:10px;padding:0 var(--gutter) 14px}
+.lessonNav button{flex:1;border:1px solid var(--edge-line);gap:6px}
+#previous:disabled{cursor:default;color:var(--dim);background:transparent;border-color:var(--line)}
+[data-lesson=exploring] #lesson{bottom:auto;height:min(205px,100% - 2 * var(--edge) - var(--control) - 10px)}
+[data-lesson=exploring] #passage{padding:10px var(--gutter);font-size:15px;line-height:1.4}
+[data-lesson=exploring] :is(#prose,#passageTitle,#exampleView span){display:none}
+[data-lesson=exploring] #passage #question{display:block;margin:0}
+[data-lesson=exploring] #readingMode svg{transform:rotate(180deg)}
+[data-lesson=exploring] .lessonActions{position:absolute;left:8px;bottom:8px;padding:0;border:0}
+[data-lesson=exploring] #exampleView{width:40px}
+[data-lesson=exploring] .lessonNav{padding:8px 9px 8px 126px;gap:6px;border-top:1px solid var(--line)}
+[data-lesson=exploring] .lessonNav button{padding:0 4px;font-size:13px}
+[data-lesson=exploring] .lessonNav svg{display:none}
+body[data-lesson] #axes{display:none}
+@media(min-width:1240px){
+  body[data-lesson] #dock summary{width:auto;font-size:13px;gap:6px;padding:0 10px}
+  body[data-lesson] #dock .group{width:var(--drawer)}
+  #lesson:not([hidden])~#fold{
+    --start:calc(var(--drawer) + 2 * var(--edge));--end:var(--edge);
+    width:min(650px,100% - var(--start) - var(--end));left:calc((100% + var(--start) - var(--end)) / 2)
+  }
+  #lesson:not([hidden])~#inspect:not([hidden])~#fold{--end:calc(342px + 2 * var(--edge))}
+}
+@media(min-width:541px) and (max-width:1239px){
+  body[data-lesson]{--drawer:clamp(284px,32vw,340px)}
+  #lesson:not([hidden])~#fold{
+    width:min(590px,100% - var(--drawer) - 3 * var(--edge));left:calc((100% + var(--drawer) + var(--edge)) / 2)
+  }
+  #lesson:not([hidden])~#inspect{max-height:calc(100% - 226px)}
+  #lesson:not([hidden])~#fold #layouts button{gap:5px;font-size:13px}
+}
+@media(max-width:1023px),(max-height:490px){
+  #lesson:not([hidden])~#inspect{display:none}
+  #lessonRecord{display:flex}
+  #lesson[hidden]~#lessonRecord{display:none}
+  #lesson:not([hidden])~#fold #layouts :is(svg,span){display:none}
+  #lesson:not([hidden])~#fold #layouts button{font-size:12px}
+  #passage{font-size:15px;line-height:1.5}
+  .lessonHead{padding-block:2px}
+  .lessonNav{padding-bottom:9px}
+  .lessonActions{padding-block:1px}
+}
+@media(min-width:541px) and (max-width:820px){
+  #lesson:not([hidden])~#fold .transport{padding-inline:9px;gap:8px}
+  #lesson:not([hidden])~#fold .ends button{font-size:11px}
+  #lesson:not([hidden])~#fold .ends svg{display:none}
+  #lesson:not([hidden])~#fold #mixval{width:34px;font-size:14px}
+  #lesson:not([hidden])~#fold #layouts button{font-size:11px}
+}
+@media(max-width:540px){
+  #lesson,[data-lesson=exploring] #lesson{
+    top:auto;bottom:calc(120px + var(--edge));width:calc(100% - 2 * var(--edge));
+    height:min(47%,100% - 280px);--gutter:15px
+  }
+  [data-lesson=exploring] #lesson{height:min(194px,100% - 260px)}
+  #passage{padding-block:14px}
+  #passageTitle{margin-bottom:11px}
+  #passage p{margin-bottom:11px}
+  body[data-lesson] #dock:has(details[open])~main #inspect{visibility:hidden}
+}
+@media(max-height:490px){
+  .lessonHead{padding-block:0}
+  #lesson button{min-height:35px}
+  #passage{padding-block:10px}
+  #lessonRecord{top:var(--edge);right:calc(2 * var(--control) + 2 * var(--edge) + 8px);min-height:var(--control)}
+  body[data-lesson] #camera :is(span,svg:last-child){display:none}
+  body[data-lesson] #camera{width:var(--control);padding:0}
+  body[data-lesson] #camMenu{left:auto;min-width:147px}
+}
+@media(min-width:541px) and (max-width:625px){
+  body[data-lesson]{--drawer:260px}
+  #lesson:not([hidden])~#fold :is(#mixval,#cycleStops span){display:none}
+  #lesson:not([hidden])~#fold #layouts button{white-space:normal;font-size:10.5px}
+  #lessonTitle{font-size:15px}
+  #lesson .lessonActions button{font-size:12px;gap:4px}
+  #lesson #passage{padding-inline:12px}
+  #lesson #passage .equation{font-size:14px}
+}
+@media(max-width:540px) and (max-height:710px),(max-height:400px){
+  #lesson .lessonActions{position:absolute;bottom:8px;left:6px;border:0;padding:0}
+  #lesson #exampleView{width:36px}
+  #lesson #exampleView span,#lesson .lessonNav svg{display:none}
+  #lesson .lessonNav{padding:8px 8px 8px 128px;gap:5px;border-top:1px solid var(--line)}
+  #lesson .lessonNav button{padding:0 4px;font-size:12px}
+}
+@media(max-width:540px) and (max-height:710px){
+  body[data-lesson] #dock #legend:not(.pinned) summary,body[data-lesson] #dock #filters summary{font-size:0;gap:0;width:var(--control);padding:0}
+  body[data-lesson] #dock #legend:not(.pinned) summary svg,body[data-lesson] #dock #filters summary svg{display:block}
+  #lessonRecord{top:var(--edge);right:calc(2 * var(--control) + 2 * var(--edge) + 8px);padding:0 6px}
+  #lessonRecord span{display:none}
+  #lesson,[data-lesson=exploring] #lesson{bottom:calc(100px + var(--edge))}
+  #lesson{height:min(52%,100% - 246px)}
+  #lesson:not([hidden])~#fold .transport{padding-block:4px 6px}
+  #lesson:not([hidden])~#fold #layouts button{height:31px}
+}
+@media(max-width:540px) and (max-height:490px){
+  /* In a very small window Explore brings the fold rail back alongside the prompt. */
+  [data-lesson=reading] #lesson{bottom:var(--edge);height:calc(100% - 2 * var(--edge) - 122px)}
+  [data-lesson=reading] #fold{display:none}
+  [data-lesson=exploring] #lesson{height:clamp(114px,100% - 205px,170px)}
+  [data-lesson=exploring] #passage{padding:7px 10px;font-size:14px}
+}
+@media(max-width:540px) and (max-height:400px){
+  [data-lesson=exploring] .lessonHead{position:absolute;top:2px;right:0;border:none}
+  [data-lesson=exploring] :is(#lessonTitle,#lessonStep){display:none}
+  [data-lesson=exploring] #passage{padding-right:90px}
+}
+@media(max-width:540px) and (min-height:491px) and (max-height:554px){
+  #lesson,[data-lesson=exploring] #lesson{height:calc(100% - 224px)}
+  #lesson .lessonHead{padding-block:0}
+  #lesson #passage{padding-block:6px}
+}
+@media(max-width:700px){
+  .concept{min-width:40px}
+  #lessonRecord{min-height:var(--control)}
+}
+@media(prefers-reduced-motion:reduce){
+  #lesson button,#learn,#learnDialog button,.concept{transition:none}
 }

@@ -10,8 +10,8 @@
 <link rel="icon" href="mark.svg?v=2">
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
-<script type="module" src="app.js?v=13"></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script type="module" src="app.js?v=14"></script>
 </head>
 <body>
 <header>
@@ -21,8 +21,9 @@
     <div class="panel" id="results" hidden></div>
   </div>
   <nav>
+    <button id="learn" aria-haspopup="dialog" disabled><i data-icon="BookOpen"></i><span>Learn</span></button>
     <button id="share" aria-label="Share" title="Share" aria-haspopup="dialog" disabled><i data-icon="Share2"></i><span>Share</span></button>
-    <button id="guide" aria-label="Guide"><i data-icon="BookOpen"></i><span>Guide</span></button>
+    <button id="guide" aria-label="Help" title="Help" aria-haspopup="dialog"><i data-icon="CircleHelp"></i><span>Help</span></button>
     <b></b><button id="fullscreen" title="Full screen"><i data-icon="Maximize"></i></button>
   </nav>
 </header>
@@ -87,7 +88,7 @@
         <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
       </div>
     </details>
-    <details id="layers"><summary title="Layers"><i data-icon="Layers"></i>Layers</summary>
+    <details id="layers"><summary title="Layers" aria-label="Layers"><i data-icon="Layers"></i>Layers</summary>
       <div class="group">
         <label>Nuclides<input type="checkbox" id="cubes" checked></label>
         <label>Decay arrows<input type="checkbox" id="arrows" checked></label>
@@ -96,7 +97,7 @@
         <button id="only" aria-pressed="false"><i data-icon="Waypoints"></i>Arrows only</button>
       </div>
     </details>
-    <details id="appearance"><summary title="Appearance"><i data-icon="SlidersHorizontal"></i>Appearance</summary>
+    <details id="appearance"><summary title="Appearance" aria-label="Appearance"><i data-icon="SlidersHorizontal"></i>Appearance</summary>
       <div class="group">
         <label>Depth<select id="depth"><option value="count">Neutrons (N)</option><option value="excess">Excess (N − Z)</option></select></label>
         <label class="slider">Cube size<output></output><input id="size" type="range" min="0.5" max="1.25" step=".05" value="1"></label>
@@ -107,7 +108,7 @@
     </details>
   </aside>
 <main>
-  <div id="stage"><canvas id="world" aria-label="Interactive 3D view of nuclides and their nuclear isomers"></canvas><canvas id="labels"></canvas></div>
+  <div id="stage"><canvas id="world" tabindex="0" aria-label="Interactive 3D view of nuclides and their nuclear isomers. Arrow keys pan, Shift and arrows rotate, plus and minus zoom."></canvas><canvas id="labels"></canvas></div>
   <div id="loading">Loading nuclides…</div>
   <div id="tooltip" class="panel" hidden></div>
   <div id="view">
@@ -115,6 +116,28 @@
     <div id="camMenu" class="panel" hidden><button data-projection="orthographic">Orthographic</button><button data-projection="perspective">Perspective</button></div>
     <button id="reset" class="panel" title="Reset view (R)"><i data-icon="RotateCcw"></i></button>
   </div>
+  <aside id="lesson" class="panel" aria-labelledby="lessonTitle" hidden>
+    <div class="lessonHead">
+      <h2 id="lessonTitle"></h2>
+      <span id="lessonStep"></span>
+      <button id="minimiseLesson" title="Minimise lesson" aria-label="Minimise lesson"><i data-icon="Minus"></i></button>
+      <button id="closeLesson" title="Close lesson and return to your previous view" aria-label="Close lesson and return to your previous view"><i data-icon="X"></i></button>
+    </div>
+    <div id="passage" tabindex="0" role="region" aria-labelledby="passageTitle">
+      <h3 id="passageTitle" tabindex="-1" aria-describedby="lessonStep"></h3>
+      <div id="prose"></div>
+      <p id="question" tabindex="-1" aria-describedby="lessonStep"></p>
+    </div>
+    <div class="lessonActions">
+      <button id="exampleView" title="Restore example" aria-label="Restore example"><i data-icon="LocateFixed"></i><span>Restore example</span></button>
+      <button id="readingMode" aria-expanded="true" aria-controls="prose"><span>Explore</span><i data-icon="ChevronDown"></i></button>
+    </div>
+    <div class="lessonNav">
+      <button id="previous"><i data-icon="ChevronLeft"></i>Previous</button>
+      <button id="next" class="primary"><span>Next</span><i data-icon="ChevronRight"></i></button>
+    </div>
+  </aside>
+  <button id="lessonRecord" class="panel" hidden></button>
   <aside id="inspect" aria-label="Selected nuclear state" class="panel" hidden></aside>
   <div id="tools" class="panel">
     <button id="zoomIn" title="Zoom in"><i data-icon="Plus"></i></button>
@@ -152,6 +175,13 @@
   <div><i data-icon="Box"></i><span id="ncount"></span> ground<span class="wide">states</span><b></b><span id="mcount"></span> isomers<b></b><i data-icon="Waypoints"></i><span id="acount"></span> paths</div>
   <div><i data-icon="Mouse"></i> Drag to orbit <b></b> Right-drag to pan <b></b> Scroll to zoom</div>
 </footer>
+<dialog id="learnDialog" aria-labelledby="learnTitle">
+  <div class="guideHead">
+    <h2 id="learnTitle"></h2>
+    <button class="close" title="Close" aria-label="Close dialog"><i data-icon="X"></i></button>
+  </div>
+  <div id="learnContent"></div>
+</dialog>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
   <div class="guideHead">
     <h2 id="shareTitle">Share</h2>
@@ -180,9 +210,10 @@
 <dialog id="guideDialog" aria-labelledby="guideTitle">
   <div class="guideHead">
     <h1 id="guideTitle"><img src="mark.svg?v=2" width="34" height="34" alt="">Nuclide Atlas</h1>
-    <button class="close" title="Close guide" aria-label="Close guide"><i data-icon="X"></i></button>
+    <button class="close" title="Close help" aria-label="Close help"><i data-icon="X"></i></button>
   </div>
   <p>Each cube represents a nuclear state. A <strong>nuclide</strong> has a particular count of protons (<strong>Z</strong>) and neutrons (<strong>N</strong>). Their sum is the mass number, <strong>A&nbsp;=&nbsp;Z&nbsp;+&nbsp;N</strong>. The same nucleus can store different amounts of energy.</p>
+  <p>Choose <strong>Learn</strong> for guided explorations, or use the information button beside an α symbol in a branch. Minimise a lesson to explore freely and choose <strong>Resume</strong> to keep reading. Closing a lesson returns you to your previous view.</p>
 
   <h2>What changes when carbon-14 decays?</h2>
   <p>Compare <button class="example">C-12</button> and <button class="example">C-14</button>. Both have six protons, so both are carbon. Their different neutron counts make them <a href="https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" target="_blank" rel="noopener">isotopes</a> of the same element.</p>
@@ -212,7 +243,7 @@
   <details>
     <summary>Find a nuclide and move around</summary>
     <p>Select a cube or press <kbd>/</kbd> to search by element name, symbol or mass number. Include the number to find a particular isotope. A name alone suggests one isotope, usually the most abundant.</p>
-    <p>Drag to rotate, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger, pan with two or pinch to zoom. Press <kbd>R</kbd> to clear the selection and reset the view.</p>
+    <p>Drag to rotate, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger, pan with two or pinch to zoom. With the chart focused, use the arrow keys to pan, Shift and the arrows to rotate, and + or − to zoom. Press <kbd>R</kbd> to clear the selection and reset the view.</p>
     <p>Selection highlights the immediate parents and the paths through successive daughters. Select a destination in the panel to follow it. Use the chevron beside it to check energy, changes in Z and N, and state feeding. In <strong>Arrows only</strong>, pick an arrow to see its parent.</p>
   </details>
   <details id="decayGuide">

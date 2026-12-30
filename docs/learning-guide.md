@@ -2,9 +2,15 @@
 
 [Back to Nuclide Atlas](../README.md)
 
+For a guided exploration inside the Atlas, choose **Learn → Alpha decay**. You can also search for **uranium**, select **U-238** and use the information button beside **α**. The explanation follows the branch you selected. **Learn more about alpha decay** opens a different example centred on **Po-210**.
+
+Try following the arrows or changing the view at any point. **Restore example** returns to the chart. On a small screen, **Explore** keeps the question handy, and selecting a nucleus makes room for its record. Choose **Resume** to return to the passage. **Finish** or close the lesson to recover your previous view.
+
+## Explore at your own pace
+
 Why does carbon-14 decay while carbon-12 stays stable? This guide starts with that question and builds towards decay chains and nuclear shells. You need only the idea that atoms contain protons, neutrons and electrons.
 
-Work through it with [the atlas running](../README.md#quickstart). The lessons build on each other, and each question has an answer you can open after making a prediction.
+Keep [the Atlas running](../README.md#quickstart) and start wherever you like. Open an answer after making a prediction.
 
 1. [Read the chart](#1-read-the-chart)
 2. [Follow one decay](#2-follow-one-decay)

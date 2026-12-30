@@ -4,6 +4,8 @@ Choose **Share** in the header. **Current view** captures the selection, layout,
 
 Choose **Copy** and look for the confirmation, or use the device share button when available. The link fields are selectable for manual copying. Press **Esc** or use the close button to return to the atlas. Opening Share leaves your own playback and browser history alone.
 
+During a lesson, **Share** still captures the current Atlas view. The camera rectangle accounts for the open drawer. The lesson, passage and return point stay local and the URL format is unchanged. See [Authoring lessons](authoring-lessons.md) for details of lesson checkpoints.
+
 Links use the current host and path. For example, [a local Fe-54 link](http://127.0.0.1:4173/?nucleus=Fe-54) opens your own running copy. For a class using a different installation, put the same query after the address your students can reach. All view information travels in the URL. No account, server-side storage or extra requests are needed. Each installation uses its own bundled scientific data.
 
 ## Links for teaching

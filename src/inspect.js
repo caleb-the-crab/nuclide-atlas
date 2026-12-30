@@ -1,4 +1,5 @@
 import {isTransition} from './decay.js'
+import {branchConcept,concepts} from './concepts.js'
 import {closures} from './layout.js'
 import {scaleValue} from './scales.js'
 
@@ -63,13 +64,21 @@ function branch(e,index,incoming=false){
   if(!child&&!mode.includes('SF')&&mode!=='IT')info+=' · daughter unavailable'
   const arrow=`<i class="line" style="color:${color}"></i>`
   const symbol=`<span style="color:${color}">${display(mode)}</span>`
-  const route=incoming?`<strong>${dest}</strong><span>${arrow}${symbol}</span>`:
-    `${symbol}<strong>${other?arrow:''}${dest}</strong>`
-  const row=route+'<span>'+prob+'</span>'
+  const concept=branchConcept(e)
+  const about=concept?`<button class="concept" data-concept="${concept}" data-parent="${node.id}" data-branch="${node.out.indexOf(e)}"
+    aria-haspopup="dialog" title="Explain ${concepts[concept].title.toLowerCase()}"
+    aria-label="Explain ${concepts[concept].title.toLowerCase()} · ${node.label} to ${child.label}">${symbol}<i data-icon="Info"></i></button>`:''
+  const modeLabel=concept?'':symbol
+  const route=incoming?`<strong>${dest}</strong><span>${arrow}${modeLabel}</span>`:
+    `${modeLabel}<strong>${other?arrow:''}${dest}</strong>`
+  const percentage='<span>'+prob+'</span>'
+  const row=route+(incoming&&concept?'':percentage)
   const id=(incoming?'parent':'decay')+index
   const label=(incoming?dest+' via '+display(mode):display(mode)+' '+dest)+' · '+prob
   return `<div class="branch">
+    ${incoming?'':about}
     ${other?`<button class="edge" data-id="${other.id}" aria-label="${incoming?'View parent':'Follow'} ${label}">${row}</button>`:`<div class="edge">${row}</div>`}
+    ${incoming&&concept?about+percentage:''}
     <button class="expand" aria-expanded="false" aria-controls="${id}" aria-label="Branch details · ${label}" title="Branch details"><i data-icon="ChevronDown"></i></button>
     <div id="${id}" hidden>${counts}${info}</div>
   </div>`
