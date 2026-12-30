@@ -54,6 +54,7 @@ export function makeArrows(max) {
   mesh.frustumCulled=false
   mesh.renderOrder=3
   const rgb=new T.Color()
+  const drawn=[]
   function update(edges,s,w,h){
     mat.uniforms.viewport.value.set(w,h)
     const {tail,tip,tint,params}=geo.attributes
@@ -64,6 +65,7 @@ export function makeArrows(max) {
       // due to a lifetime filter still has a position, as in the chart.
       e.drawn=e.visible&&a.size>.001&&b.size>.001
       if(!e.drawn)continue
+      drawn[count]=e
       const focus=s.chain?.edges.has(e)
       const side=n=>s.cubes&&n.visible?n.size:0
       tail.setXYZW(count,a.pos.x,a.pos.y,a.pos.z,side(a))
@@ -83,5 +85,38 @@ export function makeArrows(max) {
     for(const attr of [tail,tip,tint,params])attr.needsUpdate=true
     return count
   }
-  return {mesh,update}
+  // Match the shader's trimmed, offset ribbon and tapered head in CSS pixels.
+  // Screen Y points down, so the shader's positive normal points to (dy,-dx).
+  function pick(x,y,projectionScale){
+    const {tail,tip,params}=geo.attributes
+    let found=null,best=Infinity,highlighted=false
+    for(let i=0;i<geo.instanceCount;i++){
+      const edge=drawn[i],a=edge.node.screen,b=edge.child.screen
+      const width=params.getZ(i),focus=width<0
+      if(Math.min(a.w,b.w)<.01)continue
+      if(!focus&&(highlighted||Math.min(a.z,b.z)>1||Math.max(a.z,b.z)<-1))continue
+      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)
+      if(len<.001)continue
+      const scale=projectionScale/(a.w+b.w)
+      const start=Math.min(len*.31,tail.getW(i)*scale*.55)
+      const end=len-Math.min(len*.31,tip.getW(i)*scale*.55)
+      const along=((x-a.x)*dx+(y-a.y)*dy)/len
+      if(along<start-4||along>end+4)continue
+      const span=end-start,offset=params.getW(i)*Math.min(span*.17,scale*.18)
+      const across=Math.abs(((x-a.x)*dy-(y-a.y)*dx)/len-offset)
+      const radius=params.getX(i)*Math.max(7.5,scale)*Math.abs(width)
+      const head=Math.min(span*.43,Math.max(2.8,radius*5))
+      const half=along<end-head?Math.min(radius,span*.12):
+        Math.min(head*.57,radius*3)*Math.max(0,(end-along)/head)
+      const dist=Math.hypot(across,Math.max(0,start-along,along-end))
+      if(dist>half+4)continue
+      if(focus&&!highlighted||dist<best){
+        found=edge
+        highlighted=focus
+        best=dist
+      }
+    }
+    return found
+  }
+  return {mesh,update,pick}
 }

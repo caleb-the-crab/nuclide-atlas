@@ -2,12 +2,20 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createNetwork,activePreset,matchesPopulation} from '../src/nuclides.js'
-import {recordMarkup,readableLife} from '../src/inspect.js'
+import {arrowTooltip,recordMarkup,readableLife} from '../src/inspect.js'
 
 const {nodes}=createNetwork(JSON.parse(readFileSync(new URL('../public/data.json',import.meta.url))))
 const byLabel=new Map(nodes.map(n=>[n.label,n]))
 const panel=(label,scheme='orbital',open)=>recordMarkup(byLabel.get(label),scheme,open)
 const primary=html=>html.split('<div class="secondary">')[0]
+
+test('arrow tooltips use the specific daughter state, mode and branch energy',()=>{
+  const iodine=byLabel.get('I-131').out.find(e=>e.child?.label==='Xe-131m')
+  assert.equal(arrowTooltip(iodine).replace(/<[^>]+>/g,''),'I-131 β− → Xe-131m [Q 806.92 keV]')
+  const combined=byLabel.get('K-40').out.find(e=>e.mode==='B+')
+  assert.match(arrowTooltip(combined),/EC \/ β\+ →.*Ar-40.*Q<sub>EC<\/sub> .* MeV/)
+  assert.match(arrowTooltip({...iodine,mode:'B-n',q:null}),/β−n →.*Q unknown/)
+})
 
 test('presets correspond to the manual filters and count states individually',()=>{
   for(const [name,filter,min,ground,isomers] of [

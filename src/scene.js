@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {makeArrows} from './arrows.js'
+import {arrowTooltip} from './inspect.js'
 import {makeOutlines} from './outlines.js'
 import {scaleReadout} from './legend.js'
 import {expanded,isomerColor} from './nuclides.js'
@@ -114,7 +115,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     n.target=0
     n.shade=new T.Color()
     n.unit=n.stable?.98:n.t==null?.38:clamp(.44+.45*(log10(n.t)+5)/23,.34,.89)
-    n.screen=v()
+    n.screen=new T.Vector4()
   }
   const matrix=new T.Matrix4(), ink=new T.Color(), white=new T.Color()
   let animating=false, lastFrame=0
@@ -420,11 +421,13 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   resize()
   // Let media-query handlers move the inspector and pinned legend first.
   window.addEventListener('resize',()=>requestAnimationFrame(resize))
-  const proj=v()
+  const proj=new T.Vector4(),viewProjection=new T.Matrix4()
   function project(p,dest=proj){
-    dest.copy(p).project(camera)
-    dest.x=(dest.x+1)*w*.5
-    dest.y=(1-dest.y)*h*.5
+    // Keep clip W for perspective-correct arrow widths and offsets.
+    dest.copy(p).applyMatrix4(viewProjection)
+    dest.x=(dest.x/dest.w+1)*w*.5
+    dest.y=(1-dest.y/dest.w)*h*.5
+    dest.z/=dest.w
     return dest
   }
   function axis(){
@@ -456,6 +459,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     ctx.clearRect(0,0,w,h)
     ctx.textAlign='center';ctx.textBaseline='middle'
     const scale=h/viewHeight()
+    viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     for(const n of nodes)project(n.pos,n.screen)
     ctx.lineWidth=3.2;ctx.strokeStyle='#141412';ctx.lineJoin='round'
     used.length=0
@@ -575,13 +579,14 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     axis()
   }
   // Screen-space picking uses the same projections as the text layer.
-  function pick(evt){
+  function pick(evt,hover=false){
     const {offsetX:x,offsetY:y}=evt
     const scale=h/viewHeight()
+    const projectionScale=camera.projectionMatrix.elements[5]*h
     let found=null,best=Infinity
     if(s.cubes){
       for(const label of used){
-        if(label.node&&abs(label.x-x)<=label.half&&abs(label.y-y)<=11)return label.node
+        if(label.node&&abs(label.x-x)<=label.half&&abs(label.y-y)<=11)return {node:label.node}
       }
       for(const n of nodes){
         const p=n.screen
@@ -590,17 +595,15 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
         if(dist>max(4,scale*n.size*.72))continue
         if(!found||n.highlight&&!found.highlight||n.highlight===found.highlight&&dist<best){found=n;best=dist}
       }
-    }else if(s.arrows){
-      for(const e of edges){
-        if(!e.drawn)continue
-        const a=e.node.screen,b=e.child.screen
-        const dx=b.x-a.x,dy=b.y-a.y
-        const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1)
-        const dist=Math.hypot(x-a.x-t*dx,y-a.y-t*dy)
-        if(dist<5&&dist<best){found=e.node;best=dist}
-      }
     }
-    return found
+    if(s.arrows&&(hover||!s.cubes)){
+      const edge=arrows.pick(x,y,projectionScale)
+      // Don't let the cube's extra click padding swallow a short arrow.
+      // Highlighted paths also render over unrelated background cubes.
+      if(edge&&(!found||best>found.size*projectionScale/(4*found.screen.w)||
+        !found.highlight&&s.chain?.edges.has(edge)))return {node:edge.node,edge}
+    }
+    return found?{node:found}:null
   }
   let down
   const tip=$('tooltip')
@@ -608,18 +611,19 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   canvas.addEventListener('pointerdown',e=>{hideTip();down=[e.clientX,e.clientY]})
   canvas.addEventListener('pointerup',e=>{
     if(!down||e.button!==0||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return
-    const n=pick(e)
+    const n=pick(e)?.node??null
     if(n||s.selected)select(n,!!n&&n.levels.length>1)
   })
   canvas.addEventListener('pointerleave',hideTip)
   canvas.addEventListener('pointermove',e=>{
     if(e.buttons||e.pointerType==='touch')return
-    const n=pick(e)
-    if(!n)return hideTip()
+    const hit=pick(e,true)
+    if(!hit)return hideTip()
+    const {node:n,edge}=hit
     locate(n)
-    canvas.style.cursor='pointer'
+    canvas.style.cursor=edge&&s.cubes?'':'pointer'
     const count=n.levels.length-1
-    tip.innerHTML='<strong style="color:'+n.tint.color+'">'+n.label+'</strong><span>'+n.life+'</span>'+
+    tip.innerHTML=edge?arrowTooltip(edge):'<strong style="color:'+n.tint.color+'">'+n.label+'</strong><span>'+n.life+'</span>'+
       (count&&!n.m&&scheme!=='index'?'<span class="isomer">'+count+' isomer'+(count>1?'s':'')+'</span>':'')+
       (s.cubes?scaleReadout(n.tint):'')
     tip.hidden=false

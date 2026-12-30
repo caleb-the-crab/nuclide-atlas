@@ -217,7 +217,7 @@ main{position:relative;overflow:hidden;isolation:isolate;background:#141412}
 #world:active{cursor:grabbing}
 #labels,#axes,#tooltip{pointer-events:none}
 #loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted)}
-#tooltip{position:absolute;padding:9px 13px;font:500 13px var(--mono);z-index:2;max-width:calc(100% - 8px)}
+#tooltip{position:absolute;padding:9px 13px;font:500 13px var(--mono);z-index:5;width:max-content;max-width:calc(100% - 8px)}
 #tooltip span{margin-left:14px;color:var(--text)}
 #view,#tools,#axes{position:absolute;right:var(--edge)}
 #view{top:var(--edge);gap:8px;z-index:4}

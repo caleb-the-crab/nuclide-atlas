@@ -7,6 +7,12 @@ const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' ke
 const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
 const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation
 
+export function arrowTooltip({node,child,mode,q,color}){
+  const label=mode.startsWith('B+')?'Q<sub>EC</sub>':'Q'
+  const value=q==null?'unknown':energy(q)
+  return `${node.label} <strong style="color:${color}">${display(mode)} →</strong> ${child.label} <span>[${label} ${value}]</span>`
+}
+
 const insights={
   'Tc-99m':'The nucleus usually sheds 142.68 keV in stages. A conversion electron takes energy in the first step. The familiar 140.5 keV gamma ray comes from the next step.',
   'Tc-99':'Compare the 211,100 years here with six hours in Tc-99m. Both states can reach Ru-99 by β− decay.',
