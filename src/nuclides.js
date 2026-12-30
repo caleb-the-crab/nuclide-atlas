@@ -62,7 +62,7 @@ export function matchesState(n,filter){
 // Show all indexed states when their colours are the subject of the view.
 // Otherwise a table can fold an isomer only into a visible ground cube.
 export function expanded(n,s){
-  return s.scheme==='index'||!s.cubes||!n.levels[0].visible||n.levels===s.selected?.levels||!!s.chain?.nodes.has(n)
+  return s.scheme==='index'||!n.levels[0].visible||n.levels===s.selected?.levels||!!s.chain?.nodes.has(n)
 }
 
 export function matchesPopulation(node,filter,min,max){

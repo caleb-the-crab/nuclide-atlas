@@ -102,6 +102,9 @@ test('stack selection and filters keep every visible state reachable',()=>{
   const tc=get('Tc-99m'),ground=tc.levels[0]
   ground.visible=true
   assert.equal(expanded(tc,{cubes:true}),false)
+  // Hiding the cubes must not unfold stacks and expose their IT arrows.
+  assert.equal(expanded(tc,{cubes:false}),false)
+  assert.equal(expanded(tc,{cubes:false,selected:ground}),true)
   assert.equal(expanded(tc,{cubes:true,selected:ground}),true)
   assert.equal(expanded(tc,{cubes:true,chain:traceDecay(get('Mo-99'))}),true)
   ground.visible=false

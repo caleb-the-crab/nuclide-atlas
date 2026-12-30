@@ -134,7 +134,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       n.size=n.unit*s.size
       if(!n.m)continue
       n.target=expanded(n,s)?1:0
-      if(reduced.matches||s.view.chart===1||!s.cubes||!n.levels[0].visible)n.open=n.target
+      if(reduced.matches||s.view.chart===1||!n.levels[0].visible)n.open=n.target
       else n.open+=clamp(n.target-n.open,-step,step)
       if(n.open!==n.target)animating=true
       const stack=stackGeometry(n,s,n.open*n.open*(3-2*n.open))
