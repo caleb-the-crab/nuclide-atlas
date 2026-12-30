@@ -10,8 +10,8 @@
 <link rel="icon" href="mark.svg?v=2">
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=6">
-<script type="module" src="app.js?v=10"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script type="module" src="app.js?v=11"></script>
 </head>
 <body>
 <header>
@@ -20,7 +20,11 @@
     <i data-icon="Search"></i><input id="search" autocomplete="off" spellcheck="false" aria-label="Search elements, nuclides or isomers" placeholder="Search elements or states, e.g. Tc-99m"><kbd>/</kbd>
     <div class="panel" id="results" hidden></div>
   </div>
-  <nav><button id="guide" aria-label="Guide"><i data-icon="BookOpen"></i><span>Guide</span></button><b></b><button id="fullscreen" title="Full screen"><i data-icon="Maximize"></i></button></nav>
+  <nav>
+    <button id="share" aria-label="Share" title="Share" aria-haspopup="dialog" disabled><i data-icon="Share2"></i><span>Share</span></button>
+    <button id="guide" aria-label="Guide"><i data-icon="BookOpen"></i><span>Guide</span></button>
+    <b></b><button id="fullscreen" title="Full screen"><i data-icon="Maximize"></i></button>
+  </nav>
 </header>
   <aside id="dock" aria-label="Chart controls and legend">
     <details open id="legend"><summary aria-label="Colour and legend"><i data-icon="Palette"></i>Colour</summary>
@@ -94,7 +98,7 @@
     </details>
     <details id="appearance"><summary title="Appearance"><i data-icon="SlidersHorizontal"></i>Appearance</summary>
       <div class="group">
-        <label>Depth<select id="depth"><option>Neutrons (N)</option><option>Excess (N − Z)</option></select></label>
+        <label>Depth<select id="depth"><option value="count">Neutrons (N)</option><option value="excess">Excess (N − Z)</option></select></label>
         <label class="slider">Cube size<output></output><input id="size" type="range" min="0.5" max="1.25" step=".05" value="1"></label>
         <label class="slider">Table spacing<output></output><input id="spacing" type="range" min=".6" max="2" value="1" step=".05"></label>
         <label class="slider">Arrow width<output></output><input id="width" type="range" min=".4" max="3" value="1" step=".1"></label>
@@ -108,7 +112,7 @@
   <div id="tooltip" class="panel" hidden></div>
   <div id="view">
     <button id="camera" class="panel" title="Change projection"><i data-icon="Box"></i><span>Orthographic</span><i data-icon="ChevronDown"></i></button>
-    <div id="camMenu" class="panel" hidden><button>Orthographic</button><button>Perspective</button></div>
+    <div id="camMenu" class="panel" hidden><button data-projection="orthographic">Orthographic</button><button data-projection="perspective">Perspective</button></div>
     <button id="reset" class="panel" title="Reset view (R)"><i data-icon="RotateCcw"></i></button>
   </div>
   <aside id="inspect" aria-label="Selected nuclear state" class="panel" hidden></aside>
@@ -148,7 +152,32 @@
   <div><i data-icon="Box"></i><span id="ncount"></span> ground<span class="wide">states</span><b></b><span id="mcount"></span> isomers<b></b><i data-icon="Waypoints"></i><span id="acount"></span> paths</div>
   <div><i data-icon="Mouse"></i> Drag to orbit <b></b> Right-drag to pan <b></b> Scroll to zoom</div>
 </footer>
-<dialog aria-labelledby="guideTitle">
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <div class="guideHead">
+    <h2 id="shareTitle">Share</h2>
+    <button class="close" title="Close" aria-label="Close share dialog"><i data-icon="X"></i></button>
+  </div>
+  <div id="shareView">
+    <label for="viewLink">Current view</label>
+    <p>Opens paused with your camera, layout and filters.</p>
+    <div class="linkRow">
+      <input id="viewLink" readonly spellcheck="false">
+      <button class="copy" autofocus aria-label="Copy current view link"><i data-icon="Copy"></i>Copy</button>
+      <button class="native" title="Share current view" aria-label="Share current view" hidden><i data-icon="Share2"></i></button>
+    </div>
+  </div>
+  <div id="shareState" hidden>
+    <label for="stateLink"></label>
+    <p>Permanent link with the atlas’s default settings.</p>
+    <div class="linkRow">
+      <input id="stateLink" readonly spellcheck="false">
+      <button class="copy" aria-label="Copy permanent state link"><i data-icon="Copy"></i>Copy</button>
+      <button class="native" title="Share permanent link" aria-label="Share permanent state link" hidden><i data-icon="Share2"></i></button>
+    </div>
+  </div>
+  <div id="shareStatus" role="status" aria-live="polite"></div>
+</dialog>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
   <div class="guideHead">
     <h1 id="guideTitle"><img src="mark.svg?v=2" width="34" height="34" alt="">Nuclide Atlas</h1>
     <button class="close" title="Close guide" aria-label="Close guide"><i data-icon="X"></i></button>

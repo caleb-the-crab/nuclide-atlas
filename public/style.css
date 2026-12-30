@@ -405,6 +405,19 @@ dialog summary:after{flex:none}
 dialog details[open] summary{color:var(--active);margin-bottom:6px}
 dialog details p:last-child{margin-bottom:20px}
 dialog::backdrop{background:#090805ba;backdrop-filter:blur(4px)}
+#shareDialog{width:min(456px,94vw);--guidePad:clamp(16px,4vw,24px);--guideHead:64px;padding-bottom:14px}
+#shareDialog h2{margin:0;font-weight:700}
+#shareDialog label{font-weight:620;font-size:15px}
+#shareDialog p{font-size:13px;color:var(--muted);margin:3px 0 10px}
+#shareState{border-top:1px solid var(--line);padding-top:17px;margin-top:20px}
+.linkRow{display:flex;gap:8px}
+.linkRow input,.linkRow button{border:1px solid var(--edge-line);border-radius:4px;height:42px}
+.linkRow input{min-width:0;flex:1;background:var(--inset);padding:0 10px;font:500 12px var(--mono)}
+.linkRow button{padding:0 11px;gap:7px}
+.linkRow .copy{background:var(--accent);color:var(--ink);font-weight:650;border-color:transparent}
+.linkRow .copy:hover{background:var(--active)}
+.linkRow .copy:focus-visible{outline-color:var(--ink);outline-offset:-4px}
+#shareStatus{color:var(--isomer);min-height:1.35em;margin-top:14px;font-size:13px}
 a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;text-decoration:underline}
 .example{font:500 14px var(--mono)}
 
@@ -426,6 +439,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #axes{width:90px;height:auto}
 }
 @media(max-width:1080px){
+  nav{gap:5px}
   :root{--rail:219px;--edge:14px;--pad:15px}
   .brand{gap:10px;font-size:22px}
   .brand img{width:30px}
@@ -530,6 +544,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #play{width:36px;height:36px}
   #mixval{width:42px;font-size:16px}
   #searchbox{height:35px;width:40vw}
+  nav span{display:none}
   footer{justify-content:center;font-size:11px}
 }
 @media(max-width:700px){
@@ -540,16 +555,16 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   nav button{width:35px}
   .brand{font-size:21px;gap:9px}
   .brand img{width:27px}
-  #searchbox{right:calc(var(--edge) + 76px);left:auto;transform:none;width:calc(100% - 2 * var(--edge) - 76px);gap:6px;padding:0 8px}
+  #searchbox{right:calc(var(--edge) + 111px);left:auto;transform:none;width:calc(100% - 2 * var(--edge) - 111px);gap:6px;padding:0 8px}
   #search{font-size:16px}
   #results{width:calc(100vw - 2 * var(--edge));left:-1px}
   #searchbox:not(:focus-within):has(#results[hidden]){
-    width:clamp(36px,100% - 294px,100px);justify-content:center
+    width:clamp(36px,100% - 329px,100px);justify-content:center
   }
   #searchbox:not(:focus-within):has(#results[hidden]) input{
     position:absolute;inset:0;width:100%;opacity:0;cursor:text
   }
-  @media(min-width:385px){
+  @media(min-width:420px){
     #searchbox:not(:focus-within):has(#results[hidden]):after{content:'Search';font:500 12px var(--mono)}
   }
   #camera{width:var(--control);padding:0}
@@ -572,6 +587,8 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #minimise{display:flex}
 }
 @media(max-width:365px){
+  .brand{gap:5px}
+  .brand span{font-size:17px}
   #dock #legend:not(.pinned) summary,#dock #filters summary{padding:0 7px}
   #dock #legend:not(.pinned) summary svg,#dock #filters summary svg{display:none}
   h2{font-size:16px}

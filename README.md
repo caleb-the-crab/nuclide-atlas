@@ -60,6 +60,7 @@ The server accepts connections only from your own computer. The atlas works offl
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
 | Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or use the state buttons and **Compare states** in the panel |
 | Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2` |
+| Share an exploration | Choose **Share** in the header and copy **Current view** or the permanent link for the selected state |
 | Change what cube colours mean | Choose **Colour** in the legend. Use the book beside it for examples |
 | Switch between the chart and a periodic table | Move the slider between **Segrè chart** and **Periodic table** |
 | See the original face-on chart | Choose **Segrè chart**, set **Ground states** and press **R** |
@@ -68,6 +69,8 @@ The server accepts connections only from your own computer. The atlas works offl
 | Clear the selection and reset the view | Press **R** |
 
 **Guide**, at the top right, explains the symbols without leaving the app.
+
+**Share** captures the instant you open it. A shared transformation opens paused. For a worksheet you can also write a short link such as [Tc-99m](https://nuclideatlas.org/?nucleus=Tc-99m) or [stable ground states on the Segrè chart](https://nuclideatlas.org/?layout=chart&states=ground&stability=stable). See [Sharing views](docs/sharing.md) for teaching examples, local links and the URL format.
 
 Presets replace the current filters. Select the active preset again or choose **Clear filters** to restore all states and branches. Use **More filters** (or **Filters** on smaller screens) to combine state, half-life and branch criteria. Stable includes observationally stable Ta-180m. Abundance means the dataset records a natural abundance for that state.
 

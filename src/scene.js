@@ -12,6 +12,30 @@ const v=(...a)=>new T.Vector3(...a)
 const clamp=T.MathUtils.clamp
 const mix=T.MathUtils.lerp
 
+function basis(dir){
+  const right=v().crossVectors(v(0,1,0),dir).normalize()
+  return [right,v().crossVectors(dir,right).normalize()]
+}
+
+// Keep the rectangle of the target plane visible between the controls. An
+// inspector on the right can become a bottom sheet on the receiving device.
+function offset(dir,height,area){
+  const [right,up]=basis(dir)
+  return right.multiplyScalar((area.right-area.left)*height/(2*area.h))
+    .addScaledVector(up,(area.top-area.bottom)*height/(2*area.h))
+}
+export function captureFraming(center,dir,height,area){
+  const {theta:yaw,phi:polar}=new T.Spherical().setFromVector3(dir)
+  const target=center.clone().sub(offset(dir,height,area)).toArray()
+  return {target,yaw,polar,width:area.width*height/area.h,height:area.height*height/area.h}
+}
+export function restoreFraming(saved,area,minHeight=0,maxHeight=Infinity){
+  const dir=v().setFromSpherical(new T.Spherical(1,saved.polar,saved.yaw).makeSafe())
+  const height=clamp(max(saved.width/area.width,saved.height/area.height)*area.h,minHeight,maxHeight)
+  const center=v(...saved.target).add(offset(dir,height,area))
+  return {center,dir,height}
+}
+
 // OrbitControls measures azimuth and polar angle around the Y axis.
 export function createCameraDirection(){
   let previous,expected,azimuth=0,polar=0
@@ -40,8 +64,9 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   const scene=new T.Scene()
   const ortho=new T.OrthographicCamera(-1,1,1,-1,.05,4000)
   const perspective=new T.PerspectiveCamera(32,1,.05,4000)
+  const slope=2*Math.tan(T.MathUtils.degToRad(perspective.fov/2))
   let camera=ortho,w=1,h=1,dpr,dirty=true,focused=null,tween=null,fitted=false
-  let topInset,bottomInset,focusArea
+  let focusArea,savedCamera
   const controls=new OrbitControls(camera,canvas)
   controls.enableDamping=true
   controls.dampingFactor=.17
@@ -51,7 +76,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   controls.maxZoom=1
   controls.zoomSpeed=1.25
   controls.addEventListener('change',()=>{dirty=true})
-  controls.addEventListener('start',()=>{fitted=false;tween=null;hideTip()})
+  controls.addEventListener('start',()=>{savedCamera=null;fitted=false;tween=null;hideTip()})
   const geometry=new T.BoxGeometry()
   const solid=new T.MeshLambertMaterial()
   const wire=new T.MeshBasicMaterial({wireframe:true})
@@ -217,14 +242,16 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     dirty=true
   }
   function viewHeight(){
-    return camera===ortho?2/camera.zoom:camera.position.distanceTo(controls.target)*2*Math.tan(T.MathUtils.degToRad(camera.fov*.5))
+    return camera===ortho?2/camera.zoom:camera.position.distanceTo(controls.target)*slope
   }
   function setHeight(height){
-    height=clamp(height,2,1500)
     if(camera===ortho){
-      camera.zoom=2/height
+      camera.zoom=clamp(2/height,controls.minZoom,controls.maxZoom)
       camera.updateProjectionMatrix()
-    }else camera.position.sub(controls.target).setLength(height/(2*Math.tan(T.MathUtils.degToRad(camera.fov*.5)))).add(controls.target)
+    }else{
+      const distance=clamp(height/slope,controls.minDistance,controls.maxDistance)
+      camera.position.sub(controls.target).setLength(distance).add(controls.target)
+    }
     dirty=true
   }
   const cameraDir=createCameraDirection()
@@ -236,16 +263,14 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     controls.update()
     dirty=true
   }
-  function basis(dir){
-    const right=v().crossVectors(camera.up,dir).normalize()
-    return [right,v().crossVectors(dir,right).normalize()]
-  }
   function fit(dir=direction()){
-    tween=focused=null
+    savedCamera=tween=focused=null
     const [right,up]=basis(dir)
+    // Keep a useful frame when an empty population is later unfiltered.
+    const empty=!nodes.some(n=>n.visible)
     let l=Infinity,r=-Infinity,b=Infinity,top=-Infinity
     for(const n of nodes){
-      if(!n.visible)continue
+      if(!empty&&!n.visible)continue
       const x=n.pos.dot(right),y=n.pos.dot(up)
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
@@ -262,17 +287,15 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       b=mix(bounds[2],b,weight);top=mix(bounds[3],top,weight)
     }
     // The desktop controls have their own column outside the canvas.
-    const ml=w<540?17:42, mr=w<540?17:68
-    const mt=topInset,mb=bottomInset
-    const widthPx=max(1,w-ml-mr),heightPx=max(h*.36,h-mt-mb)
+    const {left:ml,right:mr,top:mt,bottom:mb,width:widthPx}=focusArea
+    const heightPx=max(s.selected?1:h*.36,focusArea.height)
     const cx=(l+r)/2,cy=(b+top)/2,offsetX=(ml-mr)/2,offsetY=(mb-mt)/2
     let height=max((r-l+11)*h/widthPx,(top-b+10)*h/heightPx,9)
     if(camera===perspective){
       // The visible height at each point is reduced by its depth toward
       // the camera. Allow for the off-centre viewport around the controls.
-      const slope=2*Math.tan(T.MathUtils.degToRad(camera.fov/2))
       for(const {pos,visible} of nodes){
-        if(!visible)continue
+        if(!empty&&!visible)continue
         const depth=pos.dot(dir)*slope
         const x=abs((pos.dot(right)-cx)*h+offsetX*depth)
         const y=abs((pos.dot(up)-cy)*h+offsetY*depth)
@@ -284,40 +307,61 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     place(center,dir,height)
     fitted=true
   }
-  function reset(){
+  function stopMotion(){
     // Clear any remaining drag momentum before restoring the default orbit.
     controls.enableDamping=false
     controls.update()
     controls.enableDamping=true
+    tween=null
+  }
+  function reset(){
+    stopMotion()
     fit(cameraDir(s.view,null,!s.groundOnly))
   }
-  // Measure the free canvas on selection and resize, never on each fold frame.
+  // Measure on selection, capture and resize, never on each fold frame.
   function measureFocusArea(){
+    const view=$('view')
+    const top=view.offsetTop+view.offsetHeight+10
+    let bottomInset=h-$('fold').offsetTop+14
+    if($('legend').classList.contains('pinned'))bottomInset+=202
     const panel=$('inspect')
-    const below=panel.offsetLeft<w*.25
-    const left=34,right=below?34:w-panel.offsetLeft+24
-    const bottom=below?h-panel.offsetTop+12:h-$('fold').offsetTop+12
-    focusArea={left,right,bottom}
+    const below=!panel.hidden&&matchMedia('(max-width: 700px) and (orientation: portrait) and (min-height: 491px)').matches
+    const left=panel.hidden?(w<540?17:42):34
+    const right=panel.hidden?(w<540?17:68):below?34:w-panel.offsetLeft+24
+    const bottom=below?h-panel.offsetTop+12:bottomInset
+    const labelRight=panel.hidden||below?w:panel.offsetLeft-3
+    const labelBottom=(below?panel:$('fold')).offsetTop-3
+    focusArea={left,right,bottom,top,h,labelRight,labelBottom,
+      width:max(1,w-left-right),height:max(1,h-top-bottom)}
   }
   function localView(n,instant,dir=direction()){
+    savedCamera=null
     fitted=false
     focused=n
     const [right,up]=basis(dir)
     let l=0,r=0,b=0,top=0
     const anchor=n.levels[0].pos
     const near=new Set([...n.levels,...s.chain.nodes])
+    const projected=[]
     for(const other of near){
       if(!other.visible)continue
-      const offset=positionAt(v(),other.points,s.view).sub(anchor)
-      if(other.m)offset.y+=stackGeometry(other,s,other.target).height
-      const x=offset.dot(right),y=offset.dot(up)
+      const delta=positionAt(v(),other.points,s.view).sub(anchor)
+      if(other.m)delta.y+=stackGeometry(other,s,other.target).height
+      const x=delta.dot(right),y=delta.dot(up)
+      if(camera===perspective)projected.push({x,y,depth:delta.dot(dir)*slope})
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
-    const {left,right:rightMargin,bottom}=focusArea
-    const height=max(9,(r-l+7)*h/max(100,w-left-rightMargin),(top-b+6)*h/max(100,h-topInset-bottom))*
-      (camera===ortho?1:1.18)
-    const center=anchor.clone().addScaledVector(right,(l+r)/2+(rightMargin-left)*height/(2*h))
-      .addScaledVector(up,(b+top)/2-height*(bottom-topInset)/(2*h))
+    const width=max(100,focusArea.width),available=max(100,focusArea.height)
+    const cx=(l+r)/2,cy=(b+top)/2
+    let height=max(9,(r-l+7)*h/width,(top-b+6)*h/available)
+    // As in fit(), allow for depth, especially across shell boundaries.
+    for(const point of projected){
+      const x=abs((point.x-cx)*h+(focusArea.left-focusArea.right)*point.depth/2)
+      const y=abs((point.y-cy)*h+(focusArea.bottom-focusArea.top)*point.depth/2)
+      height=max(height,point.depth+2*max((x+3.5*h)/width,(y+3*h)/available))
+    }
+    const center=anchor.clone().addScaledVector(right,cx)
+      .addScaledVector(up,cy).add(offset(dir,height,focusArea))
     if(instant){place(center,dir,height);return}
     tween={start:performance.now(),origin:controls.target.clone(),center,initial:viewHeight(),height,dir}
   }
@@ -329,14 +373,34 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     if(focused)localView(focused,true,dir)
     else fit(dir)
   }
+  function capture(){
+    measureFocusArea()
+    return {projection:camera===ortho?'orthographic':'perspective',
+      camera:captureFraming(controls.target,direction(),viewHeight(),focusArea)}
+  }
+  function applyCamera(){
+    const limits=camera===ortho?[2/controls.maxZoom,2/controls.minZoom]:
+      [controls.minDistance*slope,controls.maxDistance*slope]
+    const {center,dir,height}=restoreFraming(savedCamera,focusArea,...limits)
+    place(center,dir,height)
+  }
+  function restore(projection,saved){
+    stopMotion()
+    hideTip()
+    camera=controls.object=projection==='perspective'?perspective:ortho
+    measureFocusArea()
+    update(1) // Settle stacks before framing the selected path.
+    const dir=cameraDir(s.view,null,!s.groundOnly)
+    fitted=false
+    focused=s.selected?.visible?s.selected:null
+    savedCamera=saved
+    if(savedCamera)applyCamera()
+    else if(focused)localView(focused,true,dir)
+    else fit(dir)
+  }
   function resize(){
-    w=canvas.clientWidth;h=canvas.clientHeight
-    // Measure once per resize so the fold animation doesn't trigger layout.
-    const view=$('view')
-    topInset=view.offsetTop+view.offsetHeight+10
-    bottomInset=h-$('fold').offsetTop+14
-    if($('legend').classList.contains('pinned'))bottomInset+=202
-    if(focused)measureFocusArea()
+    w=max(1,canvas.clientWidth);h=max(1,canvas.clientHeight)
+    measureFocusArea()
     dpr=min(devicePixelRatio,2)
     renderer.setPixelRatio(dpr)
     renderer.setSize(w,h,false)
@@ -348,12 +412,14 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     ortho.updateProjectionMatrix();perspective.updateProjectionMatrix()
     if(s.size){
       arrows.update(edges,s,w,h)
-      if(focused)localView(focused,true)
+      if(savedCamera)applyCamera()
+      else if(focused)localView(focused,true)
       else fit()
     }
   }
   resize()
-  window.addEventListener('resize',resize)
+  // Let media-query handlers move the inspector and pinned legend first.
+  window.addEventListener('resize',()=>requestAnimationFrame(resize))
   const proj=v()
   function project(p,dest=proj){
     dest.copy(p).project(camera)
@@ -426,13 +492,21 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       const vertical=[[x,p.y-offset],[x,p.y+offset]]
       const lateral=[[p.x+side,p.y],[p.x-side,p.y]]
       const positions=n.levels.length>1&&focus?lateral.concat(vertical):vertical.concat(lateral)
+      // Do not put a selected state's label behind the record or bottom sheet.
+      const right=focus?focusArea.labelRight:w,bottom=focus?focusArea.labelBottom:h
+      if(focus&&(p.x>right||p.y>bottom))return
+      const fits=([cx,cy])=>cx>half&&cx<right-half&&cy>11&&cy<bottom-11
       let y=null
-      for(const [cx,cy] of positions){
-        x=cx
-        if(x>half&&x<w-half&&cy>10&&cy<h-10&&!crowded(cy)){y=cy;break}
+      for(const candidate of positions){
+        x=candidate[0]
+        if(fits(candidate)&&!crowded(candidate[1])){y=candidate[1];break}
         if(!focus)break
       }
-      if(y===null&&n===s.selected)[x,y]=positions[0]
+      if(y===null&&n===s.selected){
+        const [cx,cy]=positions.find(fits)||vertical[0]
+        x=clamp(cx,half+3,right-half-3)
+        y=clamp(cy,12,bottom-12)
+      }
       if(y===null)return
       used.push({x,y,gap,half,node:focus?n:null})
       ctx.font='500 '+(focus?'13px':'12px')+' "IBM Plex Mono",monospace'
@@ -573,11 +647,13 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   }
   document.fonts.ready.then(()=>{dirty=true})
   requestAnimationFrame(frame)
-  return {update,fold,fit:()=>fit(),reset,focus(n){measureFocusArea();localView(n,false)},
+  return {update,fold,capture,restore,fit:()=>fit(),reset,focus(n){measureFocusArea();localView(n,false)},
+    panelChanged(){measureFocusArea();dirty=true},
     reframe(){if(focused)localView(focused,true);else fit()},
-    unfocus(){focused=tween=null},
-    zoom(k){fitted=false;tween=null;setHeight(viewHeight()/k)},
+    unfocus(){savedCamera=focused=tween=null;measureFocusArea()},
+    zoom(k){savedCamera=null;fitted=false;tween=null;setHeight(viewHeight()/k)},
     camera(p){
+      savedCamera=null
       const height=viewHeight(), dir=direction()
       camera=p?perspective:ortho
       controls.object=camera

@@ -13,14 +13,23 @@ export function createTransform(render){
     frame=null
     playing=false
   }
-  function draw(position,pose=viewAt(mode,position)){
+  function draw(position,pose=viewAt(mode,position),restoring=false){
     value=position
     view=pose
-    render({mode,value,view,playing})
+    render({mode,value,view,playing},restoring)
   }
   function seek(position){
     cancel()
     draw(position)
+  }
+  function capture(){
+    return {layout:mode==='cycle'?'triple':mode,position:value,blend:{...view}}
+  }
+  function restore({layout,position,blend}){
+    cancel()
+    mode=layout==='triple'?'cycle':layout
+    goal=position===0?100:0
+    draw(position,blend,true)
   }
   function run(step){
     const start=performance.now()
@@ -70,5 +79,5 @@ export function createTransform(render){
       go(goal,legMs)
     }
   }
-  return {choose,seek,go,toggle,stop:()=>seek(value)}
+  return {choose,seek,go,toggle,stop:()=>seek(value),capture,restore}
 }

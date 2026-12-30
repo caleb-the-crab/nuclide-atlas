@@ -1,6 +1,6 @@
 import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListFilter,
   SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
-  Palette, LocateFixed, CircleHelp, Mouse, Orbit, X} from 'lucide'
+  Palette, LocateFixed, CircleHelp, Mouse, Orbit, X, Share2, Copy} from 'lucide'
 import {createAtlas} from './scene.js'
 import {meetsBranchCutoff,traceDecay} from './decay.js'
 import {modes,createNetwork,findStates,matchesState,matchesPopulation,activePreset} from './nuclides.js'
@@ -9,9 +9,11 @@ import {shells,viewAt} from './layout.js'
 import {scaleValue} from './scales.js'
 import {createScaleKey} from './legend.js'
 import {createTransform} from './transform.js'
+import {createExplorations,parseExploration,decayModes,layers,lifetimes,ranges} from './exploration.js'
+import {setupShare} from './share.js'
 
 const icons={BookOpen,Maximize,Search,Layers,Box,Waypoints,ListFilter,
-  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,Palette,LocateFixed,CircleHelp,Mouse,Orbit,X}
+  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,Palette,LocateFixed,CircleHelp,Mouse,Orbit,X,Share2,Copy}
 const $=id=>document.getElementById(id)
 const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
@@ -43,9 +45,9 @@ compact.addEventListener('change',arrangeDock)
 portrait.addEventListener('change',arrangeDock)
 arrangeDock()
 
-const dialog=document.querySelector('dialog')
+const dialog=$('guideDialog')
 $('guide').onclick=()=>dialog.showModal()
-document.querySelector('dialog .close').onclick=()=>dialog.close()
+dialog.querySelector('.close').onclick=()=>dialog.close()
 function explain(id){
   const section=$(id)
   section.open=true
@@ -57,6 +59,7 @@ $('isomerKey').onclick=()=>explain('isomerGuide')
 $('scaleGuide').onclick=()=>explain('colourGuide')
 
 async function init(){
+  const initial=parseExploration(location.search)
   const res=await fetch('data.json?v=3')
   if(!res.ok)throw Error('Could not load data.json')
   const {elements,rows}=await res.json()
@@ -76,10 +79,10 @@ async function init(){
   const state={view:viewAt('electron',100),selected:null,chain:null,modes:new Set(Object.keys(modes))}
   const {locate,update:updateKey}=createScaleKey(elements)
   const atlas=createAtlas({nodes,edges,families,isotones,state,select,locate})
-  $('loading').hidden=true
   $('sizes').innerHTML=[3,5,7,9,12,15].map(n=>'<i style="width:'+n+'px;height:'+n+'px"></i>').join('')
   for(const k of Object.keys(modes)){
     const btn=document.createElement('button')
+    btn.dataset.mode=k
     btn.innerHTML=line(k)+k
     btn.title=modeNames[k]
     btn.setAttribute('aria-label',k+' · '+modeNames[k])
@@ -95,25 +98,31 @@ async function init(){
     item.title=modeNames[k]
     document.querySelector('#paths div').append(item)
   }
-  const year=31557600
-  const times={'1 ns':1e-9,'1 µs':1e-6,'1 ms':.001,'1 s':1,'1 min':60,'1 h':3600,'1 d':86400,'1 yr':year,'1 kyr':1e3*year,'1 Myr':1e6*year,'1 Gyr':1e9*year,'Stable':Infinity}
+  const minLife=()=>lifetimes[$('from').value]??0
+  const maxLife=()=>lifetimes[$('to').value]??Infinity
   for(const id of ['from','to']){
-    for(const [k,v] of Object.entries(id==='from'?{Any:0,...times}:{...times,Any:Infinity}))
-      $(id).add(new Option(k,v))
+    const keys=Object.keys(lifetimes)
+    if(id==='from')keys.unshift('any')
+    else keys.push('any')
+    for(const key of keys){
+      const label=key==='any'?'Any':key==='stable'?'Stable':key.replace('1','1 ').replace('us','µs')
+      $(id).add(new Option(label,key))
+    }
     $(id).onchange=()=>{
-      if(+$('from').value>+$('to').value) $(id==='from'?'to':'from').value=$(id).value
+      if(minLife()>maxLife()) $(id==='from'?'to':'from').value=$(id).value
       sync()
     }
   }
+  function setModes(enabled){
+    state.modes=new Set(enabled)
+    for(const b of all('#modes button'))b.setAttribute('aria-pressed',state.modes.has(b.dataset.mode))
+  }
   function clear(){
     $('states').value='all'
-    $('from').value='0'
-    $('to').selectedIndex=$('to').length-1
+    $('from').value=$('to').value='any'
     $('branch').value='0'
-    state.modes=new Set(Object.keys(modes))
-    all('#modes button').forEach(b=>b.setAttribute('aria-pressed',true))
+    setModes(Object.keys(modes))
   }
-  clear()
   const presets=all('#presets button')
   $('clear').onclick=()=>{clear();sync();presets[0].focus({preventScroll:true})}
   for(const button of presets)button.onclick=()=>{
@@ -121,7 +130,7 @@ async function init(){
     const reset=button.getAttribute('aria-pressed')==='true'
     clear()
     if(!reset){
-      if(preset==='stable')$('from').value='Infinity'
+      if(preset==='stable')$('from').value='stable'
       else $('states').value=preset
     }
     sync()
@@ -135,15 +144,15 @@ async function init(){
     const hint=view.chart>.5?'Depth by isomer index':scheme==='index'?'Stacks show all states':'Select outlined cubes'
     if($('isomerHint').textContent!==hint)$('isomerHint').textContent=hint
   }
-  function sync(){
+  function sync(restoring=false){
     const previousCubes=state.cubes
-    for(const id of ['cubes','arrows','symbols','grid']) state[id]=$(id).checked
+    for(const id of layers)state[id]=$(id).checked
     for(const id of ['size','spacing','width','opacity']){
       state[id]=+$(id).value
       $(id).previousElementSibling.textContent=Math.round(state[id]*100)+'%'
       range($(id))
     }
-    state.excess=$('depth').selectedIndex===1
+    state.excess=$('depth').value==='excess'
     const scaleChanged=state.scheme!==$('scheme').value
     if(scaleChanged){
       state.scheme=$('scheme').value
@@ -152,7 +161,9 @@ async function init(){
     }
     $('only').setAttribute('aria-pressed',!state.cubes && state.arrows)
     $('lifetime').hidden=!state.cubes
-    const min=+$('from').value, max=+$('to').value, cutoff=+$('branch').value
+    state.from=$('from').value
+    state.to=$('to').value
+    const min=minLife(),max=maxLife(),cutoff=+$('branch').value
     const limited=min>0||max<Infinity
     const filter=$('states').value
     const previousFilter=state.filter
@@ -181,6 +192,7 @@ async function init(){
     $('paths').hidden=!state.arrows||!state.modes.size
     $('encoding').hidden=$('lifetime').hidden&&$('paths').hidden
     updateKey(state,nodes)
+    if(restoring)return
     if(state.selected&&(scaleChanged||wasVisible!==state.selected.visible||state.cubes!==previousCubes))inspect(state.selected)
     if(previousFilter&&previousFilter!==filter)atlas.fold()
     else atlas.update()
@@ -211,7 +223,7 @@ async function init(){
   const slider=$('mix'), play=$('play')
   const layouts=all('#layouts button'), stops=all('#cycleStops button')
   let currentMode,playing=false
-  const transform=createTransform(({mode,value,view,playing:running})=>{
+  const transform=createTransform(({mode,value,view,playing:running},restoring)=>{
     const cycle=mode==='cycle'
     if(mode!==currentMode){
       layouts.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
@@ -244,7 +256,7 @@ async function init(){
     }
     state.view=view
     updateViewLabels()
-    atlas.fold()
+    if(!restoring)atlas.fold()
   })
   layouts.forEach(b=>b.onclick=()=>transform.choose(b.dataset.mode))
   stops.forEach(b=>b.onclick=()=>transform.go(+b.dataset.angle))
@@ -257,15 +269,19 @@ async function init(){
   $('zoomIn').onclick=()=>atlas.zoom(1.35)
   $('zoomOut').onclick=()=>atlas.zoom(1/1.35)
   $('camera').onclick=()=>$('camMenu').hidden=!$('camMenu').hidden
-  all('#camMenu button').forEach((b,i)=>{
-    b.classList.toggle('active',!i)
-    b.onclick=()=>{
-      $('camMenu').hidden=true
-      document.querySelector('#camera span').textContent=b.textContent
-      all('#camMenu button').forEach(x=>x.classList.toggle('active',x===b))
-      atlas.camera(i===1)
+  const projections=all('#camMenu button')
+  function showProjection(projection){
+    $('camMenu').hidden=true
+    for(const b of projections){
+      const active=b.dataset.projection===projection
+      b.classList.toggle('active',active)
+      if(active)document.querySelector('#camera span').textContent=b.textContent
     }
-  })
+  }
+  for(const b of projections)b.onclick=()=>{
+    showProjection(b.dataset.projection)
+    atlas.camera(b.dataset.projection==='perspective')
+  }
   const panel=$('inspect')
   // Keep reference sections open across selections, even when a record omits one.
   const openSections=new Set()
@@ -301,13 +317,14 @@ async function init(){
       button.setAttribute('aria-expanded',!details.hidden)
     }else if(button.id==='minimise'){
       setCollapsed(!$('recordBody').hidden)
+      atlas.panelChanged()
     }else if(button.id==='close')select(null)
     else if(button.id==='focus')atlas.focus(state.selected)
     else if(button.id==='explainDecays')explain('decayGuide')
     else if(button.id==='explainIsomers')explain('isomerGuide')
     else if(button.id==='dataHelp')explain('dataGuide')
   }
-  function select(n,focus=false){
+  function showSelection(n){
     const switchingPanel=Boolean(n)!==Boolean(state.selected)
     state.selected=n
     state.chain=n?traceDecay(n,state.cutoff):null
@@ -320,6 +337,9 @@ async function init(){
       inspect(n,true)
       panel.scrollTop=0
     }
+  }
+  function select(n,focus=false){
+    showSelection(n)
     atlas.update()
     const obscured=n&&n.screen.x>=panel.offsetLeft&&n.screen.y>=panel.offsetTop&&n.screen.y<=panel.offsetTop+panel.offsetHeight
     if(n&&(focus||obscured))atlas.focus(n)
@@ -333,10 +353,7 @@ async function init(){
     search.blur()
     if(!n.visible){
       if(!matchesState(n,$('states').value))$('states').value='all'
-      if(n.t==null||n.t<+$('from').value||n.t>+$('to').value){
-        $('from').value='0'
-        $('to').selectedIndex=$('to').length-1
-      }
+      if(n.t==null||n.t<minLife()||n.t>maxLife())$('from').value=$('to').value='any'
       sync()
     }
     if(!state.cubes&&!state.arrows){$('cubes').checked=true;sync()}
@@ -366,7 +383,7 @@ async function init(){
     if(!e.target.closest('#view'))$('camMenu').hidden=true
   })
   document.addEventListener('keydown',e=>{
-    if(dialog.open||e.ctrlKey||e.metaKey)return
+    if(dialog.open||$('shareDialog').open||e.ctrlKey||e.metaKey)return
     if(e.key==='Escape'){
       if(!results.hidden){results.hidden=true;search.blur()}
       else if(!$('camMenu').hidden)$('camMenu').hidden=true
@@ -377,8 +394,29 @@ async function init(){
       if(e.key.toLowerCase()==='r')$('reset').click()
     }
   })
-  sync()
-  transform.seek(100)
+  const explorations=createExplorations(nodes,{
+    read(){
+      return {...transform.capture(),...atlas.capture(),nucleus:state.selected?.label,
+        colour:state.scheme,states:state.filter,from:state.from,to:state.to,branch:state.cutoff,
+        modes:Object.keys(decayModes).filter(key=>state.modes.has(decayModes[key])),
+        layers:layers.filter(key=>state[key]),depth:state.excess?'excess':'count',
+        size:state.size,spacing:state.spacing,width:state.width,opacity:state.opacity}
+    },
+    configure(view){
+      for(const key of ['states','from','to','depth',...Object.keys(ranges)])$(key).value=view[key]
+      for(const key of layers)$(key).checked=view.layers.includes(key)
+      $('scheme').value=view.colour
+      setModes(view.modes.map(key=>decayModes[key]))
+      showProjection(view.projection)
+      sync(true)
+      transform.restore(view)
+    },
+    select:showSelection,
+    frame:atlas.restore
+  })
+  explorations.apply(initial)
+  setupShare(explorations.capture)
+  $('loading').hidden=true
 }
 init().catch(err=>{
   console.error(err)
