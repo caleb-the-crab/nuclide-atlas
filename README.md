@@ -56,23 +56,28 @@ The server accepts connections only from your own computer. The atlas works offl
 | To do this | Use |
 | --- | --- |
 | Find a nuclide | Press **/** and type a name, symbol or isotope, such as `C-14` |
-| See its details and decay paths | Select its cube |
+| See its details and decay paths | Select its cube. Follow a destination or expand the chevron beside it for energy and feeding details |
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
-| Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or a row in the panel |
+| Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or use the state buttons and **Compare states** in the panel |
 | Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2` |
-| Change what cube colours mean | Open **Appearance → Colour**. Select the legend heading for examples |
+| Change what cube colours mean | Choose **Colour** in the legend. Use the book beside it for examples |
 | Switch between the chart and a periodic table | Move the slider between **Segrè chart** and **Periodic table** |
-| See the original face-on chart | Choose **Segrè chart**, set **Filters → States → Ground only** and press **R** |
-| Show less | Open **Layers** or **Filters** |
+| See the original face-on chart | Choose **Segrè chart**, set **Ground states** and press **R** |
+| Limit the population | Choose **Stable**, **Ground states**, **Isomers** or **Abundance**. On small screens open **Filters** first |
+| Adjust what is drawn | Use **Layers** for visibility and **Appearance** for size, spacing, depth and arrows |
 | Clear the selection and reset the view | Press **R** |
 
 **Guide**, at the top right, explains the symbols without leaving the app.
+
+Presets replace the current filters. Select the active preset again or choose **Clear filters** to restore all states and branches. Use **More filters** (or **Filters** on smaller screens) to combine state, half-life and branch criteria. Stable includes observationally stable Ta-180m. Abundance means the dataset records a natural abundance for that state.
+
+The target icon beside the nuclide name centres the view. On a phone, collapse the panel to its heading to see more of the chart. Expanded reference sections stay open as you compare nuclei until you close them or reload the page.
 
 ### Explore an isomer
 
 Search for **Mo-99** and follow its main β− branch to **Tc-99m**. Follow the turquoise **IT** arrow to **Tc-99**. Compare the half-lives and the proton and neutron counts. Then search for **Ta-180m** and compare it with its short-lived ground state. The [isomer lesson](docs/learning-guide.md#why-can-an-excited-state-last-so-long) explains what makes these paths different.
 
-On the Segrè chart, depth shows the isomer index. In a table, the isomers normally fold into the ground cube. Selected stacks and states on the highlighted path stay open. Click empty space or press **Esc** to close them. Choose **Appearance → Colour → Isomer index** to open all visible stacks.
+On the Segrè chart, depth shows the isomer index. In a table, the isomers normally fold into the ground cube. Selected stacks and states on the highlighted path stay open. Click empty space or press **Esc** to close them. Choose **Colour → Isomer index** to open all visible stacks.
 
 ## If something goes wrong
 

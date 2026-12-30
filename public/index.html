@@ -10,8 +10,8 @@
 <link rel="icon" href="mark.svg?v=2">
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
-<script type="module" src="app.js?v=9"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script type="module" src="app.js?v=10"></script>
 </head>
 <body>
 <header>
@@ -23,49 +23,23 @@
   <nav><button id="guide" aria-label="Guide"><i data-icon="BookOpen"></i><span>Guide</span></button><b></b><button id="fullscreen" title="Full screen"><i data-icon="Maximize"></i></button></nav>
 </header>
   <aside id="dock" aria-label="Chart controls and legend">
-    <details open id="layers"><summary><i data-icon="Layers"></i>Layers</summary>
+    <details open id="legend"><summary aria-label="Colour and legend"><i data-icon="Palette"></i>Colour</summary>
       <div class="group">
-        <label>Nuclides<input type="checkbox" id="cubes" checked></label>
-        <label>Decay arrows<input type="checkbox" id="arrows" checked></label>
-        <label><span id="labelType">Element labels</span><input type="checkbox" id="symbols" checked></label>
-        <label>Reference grid<input type="checkbox" id="grid" checked></label>
-        <button id="only" aria-pressed="false"><i data-icon="Waypoints"></i>Arrows only</button>
-      </div>
-    </details>
-    <details id="filters"><summary><i data-icon="ListFilter"></i>Filters<span id="filterMark" hidden></span></summary>
-      <div class="group">
-        <label>States<select id="states"><option value="all">All states</option><option value="ground">Ground only</option><option value="isomers">Isomers only</option><option value="multiple">Multiple isomers</option></select></label>
-        <div class="sub">Decay modes</div><div id="modes"></div>
-        <label class="slider">Minimum branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
-        <div class="sub">Half-life range</div>
-        <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
-        <button id="clear">Clear filters</button>
-      </div>
-    </details>
-    <details id="appearance"><summary><i data-icon="SlidersHorizontal"></i>Appearance</summary>
-      <div class="group">
-        <label class="colour">Colour
-          <select id="scheme">
+        <div class="colour">
+          <div class="colourHeading"><i data-icon="Palette"></i>Colour
+            <button id="scaleGuide" title="Explore cube colours" aria-label="Explore cube colours"><i data-icon="BookOpen"></i></button>
+          </div>
+          <select id="scheme" aria-label="Colour scale">
             <option value="orbital">Electron block</option>
-            <option value="proton">Proton shell</option>
-            <option value="neutron">Neutron shell</option>
+            <option value="proton">Proton shell · Z</option>
+            <option value="neutron">Neutron shell · N</option>
             <option value="parity">Even–odd counts</option>
             <option value="binding">Binding energy per nucleon</option>
             <option value="index">Isomer index</option>
             <option value="neutral">Neutral</option>
           </select>
-        </label>
-        <label>Depth<select id="depth"><option>Neutrons (N)</option><option>Excess (N − Z)</option></select></label>
-        <label class="slider">Cube size<output></output><input id="size" type="range" min="0.5" max="1.25" step=".05" value="1"></label>
-        <label class="slider">Table spacing<output></output><input id="spacing" type="range" min=".6" max="2" value="1" step=".05"></label>
-        <label class="slider">Arrow width<output></output><input id="width" type="range" min=".4" max="3" value="1" step=".1"></label>
-        <label class="slider">Arrow opacity<output></output><input id="opacity" type="range" min=".1" max="1" value=".35" step=".05"></label>
-      </div>
-    </details>
-    <details open id="legend"><summary><i data-icon="ChartNoAxesColumn"></i>Legend</summary>
-      <div class="group">
+        </div>
         <section id="scale">
-          <h3><button id="scaleGuide" title="Explore cube colours"><span id="scaleTitle">Electron block</span><i data-icon="BookOpen"></i></button></h3>
           <div id="keyTable" aria-hidden="true"></div>
           <div id="blockKey"></div>
           <div id="shellKey" hidden></div>
@@ -74,15 +48,57 @@
             <tbody></tbody>
           </table>
           <div id="bindingKey" hidden>
+            <h3>MeV per nucleon</h3>
             <div id="bindingBar"><i hidden></i></div>
             <div id="bindingTicks"></div>
             <div id="bindingNotes"><span><i></i>No data</span><span>≈ Estimate</span></div>
           </div>
           <div id="levelKey" hidden></div>
         </section>
-        <section id="lifetime"><h3>Half-life</h3><div>Short <span id="sizes"></span> Stable</div></section>
-        <button id="isomerKey"><i></i><span>Nuclear isomers<small id="isomerHint">Select outlined cubes</small></span><i data-icon="BookOpen"></i></button>
-        <section id="paths"><h3>Decay mode</h3><div></div></section>
+        <div id="encoding">
+          <section id="lifetime"><h3>Half-life</h3><div>Short <span id="sizes"></span> Stable</div></section>
+          <button id="isomerKey"><i></i><span>Nuclear isomers<small id="isomerHint">Select outlined cubes</small></span><i data-icon="BookOpen"></i></button>
+          <section id="paths"><h3>Decay mode</h3><div></div></section>
+        </div>
+      </div>
+    </details>
+    <div id="quick"></div>
+    <details id="filters"><summary><i data-icon="ListFilter"></i><span id="filterTitle">Filters</span><span id="filterMark" hidden></span></summary>
+      <div class="group">
+        <div id="population">
+          <div class="filterHeading"><i data-icon="ListFilter"></i>Filters
+            <button id="clear" hidden title="Clear filters" aria-label="Clear filters">Clear filters</button>
+          </div>
+          <div id="presets" role="group" aria-label="Filter presets">
+            <button data-preset="stable" title="Classified as stable, including observationally stable isomers" aria-label="Stable, including observationally stable isomers">Stable</button>
+            <button data-preset="ground">Ground states</button>
+            <button data-preset="isomers">Isomers</button>
+            <button data-preset="abundance" title="States with a recorded natural abundance" aria-label="Recorded natural abundance">Abundance</button>
+          </div>
+        </div>
+        <label>States<select id="states"><option value="all">All states</option><option value="ground">Ground only</option><option value="isomers">Isomers only</option><option value="multiple">Multiple isomers</option><option value="abundance">Abundance recorded</option></select></label>
+        <div class="sub">Decay modes</div><div id="modes"></div>
+        <label class="slider">Minimum branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
+        <div class="sub">Half-life range</div>
+        <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
+      </div>
+    </details>
+    <details id="layers"><summary title="Layers"><i data-icon="Layers"></i>Layers</summary>
+      <div class="group">
+        <label>Nuclides<input type="checkbox" id="cubes" checked></label>
+        <label>Decay arrows<input type="checkbox" id="arrows" checked></label>
+        <label><span id="labelType">Element labels</span><input type="checkbox" id="symbols" checked></label>
+        <label>Reference grid<input type="checkbox" id="grid" checked></label>
+        <button id="only" aria-pressed="false"><i data-icon="Waypoints"></i>Arrows only</button>
+      </div>
+    </details>
+    <details id="appearance"><summary title="Appearance"><i data-icon="SlidersHorizontal"></i>Appearance</summary>
+      <div class="group">
+        <label>Depth<select id="depth"><option>Neutrons (N)</option><option>Excess (N − Z)</option></select></label>
+        <label class="slider">Cube size<output></output><input id="size" type="range" min="0.5" max="1.25" step=".05" value="1"></label>
+        <label class="slider">Table spacing<output></output><input id="spacing" type="range" min=".6" max="2" value="1" step=".05"></label>
+        <label class="slider">Arrow width<output></output><input id="width" type="range" min=".4" max="3" value="1" step=".1"></label>
+        <label class="slider">Arrow opacity<output></output><input id="opacity" type="range" min=".1" max="1" value=".35" step=".05"></label>
       </div>
     </details>
   </aside>
@@ -95,14 +111,14 @@
     <div id="camMenu" class="panel" hidden><button>Orthographic</button><button>Perspective</button></div>
     <button id="reset" class="panel" title="Reset view (R)"><i data-icon="RotateCcw"></i></button>
   </div>
-  <aside id="inspect" class="panel" hidden></aside>
+  <aside id="inspect" aria-label="Selected nuclear state" class="panel" hidden></aside>
   <div id="tools" class="panel">
     <button id="zoomIn" title="Zoom in"><i data-icon="Plus"></i></button>
     <button id="zoomOut" title="Zoom out"><i data-icon="Minus"></i></button>
     <button id="fit" title="Fit to view"><i data-icon="Scan"></i></button>
   </div>
   <div id="fold" class="panel">
-    <div id="layouts" role="group" aria-label="Periodic table view">
+    <div id="layouts" role="group" aria-label="Layout">
       <button data-mode="electron" aria-pressed="true"><span aria-hidden="true">e<sup>−</sup></span>Electrons</button>
       <button data-mode="proton" aria-pressed="false"><span aria-hidden="true">p<sup>+</sup></span>Protons</button>
       <button data-mode="neutron" aria-pressed="false"><span aria-hidden="true">n<sup>0</sup></span>Neutrons</button>
@@ -145,12 +161,12 @@
 
   <details id="colourGuide">
     <summary>Explore cube colours</summary>
-    <p>Choose <strong>Appearance → Colour</strong>. The scale stays the same as you move between the Segrè chart and the three tables. Hover over a cube or select it to read its value.</p>
+    <p>Choose a scale under <strong>Colour</strong> in the legend. The scale stays the same as you move between the Segrè chart and the three tables. Hover over a cube or select it to read its value.</p>
     <ul>
       <li><strong>Electron block.</strong> Where does chemistry fit on the nuclear chart? Find <button class="example">C-12</button> in the miniature periodic table. Every isotope in its row has the same electron block because neutral carbon always has six electrons.</li>
       <li><strong>Proton shell.</strong> Where do shells fill? Follow the horizontal bands on the chart. The upper end of each completed band is a conventional shell closure. Tin (<button class="example">Sn-120</button>) has Z = 50.</li>
       <li><strong>Neutron shell.</strong> How do the bands change? Look for vertical bands and an extra closure at N = 126. Compare both scales on <button class="example">Pb-208</button>, with closed shells of both kinds.</li>
-      <li><strong>Even–odd counts.</strong> Which combinations are common? Under <strong>Filters</strong>, choose <strong>Ground only</strong> and a minimum half-life of <strong>Stable</strong>. The legend counts the states that pass the filters. Pairing of like particles lowers the energy, helping explain why even–even nuclei outnumber odd–odd ones. Clear the filters afterwards.</li>
+      <li><strong>Even–odd counts.</strong> Which combinations are common? Choose <strong>Ground states</strong>, then set the minimum half-life to <strong>Stable</strong> under <strong>More filters</strong> (or <strong>Filters</strong> on small screens). The legend counts the states that pass the filters. Pairing of like particles lowers the energy, helping explain why even–even nuclei outnumber odd–odd ones. Clear the filters afterwards.</li>
       <li><strong>Binding energy per nucleon.</strong> Compare <button class="example">H-2</button>, <button class="example">Ni-62</button> and <button class="example">U-238</button>. The average binding peaks near iron and nickel. Joining light nuclei or splitting heavy ones can release energy when the products are more tightly bound overall. The scale expands the range above 7 MeV. Grey means unavailable and ≈ marks an estimate.</li>
       <li><strong>Isomer index.</strong> How many arrangements can one nucleus have? This scale opens the stacks in the tables. Try <button class="example">Y-98</button> with six isomers above its ground state. Some indices are missing in other stacks, so count the listed states.</li>
     </ul>
@@ -158,17 +174,17 @@
   <details id="isomerGuide">
     <summary>Explore nuclear isomers</summary>
     <p>Start with <button class="example">Mo-99</button>. Its β− decay often leaves the daughter in <button class="example">Tc-99m</button>, a long-lived excited state called an <strong>isomer</strong>. Follow the turquoise <strong>IT</strong> arrow to <button class="example">Tc-99</button>. Both have 43 protons and 56 neutrons. Which state lasts longer?</p>
-    <p>In a table, select a cube with turquoise edges to open its stack. On the <strong>Segrè chart</strong>, rotate to see the stacks along the third axis. The ground state is <strong>g</strong>. The isomer index runs <strong>m</strong> (also m1), <strong>m2</strong>, <strong>m3</strong> and so on. Spacing shows index. Read the excitation energy above ground in keV from the panel. Select a row to compare paths.</p>
+    <p>In a table, select a cube with turquoise edges to open its stack. On the <strong>Segrè chart</strong>, rotate to see the stacks along the third axis. The ground state is <strong>g</strong>. The isomer index runs <strong>m</strong> (also m1), <strong>m2</strong>, <strong>m3</strong> and so on. Spacing shows index. Read the excitation energy above ground in keV from the panel. Use the state buttons to switch paths or open <strong>Compare states</strong> for the full table.</p>
     <p>Decay or a nuclear reaction can leave a nucleus excited. It usually loses this energy quickly. An <strong>isomeric transition (IT)</strong> can release gamma rays or transfer energy to an atomic electron, ejecting it by <strong>internal conversion</strong>. An arrow can include several steps. The energy drop can exceed the energy of any single photon.</p>
     <p><strong>Why the wait?</strong> The number in Jπ gives nuclear spin and the sign gives parity, how the state behaves under spatial inversion. A large spin change, a parity change or little energy to release can slow a transition. Parentheses mark tentative assignments and ≈ marks estimates. A dash means missing data.</p>
     <p>Compare the 9− state <button class="example">Ta-180m</button> with its 1+ ground state. The isomer survives in nature and no decay has been observed. Look at the rare β− branch from <button class="example">Hf-180m</button> that feeds it. Then follow <button class="example">Hf-178m2</button> through a second isomer or try <button class="example">Al-26m</button>, which changes element instead.</p>
-    <p>Choose <strong>Filters → States → Isomers only</strong> and vary the half-life range to locate long-lived states. <strong>Multiple isomers</strong> keeps nuclides with at least two isomers. Use <strong>Appearance → Colour → Isomer index</strong> to pick out higher states. For a face-on chart select <strong>Ground only</strong> and press <kbd>R</kbd>.</p>
+    <p>Choose the <strong>Isomers</strong> preset and vary the half-life range to locate long-lived states. <strong>Multiple isomers</strong> keeps nuclides with at least two isomers. Use <strong>Colour → Isomer index</strong> to pick out higher states. For a face-on chart select <strong>Ground states</strong> and press <kbd>R</kbd>.</p>
   </details>
   <details>
     <summary>Find a nuclide and move around</summary>
     <p>Select a cube or press <kbd>/</kbd> to search by element name, symbol or mass number. Include the number to find a particular isotope. A name alone suggests one isotope, usually the most abundant.</p>
     <p>Drag to rotate, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger, pan with two or pinch to zoom. Press <kbd>R</kbd> to clear the selection and reset the view.</p>
-    <p>Selection highlights the immediate parents and the paths through successive daughters. Select a branch in the panel to follow it. In <strong>Arrows only</strong>, pick an arrow to see its parent.</p>
+    <p>Selection highlights the immediate parents and the paths through successive daughters. Select a destination in the panel to follow it. Use the chevron beside it to check energy, changes in Z and N, and state feeding. In <strong>Arrows only</strong>, pick an arrow to see its parent.</p>
   </details>
   <details id="decayGuide">
     <summary>Read the decay arrows</summary>
@@ -192,17 +208,18 @@
     <summary>Read cube sizes and half-lives</summary>
     <p>Start with a large sample of <button class="example">C-14</button>. After one <a href="https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay" target="_blank" rel="noopener">half-life</a> (about 5,700 years), roughly half of the original C-14 nuclei remain. After two, about a quarter remain. You cannot predict when any one nucleus will decay.</p>
     <p>Longer half-lives give larger cubes on a logarithmic scale. The largest cubes are classified as stable. A wireframe means the half-life is unknown. Estimates and limits use the quoted value. Half-life filters apply to cubes and to the parents of arrows.</p>
+    <p>Presets replace the current filters. <strong>Stable</strong> includes observationally stable Ta-180m. A stable classification can coexist with a reported decay, as for <button class="example">Te-123</button>. <strong>Abundance</strong> selects states with recorded natural abundance, including some radioactive states. Missing abundance data do not imply zero abundance.</p>
   </details>
   <details>
     <summary>Compare electron and nuclear shells</summary>
     <p>Choose a table and drag the slider from <strong>Segrè chart</strong> to <strong>Periodic table</strong>. Tap either end to jump there. <strong>Triple periodic</strong> cycles through electrons (0°), protons (120°), neutrons (240°) and back (360°). Play changes the layout while each nucleus keeps its identity.</p>
-    <p><strong>Electrons</strong> arranges elements by chemical period. The default colours show each element’s <a href="https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations" target="_blank" rel="noopener">orbital block</a> (s, p, d or f). The legend locates the element you select or hover over. On small screens, look for the legend beside Appearance.</p>
+    <p><strong>Electrons</strong> arranges elements by chemical period. The default colours show each element’s <a href="https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations" target="_blank" rel="noopener">orbital block</a> (s, p, d or f). The legend locates the element you select or hover over. On small screens, open Colour for the legend.</p>
     <p>The panel shows how electrons occupy orbitals in a neutral atom. For potassium, [Ar] 4s<sup>1</sup> means the same arrangement as argon’s 18 electrons plus one electron in the 4s orbital. All potassium isotopes have 19 protons.</p>
     <p><strong>Protons</strong> keeps isotopes together, as in the electron table. Each stack has the same Z and varies in N. <strong>Neutrons</strong> groups <a href="https://www.nndc.bnl.gov/nudat3/guide/glossary.html" target="_blank" rel="noopener">isotones</a>, which share N and vary in Z. In Appearance, choose <strong>Excess</strong> to use N − Z for depth.</p>
     <p>Protons and neutrons fill separate sets of nuclear energy levels. Large gaps between levels can give extra stability. Orange labels mark conventional <strong>magic numbers</strong> at the ends of completed rows. These are 2, 8, 20, 28, 50 and 82, plus 126 for neutrons. The last row stays open.</p>
     <p><button class="example">Pb-208</button> is doubly magic, with Z = 82 and N = 126. These reference numbers alone cannot predict stability. Compare <button class="example">Ca-40</button> and <button class="example">Mg-32</button> to explore <a href="https://physics.aps.org/articles/v2/18" target="_blank" rel="noopener">why the gap at N = 20 varies</a>.</p>
   </details>
-  <details>
+  <details id="dataGuide">
     <summary>Check the data and explore further</summary>
     <p>This snapshot covers 3,402 ground states and 1,933 isomers across 118 elements. The ground state has the lowest energy. The atlas uses a nominal 100 ns cutoff for isomers and keeps the original indices, including gaps. Some entries are tentative or incomplete. Look up individual levels, gamma rays and uncertainties in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
     <ul>

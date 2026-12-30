@@ -27,7 +27,7 @@ Select **Segrè chart** at the left end of the slider. Each cube represents a st
 - **Z**, the number of protons, increases upwards. It identifies the element.
 - **N**, the number of neutrons, increases to the right.
 - **A = Z + N** is the **mass number**. It is the 14 in carbon-14.
-- **m**, the isomer index, increases out from the chart. Rotate the chart to see the stacks. For a face-on view choose **Filters → States → Ground only** and press **R**. Clear the filter before exploring isomers.
+- **m**, the isomer index, increases out from the chart. Rotate the chart to see the stacks. For a face-on view choose **Ground states** and press **R**. Clear the filter before exploring isomers.
 
 A row therefore holds the [isotopes](https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism) of one element, which share Z. A column holds **isotones**, which share N. Nuclides with the same A are **isobars**, and they lie on diagonals running from upper left to lower right.
 
@@ -44,7 +44,7 @@ Oxygen has 8 protons, so O-16 has 16 − 8 = 8 neutrons. It lies in the same col
 
 ## 2. Follow one decay
 
-Select **C-14** and find **β− → N-14** in the panel. In this *beta minus* decay, a neutron changes into a proton and the nucleus emits an electron and an electron antineutrino.
+Select **C-14** and find **β− → N-14** in the panel. Open the chevron beside the branch to see the change in proton and neutron counts. Select **N-14** to follow the branch. In this *beta minus* decay, a neutron changes into a proton and the nucleus emits an electron and an electron antineutrino.
 
 | | Z | N | A |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ Spontaneous fission can produce many different pairs of fragments, so it has no 
 A decay or nuclear reaction can leave protons and neutrons in a higher-energy arrangement. Most excited nuclei lose the extra energy very quickly. A relatively long-lived excited state is a **nuclear isomer**. Even microseconds can be a long wait on this scale.
 
 1. Search for **Mo-99**. Follow the branch that reaches **Tc-99m** in about 88 out of 100 decays. Look for the turquoise **IT** arrow to **Tc-99**. Which numbers stay the same?
-2. Fold the chart into a table. Click empty space to collapse the stack, then select the turquoise-edged ground cube to reopen it. Select the rows in the panel to compare **m** and **g**. Both have Z = 43, N = 56 and A = 99. The isomer has about 142.68 keV of extra energy and a half-life of six hours. The ground state has a half-life of about 211,100 years.
+2. Fold the chart into a table. Click empty space to collapse the stack, then select the turquoise-edged ground cube to reopen it. Use the **m** and **g** buttons to switch states. Open **Compare states** to see them side by side. Both have Z = 43, N = 56 and A = 99. The isomer has about 142.68 keV of extra energy and a half-life of six hours. The ground state has a half-life of about 211,100 years.
 3. Look at the second branch from Tc-99m. A small fraction of nuclei can reach Ru-99 by β− decay without visiting the Tc-99 ground state. Which path disappears if you set **Minimum branch** to 0.1%? Clear the filter.
 
 **Why is the familiar gamma ray about 140.5 keV?** A nucleus can release energy as a gamma ray or transfer it to an atomic electron, ejecting it by *internal conversion*. In the [usual Tc-99m cascade](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1579_web.pdf#page=104), a small first step of about 2.17 keV typically ejects an electron. The next step can produce the 140.5 keV photon. One IT arrow can include both steps.
@@ -113,15 +113,15 @@ The Ta-180 ground state has a half-life of about eight hours. The isomer occurs 
 
 Read **Jπ** as spin and parity. Spin measures angular momentum in units of ℏ. Parity describes how the state transforms when spatial coordinates reverse. To reach the 1+ ground state from 9− directly, radiation would need to carry away a great deal of angular momentum with [only about 77 keV available](https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content). Parity changes too. In a deformed nucleus the projection of spin on its symmetry axis, called **K**, can further restrict the available transitions. These constraints can make decay extremely slow.
 
-Select **Hf-180m** under Parent states. Its rare β− path changes **both** Z and N and reaches the long-lived tantalum isomer. Compare this with the IT path into the same isomer from Ta-180m2.
+Expand **Parent states** and select **Hf-180m**. Its rare β− path changes **both** Z and N and reaches the long-lived tantalum isomer. Compare this with the IT path into the same isomer from Ta-180m2.
 
 </details>
 
-**Map the pattern.** On the Segrè chart, choose **Filters → States → Isomers only**, then **Appearance → Colour → Isomer index**. Compare the light and heavy regions. Try a one-hour minimum half-life, then choose Stable. Only Ta-180m remains. Clear the filters and follow **Hf-178m2 → Hf-178m → Hf-178**. Index orders the cubes. Use the keV column to compare energy gaps. The jumps between indices need not have equal energies or similar waiting times.
+**Map the pattern.** On the Segrè chart, choose the **Isomers** preset, then **Colour → Isomer index**. Compare the light and heavy regions. Try a one-hour minimum half-life, then set the minimum half-life to **Stable**. Only Ta-180m remains. Clear the filters and follow **Hf-178m2 → Hf-178m → Hf-178**. Index orders the cubes. Open **Compare states** and use the keV column to compare energy gaps. The jumps between indices need not have equal energies or similar waiting times.
 
 ## 4. Find the stable nuclides
 
-Open **Filters**, choose **Ground only** and set the minimum half-life to **Stable**. Of the 3,402 ground states, **253** remain, in a narrow band often called the *valley of stability*. The counts below use ground states only.
+Choose **Ground states** and set the minimum half-life to **Stable** under **More filters** (or **Filters** on small screens). Of the 3,402 ground states, **253** remain, in a narrow band often called the *valley of stability*. The counts below use ground states only.
 
 **The band bends.** Light stable nuclei have similar numbers of protons and neutrons. Ca-40 has 20 of each. Pb-208 has 82 protons and 126 neutrons, about 1.5 neutrons per proton. Every proton repels every other proton electrically, while the attractive nuclear force acts only at short range. In heavier nuclei, extra neutrons add attraction without adding electric repulsion.
 
@@ -129,9 +129,9 @@ Open **Filters**, choose **Ground only** and set the minimum half-life to **Stab
 
 - To the right of the band, nuclei have too many neutrons for their number of protons. **β−** moves them up and to the left.
 - To the left of the band, they have too many protons. **β+** and **EC** move them down and to the right.
-- **Alpha decay** is most common among heavy nuclei. In **Filters**, turn off every mode except α to see where it occurs.
+- **Alpha decay** is most common among heavy nuclei. In the decay mode filters, turn off every mode except α to see where it occurs.
 
-**Pairs help.** Protons tend to pair with protons and neutrons with neutrons, which lowers the energy. Choose **Appearance → Colour → Even–odd counts**, then **Ground only** and a minimum half-life of **Stable** in Filters. Compare the four counts in the legend.
+**Pairs help.** Protons tend to pair with protons and neutrons with neutrons, which lowers the energy. Choose **Colour → Even–odd counts**, then **Ground only** and a minimum half-life of **Stable** in Filters. Compare the four counts in the legend.
 
 | Z | N | Stable nuclides |
 | --- | --- | --- |
@@ -217,7 +217,7 @@ It is also odd–odd and decays both ways: to **Ni-64** by EC or β+ (61.52%) an
 
 ## 7. Follow the energy
 
-The **Q value** is the energy a decay makes available from the difference in mass. Wider arrows have larger Q values. A dashed arrow means the Q value or branch percentage is missing.
+Open the chevron beside a branch to see its energy and any notes on which state it reaches. The **Q value** is the energy a decay makes available from the difference in mass. Wider arrows have larger Q values. A dashed arrow means the Q value or branch percentage is missing.
 
 **The products share Q.** In alpha decay, the light alpha particle takes most of it and the heavy daughter recoils with a little. In beta decay, the electron and antineutrino share the energy differently each time, so the electrons have a range of energies. If the daughter forms in an excited state, some energy emerges later, often as gamma rays.
 
@@ -245,7 +245,7 @@ An alpha particle does not have enough energy to climb over the electrical barri
 
 **Binding energy** is the energy needed to separate a nucleus into individual protons and neutrons. Dividing it by A shows how tightly each nucleon is bound on average.
 
-Choose **Appearance → Colour → Binding energy per nucleon** on the Segrè chart. Follow the stable band from light nuclei to heavy ones. Where does it turn yellow? Select each example below to read the value. The legend gives extra space to the range above 7 MeV per nucleon.
+Choose **Colour → Binding energy per nucleon** on the Segrè chart. Follow the stable band from light nuclei to heavy ones. Where does it turn yellow? Select each example below to read the value. The legend gives extra space to the range above 7 MeV per nucleon.
 
 | Nuclide | Binding energy per nucleon (MeV) |
 | --- | --- |
@@ -259,7 +259,7 @@ The average peaks near iron and nickel. Joining very light nuclei can release en
 
 ## 8. Trace uranium to lead
 
-A daughter can itself be radioactive. Select **U-238** to highlight the full set of paths that follow from it. Set **Filters → Minimum branch** to **50%** to highlight the main chain. Highlighting stops at any branch below 50%. A daughter stays highlighted if another path reaches it with every branch at or above 50%.
+A daughter can itself be radioactive. Select **U-238** to highlight the full set of paths that follow from it. Set **Minimum branch** to **50%** to highlight the main chain. Highlighting stops at any branch below 50%. A daughter stays highlighted if another path reaches it with every branch at or above 50%.
 
 Following the most probable branch at each step gives:
 
@@ -321,7 +321,7 @@ Choose **Electrons**, **Protons** or **Neutrons**, then select **Periodic table*
 | Protons | The proton shell being filled | Isotopes with the same Z, ordered by N |
 | Neutrons | The neutron shell being filled | Isotones with the same N, ordered by Z |
 
-**Electron shells** govern chemistry. Isotopes of an element have the same number of electrons when neutral, so they behave almost identically in chemical reactions. Choose **Appearance → Colour → Electron block** to follow the element's [orbital block](https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations) in every view.
+**Electron shells** govern chemistry. Isotopes of an element have the same number of electrons when neutral, so they behave almost identically in chemical reactions. Choose **Colour → Electron block** to follow the element's [orbital block](https://openstax.org/books/chemistry-2e/pages/6-4-electronic-structure-of-atoms-electron-configurations) in every view.
 
 On the Segrè chart, switch from **Proton shell** to **Neutron shell**. The horizontal bands give way to vertical ones. Follow the band that includes 82, then look for the extra neutron closure at 126. Select **Pb-208** and switch between the two scales to see both closures.
 

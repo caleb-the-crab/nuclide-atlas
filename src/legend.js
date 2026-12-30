@@ -52,9 +52,6 @@ export function createScaleKey(elements){
     if(scheme!==state.scheme){
       scheme=state.scheme
       const nuclear=scheme==='proton'||scheme==='neutron'
-      const title=$('scheme').selectedOptions[0].text
-      $('scaleTitle').textContent=scheme==='binding'?'Binding · MeV/nucleon':
-        nuclear?title+(scheme==='proton'?' · Z':' · N'):title
       $('keyTable').hidden=$('blockKey').hidden=scheme!=='orbital'
       $('shellKey').hidden=!nuclear
       $('parityKey').hidden=scheme!=='parity'

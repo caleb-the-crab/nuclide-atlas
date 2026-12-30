@@ -1,16 +1,17 @@
 import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListFilter,
   SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
-  ChartNoAxesColumn, Mouse, Orbit, X} from 'lucide'
+  Palette, LocateFixed, CircleHelp, Mouse, Orbit, X} from 'lucide'
 import {createAtlas} from './scene.js'
 import {meetsBranchCutoff,traceDecay} from './decay.js'
-import {modes,createNetwork,findStates,matchesState} from './nuclides.js'
-import {closures,shells,viewAt} from './layout.js'
+import {modes,createNetwork,findStates,matchesState,matchesPopulation,activePreset} from './nuclides.js'
+import {recordMarkup} from './inspect.js'
+import {shells,viewAt} from './layout.js'
 import {scaleValue} from './scales.js'
-import {createScaleKey,scaleReadout} from './legend.js'
+import {createScaleKey} from './legend.js'
 import {createTransform} from './transform.js'
 
 const icons={BookOpen,Maximize,Search,Layers,Box,Waypoints,ListFilter,
-  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,ChartNoAxesColumn,Mouse,Orbit,X}
+  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,Palette,LocateFixed,CircleHelp,Mouse,Orbit,X}
 const $=id=>document.getElementById(id)
 const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
@@ -20,12 +21,22 @@ const line=m=>'<i class="line" style="color:'+modes[m]+'"></i>'
 const str=n=>n.toLocaleString('en-US')
 const compact=matchMedia('(max-width: 800px), (max-height: 490px)')
 const portrait=matchMedia('(max-width: 530px) and (min-height: 720px) and (max-aspect-ratio: 2/3)')
+const quick=matchMedia('(min-width: 801px) and (min-height: 700px)')
+function arrangePresets(){
+  const container=quick.matches?$('quick'):document.querySelector('#filters .group')
+  container.prepend($('population'))
+  $('filterTitle').textContent=quick.matches?'More filters':'Filters'
+}
+quick.addEventListener('change',arrangePresets)
+arrangePresets()
 const sections=all('#dock details')
 function arrangeDock(){
   const pinned=portrait.matches&&$('inspect').hidden
   $('legend').classList.toggle('pinned',pinned)
   $('legend').open=!compact.matches||pinned
-  $('layers').open=!compact.matches
+  const keyContainer=compact.matches?document.querySelector('#legend .group'):$('dock')
+  keyContainer.append($('encoding'))
+  $('layers').open=false
   $('filters').open=$('appearance').open=false
 }
 compact.addEventListener('change',arrangeDock)
@@ -103,7 +114,18 @@ async function init(){
     all('#modes button').forEach(b=>b.setAttribute('aria-pressed',true))
   }
   clear()
-  $('clear').onclick=()=>{clear();sync()}
+  const presets=all('#presets button')
+  $('clear').onclick=()=>{clear();sync();presets[0].focus({preventScroll:true})}
+  for(const button of presets)button.onclick=()=>{
+    const preset=button.dataset.preset
+    const reset=button.getAttribute('aria-pressed')==='true'
+    clear()
+    if(!reset){
+      if(preset==='stable')$('from').value='Infinity'
+      else $('states').value=preset
+    }
+    sync()
+  }
   const range=el=>el.style.setProperty('--pct',(el.value-el.min)/(el.max-el.min)*100+'%')
   function updateViewLabels(){
     const {view,scheme}=state
@@ -114,6 +136,7 @@ async function init(){
     if($('isomerHint').textContent!==hint)$('isomerHint').textContent=hint
   }
   function sync(){
+    const previousCubes=state.cubes
     for(const id of ['cubes','arrows','symbols','grid']) state[id]=$(id).checked
     for(const id of ['size','spacing','width','opacity']){
       state[id]=+$(id).value
@@ -121,7 +144,8 @@ async function init(){
       range($(id))
     }
     state.excess=$('depth').selectedIndex===1
-    if(state.scheme!==$('scheme').value){
+    const scaleChanged=state.scheme!==$('scheme').value
+    if(scaleChanged){
       state.scheme=$('scheme').value
       for(const n of nodes)n.tint=scaleValue(state.scheme,n)
       updateViewLabels()
@@ -134,27 +158,34 @@ async function init(){
     const previousFilter=state.filter
     state.filter=filter
     state.groundOnly=filter==='ground'
-    $('filterMark').hidden=!limited&&filter==='all'&&cutoff===0&&state.modes.size===Object.keys(modes).length
+    const arrowsFiltered=cutoff>0||state.modes.size!==Object.keys(modes).length
+    const preset=activePreset(filter,min,max,arrowsFiltered)
+    for(const button of presets)button.setAttribute('aria-pressed',button.dataset.preset===preset)
+    const mark=$('filterMark')
+    mark.hidden=$('clear').hidden=!limited&&filter==='all'&&!arrowsFiltered
+    mark.textContent=presets.find(b=>b.dataset.preset===preset)?.textContent||'Custom'
+    mark.classList.toggle('preset',!!preset)
     $('brval').textContent=cutoff+'%'
     range($('branch'))
     if(cutoff!==state.cutoff){
       state.cutoff=cutoff
       if(state.selected)state.chain=traceDecay(state.selected,cutoff)
     }
-    for(const node of nodes)node.visible=matchesState(node,filter)&&(!limited||(node.t!=null&&node.t>=min&&node.t<=max))
+    const wasVisible=state.selected?.visible
+    for(const node of nodes)node.visible=matchesPopulation(node,filter,min,max)
     for(const e of edges)e.visible=state.arrows&&e.node.visible&&!(state.groundOnly&&e.child.m)&&state.modes.has(e.kind)&&meetsBranchCutoff(e,cutoff)
     $('ncount').textContent=str(state.cubes?nodes.filter(n=>n.visible&&!n.m).length:0)
     $('mcount').textContent=str(state.cubes?nodes.filter(n=>n.visible&&n.m).length:0)
-    $('isomerKey').hidden=!state.cubes||filter==='ground'
+    $('isomerKey').hidden=!state.cubes||!nodes.some(n=>n.m&&n.visible)
     all('#paths span').forEach((s,i)=>s.hidden=!state.modes.has(Object.keys(modes)[i]))
     $('paths').hidden=!state.arrows||!state.modes.size
-    $('legend').hidden=$('lifetime').hidden&&$('paths').hidden
+    $('encoding').hidden=$('lifetime').hidden&&$('paths').hidden
     updateKey(state,nodes)
-    if(state.selected)inspect(state.selected)
+    if(state.selected&&(scaleChanged||wasVisible!==state.selected.visible||state.cubes!==previousCubes))inspect(state.selected)
     if(previousFilter&&previousFilter!==filter)atlas.fold()
     else atlas.update()
   }
-  all('#dock input, #appearance select, #states').forEach(input=>input.oninput=()=>{
+  all('#dock input, #appearance select, #states, #scheme').forEach(input=>input.oninput=()=>{
     sync()
     if(['depth','spacing','grid'].includes(input.id))atlas.reframe()
   })
@@ -235,87 +266,46 @@ async function init(){
       atlas.camera(i===1)
     }
   })
-  function inspect(n){
-    const display=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
-    const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
-    const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
-    const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation
-    const hasLevels=n.levels.length>1
-    const insight={
-      'Tc-99m':'The nucleus usually sheds 142.68 keV in stages. A conversion electron takes energy in the first step. The familiar 140.5 keV gamma ray comes from the next step.',
-      'Tc-99':'Compare the 211,100 years here with six hours in Tc-99m. Both states can reach Ru-99 by β− decay.',
-      'Mo-99':'About 88 in 100 decays reach Tc-99m. Follow that branch, then IT, to see where the remaining excitation goes.',
-      'Ta-180m':'A large change in spin, a change in parity and little energy to release make the return to 1+ extremely slow. No decay has been observed. Compare the 8.154-hour ground state.',
-      'Ta-180':'Naturally occurring Ta-180 is in the 9− isomer. This 1+ ground state decays in hours.',
-      'Hf-180m':'A rare β− branch links two isomers. The change from 8− to 9− leaves the daughter in the long-lived Ta-180m state.',
-      'Hf-178m2':'Follow the main cascade from 16+ to the 8− isomer. The nucleus can wait years at the first level and seconds at the next.',
-      'Al-26m':'The 0+ isomer can decay by a weak interaction before it makes the large spin change to the 5+ ground state.'
-    }[n.label]
-    function levelRow(x){
-      return `<button class="level" data-id="${x.id}" aria-pressed="${x===n}" aria-label="${x.label} · ${x.life}">
-        <strong>${x.suffix||'g'}</strong><span>${excitation(x)}</span><span>${spin(x)}</span><span>${x.stable&&x.m?'Obs. stable':x.life}</span></button>`
-    }
-    function edgeRow(e,incoming=false){
-      const {mode,child,node,op,p,q,note,kind}=e
-      const other=incoming?node:child, tag=other?'button':'div'
-      const title=incoming?node.label+' via '+display(mode):display(mode)+(child?' → '+child.label:'')
-      const prob=p==null?'Unknown':op.replace('<','&lt;')+p+'%'
-      // Always read counts from parent to daughter, including incoming branches.
-      const counts=mode==='IT'?'Z and N unchanged<br>':child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
-      let info=mode.includes('SF')?'Multiple fission products':q==null?'Q unknown':'Q '+energy(q)
-      if(mode==='IT')info=q==null?'Energy drop unknown':'Energy drop '+q+' keV'
-      if(mode.startsWith('B+')&&q!=null){
-        info='Q<sub>EC</sub> '+energy(q)
-        if(q>1021.9979)info+=' · Q<sub>β+</sub> '+energy(q-1021.9979)
-      }
-      if(note==='unresolved')info='Total IT · final level unresolved'
-      else if(note==='endf')info+='<br>State feeding · ENDF/B-VIII.0'
-      else if(note==='cascade')info+='<br>Includes prompt cascades'
-      else if(note)info+='<br>'+(note==='residual'?'Share excludes delayed branches':note.replace('inclusive ','Including delayed branches · '))
-      if(mode!=='IT'&&child?.levels.length>1&&note!=='cascade'&&note!=='endf')info+='<br>Isotope total · state feeding unknown'
-      if(op==='>'||op==='<')info+='<br>Limit on branch percentage'
-      if(!child&&!mode.includes('SF')&&mode!=='IT')info+=' · daughter unavailable'
-      return '<'+tag+' class="edge" data-id="'+(other?.id??'')+'">'+line(kind)+'<strong>'+title+'</strong><span>'+prob+'</span><small>'+counts+info+'</small></'+tag+'>'
-    }
-    // The source omits a superscript for subshells with one electron.
-    const config=n.e.config.replace(/(\d[spdf])(\d*)/g,(_,orbital,count)=>orbital+'<sup>'+(count||1)+'</sup>')
-    const closed=[closures.proton.includes(n.z)&&'Z = '+n.z,closures.neutron.includes(n.n)&&'N = '+n.n].filter(Boolean)
-    $('inspect').innerHTML=`
-      <button id="close" class="close" title="Close selection"></button>
-      <div class="row"><div class="tile" style="color:${n.tint.color}">${n.z}<strong>${n.e.symbol}</strong></div>
-        <div><h2>${n.e.name}-${n.a}${n.suffix}</h2><small class="${n.m?'isomer':''}">${n.m?'Metastable · m'+n.m:'Ground state'}</small></div></div>
-      ${state.cubes?scaleReadout(n.tint):''}
-      ${hasLevels?`<div class="levels">
-        <div class="level"><span>State</span><span>keV</span><span title="Spin and parity">Jπ</span><span>Half-life</span></div>
-        ${[...n.levels].reverse().map(levelRow).join('')}
-      </div><button class="help" id="explainIsomers">How nuclear isomers work</button>`:''}
-      ${insight?`<p class="insight">${insight}</p>`:''}
-      ${!n.visible?'<p>Hidden by the current filters</p>':''}
-      ${n.flags.includes('*')?'<p>Ground state and isomer ordering is uncertain.</p>':''}
-      ${n.flags.includes('&')?'<p>ENSDF and NUBASE order these states differently.</p>':''}
-      <dl><dt>Half-life</dt><dd>${n.life}</dd>
-        ${n.m?`<dt>Excitation</dt><dd>${n.excitation==null?'Unresolved':excitation(n)+(n.uncertainty?' ± '+n.uncertainty:'')+' keV'}</dd>`:''}
-        ${n.spin?`<dt>Spin &amp; parity (Jπ)</dt><dd>${spin(n)}</dd>`:''}
-        ${n.abundance?'<dt>Natural abundance</dt><dd>'+n.abundance+'%</dd>':''}</dl>
-      <h3>Decay branches</h3>
-      ${n.out.map(e=>edgeRow(e)).join('')||'<p>'+(n.stable?n.m?'No decay observed':'Classified as stable':'No branch listed in this dataset')+'</p>'}
-      ${n.parents.length?'<h3>Parent states</h3>'+n.parents.map(e=>edgeRow(e,true)).join(''):''}
-      ${n.out.length||n.parents.length?'<button class="help" id="explainDecays">How to read decay arrows</button>':''}
-      <h3>${n.e.block}-block · Period ${n.e.period}</h3>
-      <dl><dt>Protons (Z)</dt><dd>${n.z}</dd>
-        <dt>Neutrons (N)</dt><dd>${n.n}</dd>
-        <dt>Mass number (A)</dt><dd>${n.z} + ${n.n} = ${n.a}</dd>
-        ${closed.length?'<dt title="Conventional proton or neutron shell closures">Magic numbers</dt><dd>'+closed.join(' · ')+'</dd>':''}
-        <dt title="Electron configuration of the neutral atom">Electron config.</dt><dd>${config}</dd></dl>
-      <p><small>${n.supplement?'IAEA LiveChart':'NUBASE2020'} · <a href="https://www.nndc.bnl.gov/nudat3/getdataset.jsp?nucleus=${n.a}${n.e.symbol.toUpperCase()}" target="_blank" rel="noopener">Explore NuDat</a>
-        ${n.label==='Ta-180m'?' · <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">2022 excitation measurement</a>':''}</small></p>
-      <button class="outline" id="focus">Centre on ${n.label}</button>`
-    $('close').append(createElement(X))
-    $('close').onclick=()=>select(null)
-    if($('explainDecays'))$('explainDecays').onclick=()=>explain('decayGuide')
-    if($('explainIsomers'))$('explainIsomers').onclick=()=>explain('isomerGuide')
-    $('focus').onclick=()=>atlas.focus(n)
-    all('button.edge,button.level').forEach(btn=>btn.onclick=()=>choose(nodes[btn.dataset.id]))
+  const panel=$('inspect')
+  // Keep reference sections open across selections, even when a record omits one.
+  const openSections=new Set()
+  panel.addEventListener('toggle',event=>{
+    const {dataset,open}=event.target
+    if(!dataset.section)return
+    if(open)openSections.add(dataset.section)
+    else openSections.delete(dataset.section)
+  },true)
+  function setCollapsed(collapsed){
+    $('recordBody').hidden=collapsed
+    const button=$('minimise')
+    button.setAttribute('aria-expanded',!collapsed)
+    button.title=collapsed?'Show details':'Collapse details'
+    button.setAttribute('aria-label',button.title)
+  }
+  function inspect(n,newSelection=false){
+    const collapsed=!newSelection&&$('recordBody')?.hidden
+    panel.innerHTML=recordMarkup(n,state.cubes?state.scheme:'neutral',openSections)
+    for(const el of all('#inspect [data-icon]'))el.replaceWith(createElement(icons[el.dataset.icon]))
+    setCollapsed(!!collapsed)
+    $('minimise').setAttribute('aria-controls','recordBody')
+  }
+  panel.onclick=e=>{
+    const button=e.target.closest('button')
+    if(!button)return
+    if(button.dataset.id){
+      choose(nodes[button.dataset.id])
+      if(e.detail===0)$('recordName').focus({preventScroll:true})
+    }else if(button.classList.contains('expand')){
+      const details=$(button.getAttribute('aria-controls'))
+      details.hidden=!details.hidden
+      button.setAttribute('aria-expanded',!details.hidden)
+    }else if(button.id==='minimise'){
+      setCollapsed(!$('recordBody').hidden)
+    }else if(button.id==='close')select(null)
+    else if(button.id==='focus')atlas.focus(state.selected)
+    else if(button.id==='explainDecays')explain('decayGuide')
+    else if(button.id==='explainIsomers')explain('isomerGuide')
+    else if(button.id==='dataHelp')explain('dataGuide')
   }
   function select(n,focus=false){
     const switchingPanel=Boolean(n)!==Boolean(state.selected)
@@ -327,13 +317,13 @@ async function init(){
     if(portrait.matches&&switchingPanel)arrangeDock()
     if(n){
       dismissDock()
-      inspect(n)
-      $('inspect').scrollTop=0
+      inspect(n,true)
+      panel.scrollTop=0
     }
     atlas.update()
-    if(n&&focus)atlas.focus(n)
-    if(n&&!focus)atlas.unfocus()
-    if(!n)atlas.unfocus()
+    const obscured=n&&n.screen.x>=panel.offsetLeft&&n.screen.y>=panel.offsetTop&&n.screen.y<=panel.offsetTop+panel.offsetHeight
+    if(n&&(focus||obscured))atlas.focus(n)
+    else atlas.unfocus()
   }
   const search=$('search'), results=$('results')
   let index=0, matches=[]

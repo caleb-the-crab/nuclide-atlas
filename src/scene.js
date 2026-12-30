@@ -41,7 +41,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   const ortho=new T.OrthographicCamera(-1,1,1,-1,.05,4000)
   const perspective=new T.PerspectiveCamera(32,1,.05,4000)
   let camera=ortho,w=1,h=1,dpr,dirty=true,focused=null,tween=null,fitted=false
-  let topInset,bottomInset
+  let topInset,bottomInset,focusArea
   const controls=new OrbitControls(camera,canvas)
   controls.enableDamping=true
   controls.dampingFactor=.17
@@ -291,6 +291,14 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     controls.enableDamping=true
     fit(cameraDir(s.view,null,!s.groundOnly))
   }
+  // Measure the free canvas on selection and resize, never on each fold frame.
+  function measureFocusArea(){
+    const panel=$('inspect')
+    const below=panel.offsetLeft<w*.25
+    const left=34,right=below?34:w-panel.offsetLeft+24
+    const bottom=below?h-panel.offsetTop+12:h-$('fold').offsetTop+12
+    focusArea={left,right,bottom}
+  }
   function localView(n,instant,dir=direction()){
     fitted=false
     focused=n
@@ -305,12 +313,11 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       const x=offset.dot(right),y=offset.dot(up)
       l=min(l,x);r=max(r,x);b=min(b,y);top=max(top,y)
     }
-    const small=innerWidth<=700
-    const left=34,rightMargin=small?34:min(w*.46,326)+42
-    const height=max(9,(r-l+7)*h/max(190,w-left-rightMargin),(top-b+7)*h/max(h*.35,h-(small?450:240)))*
+    const {left,right:rightMargin,bottom}=focusArea
+    const height=max(9,(r-l+7)*h/max(100,w-left-rightMargin),(top-b+6)*h/max(100,h-topInset-bottom))*
       (camera===ortho?1:1.18)
     const center=anchor.clone().addScaledVector(right,(l+r)/2+(rightMargin-left)*height/(2*h))
-      .addScaledVector(up,(b+top)/2-height*(small?.225:.065))
+      .addScaledVector(up,(b+top)/2-height*(bottom-topInset)/(2*h))
     if(instant){place(center,dir,height);return}
     tween={start:performance.now(),origin:controls.target.clone(),center,initial:viewHeight(),height,dir}
   }
@@ -328,7 +335,8 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     const view=$('view')
     topInset=view.offsetTop+view.offsetHeight+10
     bottomInset=h-$('fold').offsetTop+14
-    if($('legend').classList.contains('pinned'))bottomInset+=170
+    if($('legend').classList.contains('pinned'))bottomInset+=202
+    if(focused)measureFocusArea()
     dpr=min(devicePixelRatio,2)
     renderer.setPixelRatio(dpr)
     renderer.setSize(w,h,false)
@@ -565,7 +573,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
   }
   document.fonts.ready.then(()=>{dirty=true})
   requestAnimationFrame(frame)
-  return {update,fold,fit:()=>fit(),reset,focus:n=>localView(n,false),
+  return {update,fold,fit:()=>fit(),reset,focus(n){measureFocusArea();localView(n,false)},
     reframe(){if(focused)localView(focused,true);else fit()},
     unfocus(){focused=tween=null},
     zoom(k){fitted=false;tween=null;setHeight(viewHeight()/k)},

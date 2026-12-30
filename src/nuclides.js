@@ -55,6 +55,7 @@ export function findStates(input,nodes,representatives){
 }
 
 export function matchesState(n,filter){
+  if(filter==='abundance')return n.abundance!=null
   return filter==='ground'?!n.m:filter==='isomers'?!!n.m:filter==='multiple'?n.levels.length>2:true
 }
 
@@ -62,4 +63,16 @@ export function matchesState(n,filter){
 // Otherwise a table can fold an isomer only into a visible ground cube.
 export function expanded(n,s){
   return s.scheme==='index'||!s.cubes||!n.levels[0].visible||n.levels===s.selected?.levels||!!s.chain?.nodes.has(n)
+}
+
+export function matchesPopulation(node,filter,min,max){
+  if(!matchesState(node,filter))return false
+  if(min===0&&max===Infinity)return true
+  return node.t!=null&&node.t>=min&&node.t<=max
+}
+
+export function activePreset(filter,min,max,arrowsFiltered){
+  if(arrowsFiltered||max!==Infinity)return null
+  if(filter==='all'&&min===Infinity)return 'stable'
+  return min===0&&['ground','isomers','abundance'].includes(filter)?filter:null
 }

@@ -19,7 +19,22 @@ The panel gives excitation above ground in keV with the source uncertainty where
 
 All inputs are bundled. The script can download missing original NUBASE, LiveChart and element files. A new LiveChart export may differ from this snapshot. The state-feeding extract below is versioned separately. Consult the evaluations for uncertainties and [NuDat](https://www.nndc.bnl.gov/nudat3/) for detailed level schemes.
 
+## How do the presets work?
+
+Each preset replaces the state, lifetime, decay mode and minimum branch filters. The manual controls show the resulting choices. Search and panel navigation relax conflicting state or lifetime filters when needed to show a destination.
+
+| Preset | Included states in this snapshot |
+| --- | --- |
+| Stable | 253 ground states and observationally stable Ta-180m. This uses the same classification as the Stable minimum half-life. |
+| Ground states | All 3,402 states with index zero. |
+| Isomers | All 1,933 listed states with a positive index. |
+| Abundance | 288 ground states and Ta-180m have recorded natural abundance. This includes radioactive states such as K-40. A missing entry does not establish zero abundance. |
+
+The atlas preserves stability and decay records independently. Te-123 is classified as stable and also has a reported EC branch to Sb-123. The percentage describes the share of reported decays through that branch. It gives no decay rate.
+
 ## Which state does a decay reach?
+
+Select a destination to follow a path. Open the adjacent chevron for the energy, changes in Z and N, and any feeding notes. The panel lists mapped branches with known percentages first, in descending order, followed by unknown percentages and entries outside the graph. **Parent states** counts distinct parents, even when more than one branch connects a parent to the selection.
 
 An **isomeric transition (IT)** lowers the excitation at fixed Z and N. NUBASE often supplies only the total IT fraction. For an unambiguous first isomer the atlas draws the net return to ground. For higher isomers it needs an identified endpoint. **551** IT entries have unresolved endpoints in this build. Their totals remain in the panel without a guessed arrow. Limits are also excluded from the graph.
 
@@ -52,7 +67,7 @@ The side length grows with the logarithm of the half-life, within display limits
 
 Turquoise edges mark isomers on the chart and cubes containing visible isomers in a table. The edges fade as you zoom out so you can still see the face colours. Selection opens the family and any isomers along the highlighted path. Filtering out the ground state, choosing Arrows only or colouring by isomer index exposes the remaining states. The footer counts included states, even when folded inside another cube. It counts only paths drawn separately in the current layout.
 
-**Appearance → Colour** applies the same scale across layouts. Electron block uses the neutral element. Proton shell and Neutron shell use the row ranges above. Even–odd counts groups states by Z and N separately and counts all states passing the filters, including folded isomers. For a count of stable ground states, choose **Ground only** and set the minimum half-life to **Stable**.
+The **Colour** selector in the legend applies the same scale across layouts. Electron block uses the neutral element. Proton shell and Neutron shell use the row ranges above. Even–odd counts groups states by Z and N separately and counts all states passing the filters, including folded isomers. For a count of stable ground states, choose **Ground only** and set the minimum half-life to **Stable**.
 
 **Binding energy per nucleon** starts with the [LiveChart export](../raw/iaea.csv). Its `binding` column already gives keV per nucleon. For an isomer the atlas subtracts the excitation in keV divided by A, then converts to MeV by dividing by 1,000. A missing binding value, unresolved excitation or uncertain ground-state ordering leaves the cube grey. The symbol ≈ marks a systematic mass estimate (`me_systematics = Y`) or an estimated excitation. The scale interpolates between labelled values at 0, 7, 8, 8.5 and 8.8 MeV per nucleon. Most values lie above 7, so this range occupies three quarters of the scale.
 
