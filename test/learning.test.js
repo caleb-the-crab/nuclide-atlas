@@ -17,6 +17,7 @@ const alpha=label=>records.get(label).out.find(e=>e.mode==='A')
 const lesson=lessons.find(l=>l.id==='alpha-decay')
 const betaLesson=lessons.find(l=>l.id==='beta-decay')
 const itLesson=lessons.find(l=>l.id==='isomeric-transition')
+const emissionLesson=lessons.find(l=>l.id==='proton-neutron-emission')
 const branchTo=(from,mode,to)=>records.get(from).out.find(e=>e.mode===mode&&e.child?.label===to)
 const betaBranches=[
   ['C-14','B-','N-14','betaMinus',100],['O-14','B+','N-14','captureOrPositron',100],
@@ -139,18 +140,22 @@ test('limits, unresolved or inconsistent destinations and composite modes have n
   for(const label of ['Cs-112','Tl-182','Es-241'])assert.equal(branchConcept(alpha(label)),undefined)
 })
 
-test('every mapped alpha, beta and IT branch gets the correct button at both ends and no other mode does',()=>{
-  const keys={A:'alpha','B-':'betaMinus','e+':'positronEmission',EC:'electronCapture','B+':'captureOrPositron',IT:'isomericTransition'}
+test('every mapped branch with a lesson gets the correct button at both ends and no other mode does',()=>{
+  const changes={
+    A:['alpha',-2,-2],'B-':['betaMinus',1,-1],'e+':['positronEmission',-1,1],
+    EC:['electronCapture',-1,1],'B+':['captureOrPositron',-1,1],IT:['isomericTransition',0,0],
+    p:['protonEmission',-1,0],n:['neutronEmission',0,-1],'2p':['twoProtonEmission',-2,0],
+    '2n':['twoNeutronEmission',0,-2],'3p':['threeProtonEmission',-3,0]
+  }
   for(const n of nodes){
     const expected=[]
     for(const e of [...n.out,...n.parents]){
-      const key=e.child?.parents.includes(e)?keys[e.mode]:undefined
+      const [key,dz,dn]=(e.child?.parents.includes(e)&&changes[e.mode])||[]
       assert.equal(branchConcept(e),key,`${n.label} ${e.mode}`)
       if(!key)continue
       expected.push([key,e.node.id,e.node.out.indexOf(e)])
-      const dz=key==='alpha'?-2:e.mode==='IT'?0:e.mode==='B-'?1:-1
       assert.equal(e.child.z-e.node.z,dz)
-      assert.equal(e.child.n-e.node.n,key==='alpha'?dz:0-dz)
+      assert.equal(e.child.n-e.node.n,dn)
       assert.doesNotMatch(concepts[key].explain(e),/undefined|NaN|null%/)
     }
     const buttons=[...recordMarkup(n,'orbital').matchAll(/data-concept="(\w+)" data-parent="(\d+)" data-branch="(\d+)"/g)]
@@ -159,7 +164,7 @@ test('every mapped alpha, beta and IT branch gets the correct button at both end
 })
 
 test('all authored views resolve, the prepared chart isolates both alpha arrows and excess folds to equal depth',()=>{
-  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay','isomeric-transition'])
+  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay','isomeric-transition','proton-neutron-emission'])
   for(const entry of lessons){
     for(const view of [entry.view,...entry.passages.map(p=>p.view)].filter(Boolean)){
       if(view.nucleus)assert.ok(records.has(view.nucleus),view.nucleus)
@@ -187,6 +192,60 @@ test('all authored views resolve, the prepared chart isolates both alpha arrows 
     assert.ok(lesson.passages[4].body.includes(`${n.n} − ${n.z} = 42`))
     if(n.z!==86)assert.ok(lesson.passages[2].body.includes(`${n.a} = ${n.z} + ${n.n}`))
   }
+})
+
+test('the five emission modes cover the requested Other arrows with the correct particle and direction',()=>{
+  const totals={p:0,n:0,'2p':0,'2n':0,'3p':0}
+  for(const node of nodes)for(const edge of node.out){
+    const concept=concepts[branchConcept(edge)]
+    if(concept?.lesson!==emissionLesson.id)continue
+    const {mode,child}=edge
+    assert.equal(edge.kind,'Other')
+    assert.ok(Object.hasOwn(totals,mode))
+    totals[mode]++
+    const html=concept.explain(edge)
+    const number=node.a-child.a,plural=number>1?'s':''
+    const proton=mode.endsWith('p')
+    assert.ok(html.includes(`${number} ${proton?'proton':'neutron'}${plural}`))
+    assert.ok(html.includes(proton?`${number} row${plural} down`:`${number} column${plural} left`))
+    assert.ok(html.includes(`mass number falls from ${node.a} to ${child.a}`))
+    if(number>1)assert.match(html,/whether they left at the same time/)
+  }
+  assert.deepEqual(totals,{p:65,n:10,'2p':15,'2n':6,'3p':1})
+  const edge=branchTo('Be-6','2p','He-4')
+  for(const patch of [{mode:'p'},{mode:'2n'},{mode:'B+2p'},{child:records.get('Li-4')},{note:'unresolved'}]){
+    assert.equal(branchConcept({...edge,...patch}),undefined)
+  }
+  assert.match(concepts.protonEmission.explain(branchTo('Na-18','p','Ne-17')),/share of decays is unknown/)
+  assert.match(concepts.protonEmission.explain(branchTo('Co-53m','p','Fe-52')),/cobalt-53m[^]*iron-52[^]*estimate/)
+})
+
+test('emission exercises use mapped parents and the oxygen energy balance from the Atlas',()=>{
+  const html=checkPassages(emissionLesson)
+  const views=[emissionLesson.view,...emissionLesson.passages.map(p=>p.view).filter(Boolean)]
+  const examples=[
+    ['He-4',[['Li-5','p'],['He-5','n'],['Be-6','2p']]],
+    ['O-24',[['O-25','n'],['O-26','2n']]],
+    ['S-28',[['Cl-29','p'],['Ar-30','2p'],['K-31','3p']]]
+  ]
+  assert.equal(views.length,examples.length)
+  for(const [i,[daughter,parents]] of examples.entries()){
+    const view=normalizeExploration(views[i])
+    assert.equal(view.nucleus,daughter)
+    assert.equal(view.position,0)
+    assert.deepEqual(view.modes,['other'])
+    const shown=[...traceDecay(records.get(daughter),view.branch).edges].filter(e=>
+      e.kind===decayModes.other&&matchesPopulation(e.node,view.states,0,Infinity)&&!e.child.m)
+    for(const [parent,mode] of parents){
+      assert.ok(shown.includes(branchTo(parent,mode,daughter)),parent)
+      assert.ok(html.some(body=>body.includes(parent)&&body.includes(`<strong>${mode}</strong>`)))
+    }
+  }
+  const one=Math.round(branchTo('O-25','n','O-24').q)
+  const two=Math.round(branchTo('O-26','2n','O-24').q)
+  assert.ok(html.join('').includes(`${two} − ${one} = −${one-two}`))
+  assert.equal(branchTo('K-31','3p','S-28').q,null)
+  assert.match(html.at(-1),/Beyond the Atlas[^]*Q unknown[^]*Figure 2\(i\)[^]*argon-30/)
 })
 
 test('IT explanations identify the lower state and preserve uncertainty about energies and shares',()=>{

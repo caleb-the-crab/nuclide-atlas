@@ -2,13 +2,15 @@
 
 [Back to Nuclide Atlas](../README.md)
 
-For a guided exploration inside the Atlas, choose **Learn**, then **Alpha decay**, **Beta decay** or **Isomeric transition**. For these modes, you can also open a lesson from the information button at either end of an arrow. Limits and entries with no mapped daughter have no arrow.
+For a guided exploration inside the Atlas, choose **Learn**, then **Alpha decay**, **Beta decay**, **Isomeric transition** or **Proton and neutron emission**. For these modes, you can also open a lesson from the information button at either end of an arrow. Limits and entries with no mapped daughter have no arrow.
 
 For alpha decay, search for **uranium**, select **U-238** and use the information button beside **α**. The explanation follows the branch you selected. **Learn more about alpha decay** opens a different example centred on **Po-210**. Follow two decays from radon to lead and use the periodic table to see why the neutron excess stays the same.
 
 For beta decay, open **Parent states** in the **N-14** record. Compare the **β−** explanation for **C-14** with **EC / β+** for **O-14**. The lesson then takes you to **Na-22**, where the Atlas lists **EC** and **β+** separately. Use what you learn there to work out which decays of **Cu-64** produce positrons.
 
 For an isomeric transition, search for **Tc-99m** and choose the information button beside **IT**. The lesson explains why one arrow can include both a conversion electron and a gamma ray. Then you’ll follow two IT arrows through different states of **hafnium-178**.
+
+For proton and neutron emission, open **Parent states** in the **He-4** record. Compare the green **p**, **n** and **2p** arrows. Then use the energies of the **n** and **2n** arrows into **O-24** to see whether oxygen-26 can lose one neutron at a time. Finish with the **3p** arrow from **K-31**.
 
 Try following the arrows or changing the view at any point. **Restore example** brings back the chart or table prepared for the current passage. On a small screen, **Explore** keeps the question handy, and selecting a nucleus makes room for its record. Choose **Resume** to return to the passage. **Finish** or close the lesson to recover your previous view.
 
@@ -82,7 +84,11 @@ What leaves the nucleus or changes inside it determines how far to move in Z and
 | **β+** · [positron emission](https://www.nndc.bnl.gov/nudat3/guide/betadecay.html) | A proton becomes a neutron. A positron and an electron neutrino leave. | 1 right, 1 down | Na-22 → Ne-22 |
 | **EC** · electron capture | A proton captures an atomic electron and becomes a neutron. An electron neutrino leaves. | 1 right, 1 down | Na-22 → Ne-22 |
 | **α** · [alpha decay](https://www.nndc.bnl.gov/nudat3/guide/alphadecay.html) | A helium-4 nucleus leaves, taking 2 protons and 2 neutrons. | 2 left, 2 down | U-238 → Th-234 |
+| **p** · proton emission | A proton leaves. | 1 down | Li-5 → He-4 |
 | **n** · neutron emission | A neutron leaves. | 1 left | He-5 → He-4 |
+| **2p** · two-proton emission | Two protons leave. | 2 down | Be-6 → He-4 |
+| **2n** · two-neutron emission | Two neutrons leave. | 2 left | O-26 → O-24 |
+| **3p** · three-proton emission | Three protons leave. | 3 down | K-31 → S-28 |
 | **IT** · isomeric transition | The nucleus loses excitation energy. | Same Z and N, lower energy | Tc-99m → Tc-99 |
 
 Positron emission and electron capture reach the same daughter by different routes. When the source does not separate them, the atlas shows one **EC / β+** arrow. Select **Na-22** to see them listed separately.

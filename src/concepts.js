@@ -112,7 +112,35 @@ const isomericTransition={
   }
 }
 
-export const concepts={alpha,betaMinus,positronEmission,electronCapture,captureOrPositron,isomericTransition}
+function emission(mode,title,dz,dn){
+  const amount=-(dz+dn)
+  const move=dz?count(amount,'row')+' down':count(amount,'column')+' left'
+  const emitted=count(amount,dz?'proton':'neutron')
+  return {
+    mode,title,lesson:'proton-neutron-emission',
+    matches(edge){
+      return matchesChange(edge,mode,dz,dn)
+    },
+    explain(edge){
+      const {node,child}=edge
+      const unchanged=dz?'The neutron count stays at '+node.n:
+        'The proton count stays at '+node.z+', so the daughter is another isotope of the same element'
+      return `<p>In <strong>${title.toLowerCase()} (${mode})</strong>, the nucleus releases ${emitted}. Here <strong>${name(node)}</strong> starts with ${composition(node)}.</p>
+        <p>That leaves <strong>${name(child)}</strong> with ${composition(child)}. ${unchanged}. The mass number falls from ${node.a} to ${child.a}.</p>
+        <p>On the Segrè chart, move ${move}.${amount>1?' The label counts all the particles emitted along this arrow. It doesn’t tell us whether they left at the same time.':''}</p>
+        ${qualification(edge)}`
+    }
+  }
+}
+
+export const concepts={
+  alpha,betaMinus,positronEmission,electronCapture,captureOrPositron,isomericTransition,
+  protonEmission:emission('p','Proton emission',-1,0),
+  neutronEmission:emission('n','Neutron emission',0,-1),
+  twoProtonEmission:emission('2p','Two-proton emission',-2,0),
+  twoNeutronEmission:emission('2n','Two-neutron emission',0,-2),
+  threeProtonEmission:emission('3p','Three-proton emission',-3,0)
+}
 export function branchConcept(edge){
   return Object.keys(concepts).find(key=>concepts[key].mode===edge.mode&&concepts[key].matches(edge))
 }

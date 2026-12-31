@@ -3,7 +3,7 @@ import {branchConcept,concepts} from './concepts.js'
 import {closures} from './layout.js'
 import {scaleValue} from './scales.js'
 
-const display=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
+export const decayLabel=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
 const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
 const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
 const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation
@@ -11,7 +11,7 @@ const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.ex
 export function arrowTooltip({node,child,mode,q,color}){
   const label=mode.startsWith('B+')?'Q<sub>EC</sub>':'Q'
   const value=q==null?'unknown':energy(q)
-  return `${node.label} <strong style="color:${color}">${display(mode)} →</strong> ${child.label} <span>[${label} ${value}]</span>`
+  return `${node.label} <strong style="color:${color}">${decayLabel(mode)} →</strong> ${child.label} <span>[${label} ${value}]</span>`
 }
 
 const insights={
@@ -63,7 +63,7 @@ function branch(e,index,incoming=false){
   if(op==='>'||op==='<')info+='<br>Limit on branch percentage'
   if(!child&&!mode.includes('SF')&&mode!=='IT')info+=' · daughter unavailable'
   const arrow=`<i class="line" style="color:${color}"></i>`
-  const symbol=`<span style="color:${color}">${display(mode)}</span>`
+  const symbol=`<span style="color:${color}">${decayLabel(mode)}</span>`
   const concept=branchConcept(e)
   const about=concept?`<button class="concept" data-concept="${concept}" data-parent="${node.id}" data-branch="${node.out.indexOf(e)}"
     aria-haspopup="dialog" title="Explain ${concepts[concept].title.toLowerCase()}"
@@ -74,7 +74,7 @@ function branch(e,index,incoming=false){
   const percentage='<span>'+prob+'</span>'
   const row=route+(incoming&&concept?'':percentage)
   const id=(incoming?'parent':'decay')+index
-  const label=(incoming?dest+' via '+display(mode):display(mode)+' '+dest)+' · '+prob
+  const label=(incoming?dest+' via '+decayLabel(mode):decayLabel(mode)+' '+dest)+' · '+prob
   return `<div class="branch">
     ${incoming?'':about}
     ${other?`<button class="edge" data-id="${other.id}" aria-label="${incoming?'View parent':'Follow'} ${label}">${row}</button>`:`<div class="edge">${row}</div>`}

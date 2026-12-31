@@ -93,6 +93,10 @@ The **Q value** is the difference in rest energy between the initial and final s
 
 For a resolved path, add the parent’s excitation and subtract the daughter’s. For IT the common mass cancels, leaving the excitation difference. The atlas omits calculations that need an estimated or uncertain excitation. A net energy drop can be shared among photons, conversion electrons, atomic relaxation and recoil.
 
+The proton and neutron emission lesson uses the bundled masses for two decays ending at **O-24**. The [two-neutron decay of O-26](https://doi.org/10.1103/PhysRevLett.116.102503) releases about **18 keV**. Subtracting the **757 keV** available from O-25 gives approximately **−739 keV** for O-26 → O-25 + n. The negative value rules out a spontaneous first step to the O-25 ground state.
+
+The **3p** arrow from **K-31** to **S-28** gives the total proton count for the decay. The proposed intermediate **Ar-30** comes from the [angular measurements in Figure 2(i) and the proposed sequence in Figure 4](https://arxiv.org/pdf/1905.08154#page=3). The Atlas keeps the single arrow and has no Q value for it in this snapshot.
+
 For **U-238 → Th-234 + He-4**, subtract the mass excesses of Th-234 and He-4 from that of U-238. The result is about 4.270 MeV. Even for a transition directly to the ground state, the recoiling thorium nucleus takes some of that energy. Excitation of the daughter can leave still less for the alpha particle. Try the same calculation in [QCalc](https://www.nndc.bnl.gov/qcalc/).
 
 For electron capture the atlas uses the neutral parent–daughter mass difference times c². With neutral atomic masses, positron emission costs two electron rest energies, so **Q(β+) = Q(EC) − 1.022 MeV** to the precision shown here. This accounts for the emitted positron and the difference in electron counts between neutral atoms. The combined arrow uses Q(EC). The atlas does not resolve individual electron shells involved in capture.
