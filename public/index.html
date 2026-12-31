@@ -11,7 +11,7 @@
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=11">
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </head>
 <body>
 <header>
@@ -252,18 +252,22 @@
     <p>An arrow leads from a <strong>parent</strong> nucleus to its <strong>daughter</strong>. Hover over an arrow to see both states, the decay mode and the Q value. On the Segrè chart, N increases to the right and Z increases upwards.</p>
     <ul>
       <li><strong>IT · Isomeric transition</strong> lowers nuclear energy at fixed Z and N. Try <button class="example">Ba-137m</button>.</li>
+      <li><strong>2γ · Two-photon emission</strong> is a rare way for Ba-137m to lose that energy. Two photons leave together.</li>
       <li><strong>β− · Beta minus</strong> turns a neutron into a proton and emits an electron and an electron antineutrino. Try <button class="example">C-14</button>.</li>
       <li><strong>β+ · Positron emission</strong> turns a proton into a neutron and emits a positron (the electron’s antiparticle) and an electron neutrino.</li>
       <li><strong>EC · Electron capture</strong> pairs an atomic electron with a proton to form a neutron and an electron neutrino. Compare the <a href="https://www.nndc.bnl.gov/nudat3/guide/betadecay.html" target="_blank" rel="noopener">two paths</a> from <button class="example">Na-22</button> to Ne-22.</li>
       <li><strong>EC / β+ · Combined entry</strong> groups electron capture and positron emission. The percentage gives their combined share. It doesn’t tell you how often a positron is emitted.</li>
+      <li><strong>2EC · Double electron capture</strong> turns two protons into neutrons. Follow <button class="example">Xe-124</button> to Te-124. Compare the opposite change in double beta minus decay (2β−) from <button class="example">Ca-48</button>.</li>
       <li><strong>α · Alpha decay</strong> releases a <a href="https://www.nndc.bnl.gov/nudat3/guide/alphadecay.html" target="_blank" rel="noopener">helium-4 nucleus</a>. Follow <button class="example">U-238</button> to Th-234. Both Z and N decrease by two.</li>
     </ul>
     <p>Under <strong>Other</strong>, compare the parents of <button class="example">He-4</button>. A <strong>p</strong> means one proton leaves (one row down) and an <strong>n</strong> means one neutron leaves (one column left). Count two protons for <strong>2p</strong>, two neutrons for <strong>2n</strong> and three protons for <strong>3p</strong>.</p>
+    <p>Follow <button class="example">K-31</button> through Ar-30 to S-28. One proton leaves, then two. Compare the single three-proton arrow from <button class="example">Al-20</button>. For <button class="example">O-13</button>, β+3αp breaks the whole nucleus into three alpha particles and a proton, leaving no daughter cube.</p>
     <p>For <strong>beta-delayed particle emission</strong>, read the beta step first. In <button class="example">Li-9</button>, <strong>β−n</strong> means one neutron becomes a proton, then a neutron leaves. The arrow ends at Be-8. Compare the parents of <button class="example">O-16</button>. On the <strong>EC/β+p</strong> arrow from Ne-17, one proton becomes a neutron, then a proton leaves.</p>
     <p>Try the information buttons for <strong>2β−</strong> (double-beta decay) in <button class="example">Ge-76</button> and <strong>14C</strong> (heavy cluster emission) in <button class="example">Ra-222</button>. Each explanation links to further reading.</p>
     <p>Fission has many possible products, so it has no single arrow. Compare <strong>Spontaneous fission</strong> in <button class="example">U-238</button> with <strong>EC/β+SF</strong> in <button class="example">Tl-180</button>.</p>
     <h3>Probability and energy</h3>
-    <p>A <strong>branch</strong> is one possible decay path. More probable branches have more opaque arrows. In this dataset, 89.28% of <button class="example">K-40</button> decays lead to Ca-40 and 10.72% to Ar-40. The second figure combines EC and β+. Compare those percentages with the <strong>natural abundance</strong> of K-40, the fraction of potassium atoms that are K-40 in a natural sample.</p>
+    <p>A <strong>branch</strong> is one possible decay path. More probable branches have more opaque arrows. In this dataset, 89.59% of <button class="example">K-40</button> decays lead to Ca-40 by β− and 10.41% to Ar-40 by EC. Compare those percentages with the <strong>natural abundance</strong> of K-40, the fraction of potassium atoms that are K-40 in a natural sample.</p>
+    <p>Open the chevron to see when NUBASE inferred a percentage from other branches. For example, the IT branch of <button class="example">Pa-234m</button> leaves about 99.84% for β−. The atlas omits unobserved modes, even when the mass difference allows them.</p>
     <p>Wider arrows mean more energy is available. The atlas adjusts the <a href="https://www.nndc.bnl.gov/qcalc/" target="_blank" rel="noopener">ground-state Q value</a> for excitation at either end. The products share that energy. One megaelectronvolt (MeV) equals 1,000 keV.</p>
     <p>Some branches give only a total for the daughter isotope. Their arrows end at its ground cube as a reference. The actual feeding of individual levels may be unknown. When several lower states are possible and the IT destination is unresolved, only the panel shows the total.</p>
     <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means Q or the branch percentage is unknown.</p>
@@ -271,7 +275,7 @@
   </details>
   <details>
     <summary>Read cube sizes and half-lives</summary>
-    <p>Start with a large sample of <button class="example">C-14</button>. After one <a href="https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay" target="_blank" rel="noopener">half-life</a> (about 5,700 years), roughly half of the original C-14 nuclei remain. After two, about a quarter remain. You cannot predict when any one nucleus will decay.</p>
+    <p>Start with a large sample of <button class="example">C-14</button>. After one <a href="https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay" target="_blank" rel="noopener">half-life</a> (5,697 years), roughly half of the original C-14 nuclei remain. After two, about a quarter remain. You cannot predict when any one nucleus will decay.</p>
     <p>Longer half-lives give larger cubes on a logarithmic scale. The largest cubes are classified as stable. A wireframe means the half-life is unknown. Estimates and limits use the quoted value. Half-life filters apply to cubes and to the parents of arrows.</p>
     <p>Presets replace the current filters. <strong>Stable</strong> includes observationally stable Ta-180m. A stable classification can coexist with a reported decay, as for <button class="example">Te-123</button>. <strong>Abundance</strong> selects states with recorded natural abundance, including some radioactive states. Missing abundance data do not imply zero abundance.</p>
   </details>
@@ -286,11 +290,11 @@
   </details>
   <details id="dataGuide">
     <summary>Check the data and explore further</summary>
-    <p>This snapshot covers 3,402 ground states and 1,933 isomers across 118 elements. The ground state has the lowest energy. The atlas uses a nominal 100 ns cutoff for isomers and keeps the original indices, including gaps. Some entries are tentative or incomplete. Look up individual levels, gamma rays and uncertainties in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
+    <p>This snapshot covers 3,443 ground states and 2,055 isomers across 118 elements. The ground state has the lowest energy. The atlas uses a nominal 100 ns cutoff for isomers and keeps the 2026 indices, including gaps. Some entries are tentative or incomplete. Look up individual levels, gamma rays and uncertainties in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
     <ul>
-      <li>F. G. Kondev and colleagues’ <a href="https://www-nds.iaea.org/amdc/ame2020/NUBASE2020.pdf" target="_blank" rel="noopener">NUBASE2020 evaluation</a> supplies the main half-lives and branches.</li>
+      <li>F. G. Kondev and colleagues’ <a href="https://doi.org/10.1088/1674-1137/aebced" target="_blank" rel="noopener">NUBASE2026 evaluation</a> supplies half-lives, abundances, levels and decay branches. W. J. Huang and colleagues’ <a href="https://doi.org/10.1088/1674-1137/aebcec" target="_blank" rel="noopener">AME2026 evaluation</a> supplies <a href="https://doi.org/10.1088/1674-1137/aebceb" target="_blank" rel="noopener">masses and binding energies</a>.</li>
       <li>State feeding uses <a href="https://www.nndc.bnl.gov/endf-b8.0/download.html" target="_blank" rel="noopener">ENDF/B-VIII.0</a> with selected paths from <a href="https://www-pub.iaea.org/MTCD/Publications/PDF/P1743_web.pdf#page=16" target="_blank" rel="noopener">IAEA</a>, <a href="https://www.lnhb.fr/home/nuclear-data/nuclear-data-table/" target="_blank" rel="noopener">DDEP</a> and <a href="https://www.nndc.bnl.gov/ensdf/" target="_blank" rel="noopener">ENSDF</a>. See the <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">direct Ta-180m measurement</a> and <a href="https://arxiv.org/abs/2306.01965" target="_blank" rel="noopener">decay search</a>.</li>
-      <li>The <a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html" target="_blank" rel="noopener">IAEA LiveChart</a> export of 18 October 2023 supplies additional records, masses and abundances. See its <a href="https://www-nds.iaea.org/relnsd/vcharthtml/api_v0_guide.html" target="_blank" rel="noopener">data guide</a> for sources.</li>
+      <li>FRIB’s <a href="https://people.frib.msu.edu/~chenj/isotope-discovery/archived.html" target="_blank" rel="noopener">isotope</a> and <a href="https://people.frib.msu.edu/~chenj/isotope-discovery/isomers/archived.html" target="_blank" rel="noopener">isomer</a> discovery maps supply years where matched. The <a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html" target="_blank" rel="noopener">IAEA LiveChart</a> export of 18 October 2023 fills four missing half-lives.</li>
       <li>Ł. Mentel’s <a href="https://github.com/lmmentel/mendeleev-data" target="_blank" rel="noopener">mendeleev-data</a> supplies orbital blocks and neutral-atom configurations. Some heavy-element configurations are predictions.</li>
       <li>A. B. Więckowski’s <a href="https://rjp.nipne.ro/2019_64_5-6/RomJPhys.64.303.pdf" target="_blank" rel="noopener">2019 paper</a> explores periodic tables based on nuclear shells.</li>
     </ul>

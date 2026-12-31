@@ -78,7 +78,7 @@ export function makeArrows(max) {
       const split=a.out.some(x=>x!==e&&x.child===b)
       const bypass=e.mode==='IT'&&a.m-b.m>1
       params.setXYZW(count,.024+.019*Math.sqrt(Math.min(25,(q||0)/1000)),p==null||q==null?1:0,
-        s.width*(focus?-1.65:1),bypass?2.8:split?(e.mode==='EC'?1:-1):0)
+        s.width*(focus?-1.65:1),bypass?2.8:split?(e.mode==='EC'||e.mode==='2G'?1:-1):0)
       count++
     }
     geo.instanceCount=count

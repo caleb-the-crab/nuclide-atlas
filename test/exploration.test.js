@@ -49,7 +49,7 @@ test('every published nuclear state has a distinct, round-trippable label',()=>{
 test('hand-written chart, shell and isomer links work without a version',()=>{
   const stable=parseExploration('?layout=chart&states=ground&stability=stable')
   assert.equal(stable.position,0)
-  assert.equal(nodes.filter(n=>matchesPopulation(n,stable.states,lifetimes[stable.from],Infinity)).length,253)
+  assert.equal(nodes.filter(n=>matchesPopulation(n,stable.states,lifetimes[stable.from],Infinity)).length,250)
   assert.deepEqual(parseExploration('?nucleus=Pb-208&layout=neutron&colour=proton'),
     {...defaults,nucleus:'Pb-208',layout:'neutron',colour:'proton'})
   assert.equal(parseExploration('?nucleus=tc99M1').nucleus,'Tc-99m')

@@ -18,7 +18,7 @@ test('the carbon lesson follows beta minus decay at constant mass number',()=>{
   assert.deepEqual(record('C-12').slice(0,3),[6,6,'stable'])
   const [z,n,seconds,,,,decays]=record('C-14')
   assert.deepEqual([z,n],[6,8])
-  assert.equal(seconds,5700*365.25*86400)
+  assert.equal(seconds,5697*365.25*86400)
   const [mode,to,pct,q]=decays[0]
   assert.deepEqual([mode,labels[to],pct],['B-','N-14',100])
   assert.deepEqual(rows[to].slice(0,2),[z+1,n-1])

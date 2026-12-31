@@ -3,7 +3,7 @@
 > **Follow this link to use the online tool:** https://nuclideatlas.org
 
 Nuclide Atlas is an interactive 3D chart of atomic nuclei that runs in your browser. Explore the inventory of nuclides which make up the natural world and learn about the processes which define them. Search for a
-nuclide, follow its radioactive decay path, and see how the orbital arrangements of protons, neutrons, and electrons influence its properties. This build covers 3,402 ground states and 1,933 nuclear isomers across 118 elements.
+nuclide, follow its radioactive decay path, and see how the orbital arrangements of protons, neutrons, and electrons influence its properties. This NUBASE2026 and AME2026 build covers 3,443 ground states and 2,055 nuclear isomers across 118 elements.
 
 
 <img width="600" alt="triple-periodic-anim" src="https://github.com/user-attachments/assets/53ebb292-add7-4720-ab3d-e13aa9c266cc" />
@@ -99,6 +99,7 @@ On the Segrè chart, depth shows the isomer index. In a table, the isomers norma
 
 - [Learning guide](docs/learning-guide.md): hands-on lessons on isotopes, decay, half-life, energy and nuclear shells.
 - [Data and display notes](docs/data.md): where the numbers come from and how the atlas selects, calculates and draws them.
+- [NUBASE2026 migration handoff](docs/nubase2026-handoff.md) covers the updated dataset, verification steps and remaining review.
 
 ## Change or share the atlas
 

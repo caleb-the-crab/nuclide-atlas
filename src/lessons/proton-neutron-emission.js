@@ -5,6 +5,7 @@ const beryllium='https://arxiv.org/abs/0812.4065'
 const oxygen='https://www.riken.jp/en/news_pubs/research_news/rr/8204/index.html'
 const measurement='https://doi.org/10.1103/PhysRevLett.116.102503'
 const potassium='https://arxiv.org/pdf/1905.08154#page=3'
+const aluminum='https://arxiv.org/abs/2412.08245'
 
 const chart={layout:'chart',states:'ground',modes:['other'],branch:50,size:.7}
 
@@ -62,33 +63,50 @@ export const protonNeutronEmission={
         <p>Imagine O-26 losing one neutron to form O-25, then O-25 losing the second neutron. The energy released in the two steps would have to add up to 18 keV. If the second step releases 757 keV, what’s left for the first?</p>
         ${equation('18 − 757 = −739','Eighteen minus seven hundred fifty-seven equals negative seven hundred thirty-nine kiloelectronvolts')}
         <p>The minus sign means we’d have to <em>supply</em> about 739 keV to make O-25 and a free neutron. So ${reference(oxygen,'oxygen-26')} can release two neutrons even though it lacks the energy to release just one.</p>
-        <p>So a cube between the ends of an arrow needn’t be a stop along the way. Let’s try a longer arrow. <strong>Potassium-31</strong> (K-31) has 19 protons and 12 neutrons. Its label is <strong>3p</strong>.</p>`,
+        <p>So a cube between the ends of an arrow needn’t be a stop along the way. Let’s try a longer arrow. <strong>Aluminum-20</strong> (Al-20) has 13 protons and seven neutrons. Its label is <strong>3p</strong>.</p>`,
       question:'How many protons and neutrons remain after three-proton emission? What mass number will you find at the arrowhead?'
     },
     {
-      title:'Three arrows into sulfur',
-      view:{...chart,nucleus:'S-28'},
-      body:`<p>Subtract three protons from 19. That leaves <strong>16 protons</strong>, which identify sulfur, and all <strong>12 neutrons</strong>. Together they make <strong>sulfur-28</strong> (S-28).</p>
-        ${equation('K-31 → S-28 + 3p','Potassium-thirty-one becomes sulfur-twenty-eight and three protons')}
-        <p>Open <strong>Parent states</strong> in the S-28 record. Work upwards from sulfur, adding back one proton at a time.</p>
+      title:'Three arrows into neon',
+      view:{...chart,nucleus:'Ne-17'},
+      body:`<p>Subtract three protons from 13. That leaves <strong>ten protons</strong>, which identify neon, and all <strong>seven neutrons</strong>. Together they make <strong>neon-17</strong> (Ne-17).</p>
+        ${equation('Al-20 → Ne-17 + 3p','Aluminum-twenty becomes neon-seventeen and three protons')}
+        <p>Open <strong>Parent states</strong> in the Ne-17 record. Work upwards from neon, adding back one proton at a time.</p>
         <ul>
-          <li>One row up, <strong>chlorine-29</strong> (Cl-29) has 17 protons. Its arrow reads <strong>p</strong>.</li>
-          <li>Two rows up, <strong>argon-30</strong> (Ar-30) has 18 protons. Its arrow reads <strong>2p</strong>.</li>
-          <li>Three rows up, <strong>potassium-31</strong> (K-31) has 19 protons. Its arrow reads <strong>3p</strong>.</li>
+          <li>One row up, <strong>sodium-18</strong> (Na-18) has 11 protons. Its arrow reads <strong>p</strong>.</li>
+          <li>Two rows up, <strong>magnesium-19</strong> (Mg-19) has 12 protons. Its arrow reads <strong>2p</strong>.</li>
+          <li>Three rows up, <strong>aluminum-20</strong> (Al-20) has 13 protons. Its arrow reads <strong>3p</strong>.</li>
         </ul>
-        <p>Read each arrow towards sulfur again. The letter tells you which particle left. The number tells you how many left in all. With no number, count one. Each proton takes you one row down and each neutron takes you one column left. Either way, subtract one from the mass number for each particle that leaves.</p>
-        <p>Check the whole label first. In <strong>β−n</strong>, for instance, a neutron turns into a proton by beta minus decay before a neutron leaves. That first change takes you to a different row.</p>`,
-      prompt:'Compare the p, 2p and 3p rows under Parent states for S-28. Which count stays at 12 in all three?'
+        <p>One more green arrow <em>starts</em> at Ne-17. That’s how neon-17 itself decays, so leave it aside here.</p>
+        <p>Read each arrow towards neon again. The letter tells you which particle left. The number tells you how many left in all. With no number, count one. Each proton takes you one row down and each neutron takes you one column left. Either way, subtract one from the mass number for each particle that leaves.</p>
+        <p>Check the whole label first. In <strong>β−n</strong>, for instance, a neutron turns into a proton by beta minus decay before a neutron leaves. That first change takes you to a different row.</p>
+        <p>Now meet <strong>potassium-31</strong> (K-31), with 19 protons and 12 neutrons. It loses three protons too. This time the Atlas draws <em>two</em> arrows.</p>`,
+      question:'The first arrow from K-31 reads p. Which nucleus does it reach, and how many protons must the second arrow carry away?'
+    },
+    {
+      title:'A stop on the way to sulfur',
+      view:{...chart,nucleus:'K-31'},
+      body:`<p>One proton leaves first. That takes us to <strong>argon-30</strong> (Ar-30), with 18 protons. The second arrow must carry away the other <strong>two</strong>. Its label is <strong>2p</strong> and it ends at <strong>sulfur-28</strong> (S-28), with 16 protons.</p>
+        ${equation('K-31 → Ar-30 + p','Potassium-thirty-one becomes argon-thirty and one proton')}
+        ${equation('Ar-30 → S-28 + 2p','Argon-thirty becomes sulfur-twenty-eight and two protons')}
+        <p>Add the two arrows together. One proton and two more make three, and all 12 neutrons stay throughout.</p>
+        <ol>
+          <li>Under <strong>Decay branches</strong> in the K-31 record, open the chevron beside <strong>Ar-30</strong>. It says <strong>Q unknown</strong> because the mass of K-31 is only an estimate.</li>
+          <li>Select <strong>Ar-30</strong> and open the chevron beside <strong>S-28</strong>. The mass of Ar-30 has been measured, so the Atlas can give about <strong>2.42 MeV</strong> for this step. One megaelectronvolt (MeV) is 1,000 keV.</li>
+        </ol>
+        <p>An earlier edition of these data had a single <strong>3p</strong> arrow from K-31 to S-28. The potassium nucleus hasn’t changed. The newer evaluation records the stop along the way.</p>`,
+      prompt:'Compare the p arrow from K-31 with the 2p arrow from Ar-30. Which count stays at 12 all the way to S-28?'
     }
   ],
-  beyond:`<p>Did all three protons leave K-31 at once? Open the chevrons beside K-31 and Ar-30. Both say <strong>Q unknown</strong>, so we can’t repeat the oxygen calculation with the Atlas data. What else could we measure?</p>
-    <p>Researchers tracked the directions of three protons and a sulfur-28 nucleus from the same decay. Look at ${reference(potassium,'Figure 2(i) on page 3 of their report')}. The solid curve shows what they expected for a first proton leaving K-31 to form argon-30. The dotted curve shows the contribution from the two protons that Ar-30 would then release.</p>
-    <p>The measurements support that proposed route for the lowest energy state of K-31. The <strong>3p</strong> arrow gives us the total. The directions of the particles give us a clue to the order in which they left.</p>`,
+  beyond:`<p>How can anyone see a stop that lasts less than a hundredth of a billionth of a second? Researchers tracked the directions of three protons and a sulfur-28 nucleus from the same K-31 decay. Look at ${reference(potassium,'Figure 2(i) on page 3 of their report')}. The solid curve shows what they expected for a first proton leaving K-31 to form argon-30. The dotted curve shows the contribution from the two protons that Ar-30 would then release.</p>
+    <p>The measurements support that route for the lowest energy state of K-31. The directions of the particles give us a clue to the order in which they left.</p>
+    <p>What about Al-20? Its single <strong>3p</strong> arrow gives us only the total. The team that ${reference(aluminum,'first observed aluminum-20')} compared directions in the same way. They found that one proton leaves first to make <strong>magnesium-19</strong>, which then releases the other two. So a single arrow doesn’t rule out a stop. The label tells you what left, and the experiment tells you how.</p>`,
   reading:[
     {url:limits,title:'Limits of stability on the chart of nuclides',source:'Michigan State University',level:'Introduction · PDF'},
     {url:oxygen,title:'Measuring an overweight nucleus',source:'RIKEN',level:'Research news'},
     {url:beryllium,title:'Three-body decay of beryllium-6',source:'Grigorenko and colleagues',level:'Research paper · Preprint'},
     {url:measurement,title:'Oxygen-26, a barely unbound nucleus',source:'Kondo and colleagues',level:'Physical Review Letters'},
-    {url:potassium,title:'Observing potassium-31 through its three-proton decay',source:'Kostyleva and colleagues',level:'Research paper · PDF'}
+    {url:potassium,title:'Observing potassium-31 through its three-proton decay',source:'Kostyleva and colleagues',level:'Research paper · PDF'},
+    {url:aluminum,title:'Three protons from aluminum-20',source:'Xu and colleagues',level:'Research paper · Preprint'}
   ]
 }
