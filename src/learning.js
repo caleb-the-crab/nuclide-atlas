@@ -2,8 +2,9 @@ import {alphaDecay} from './lessons/alpha-decay.js'
 import {betaDecay} from './lessons/beta-decay.js'
 import {isomericTransition} from './lessons/isomeric-transition.js'
 import {protonNeutronEmission} from './lessons/proton-neutron-emission.js'
+import {betaDelayedParticleEmission} from './lessons/beta-delayed-particle-emission.js'
 
-export const lessons=[alphaDecay,betaDecay,isomericTransition,protonNeutronEmission]
+export const lessons=[alphaDecay,betaDecay,isomericTransition,protonNeutronEmission,betaDelayedParticleEmission]
 const progressKey='nuclide-atlas.lesson.v1'
 
 // Render the drawer before framing an example or restoring the checkpoint.

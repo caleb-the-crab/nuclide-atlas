@@ -25,7 +25,7 @@ Intuitively view decays through paths including metastable nuclei
 
 This page is for getting the atlas running on your own computer. Visit the [Nuclide Atlas website](https://nuclideatlas.org/) if you would like to use a hosted instance of this application instead.
 
-Choose **Learn** in the Atlas to explore alpha decay, beta decay, isomeric transitions (IT) and proton and neutron emission. The [written learning guide](docs/learning-guide.md) offers more questions to explore at your own pace.
+Choose **Learn** in the Atlas to explore alpha decay, beta decay, isomeric transitions (IT), proton and neutron emission, and [beta-delayed particle emission](docs/learning-guide.md#how-can-one-arrow-show-two-steps). The [written learning guide](docs/learning-guide.md) offers more questions to explore at your own pace.
 
 ## Quickstart
 
@@ -57,7 +57,7 @@ The server accepts connections only from your own computer. The atlas works offl
 | --- | --- |
 | Find a nuclide | Press **/** and type a name, symbol or isotope, such as `C-14` |
 | See its details and decay paths | Select its cube. Follow a destination or expand the chevron beside it for energy and feeding details |
-| Explain a decay arrow | Choose the information button beside **α**, **β−**, **β+**, **EC**, **EC / β+**, **IT**, **p**, **n**, **2p**, **2n** or **3p** under **Decay branches** or **Parent states** |
+| Explain a decay arrow | Choose the information button beside a symbol under **Decay branches** or **Parent states**. Try **β−n** and **EC/β+p** in the **O-16** record |
 | Start or resume a lesson | Open **Learn** in the header. **Restore example** brings the lesson’s prepared view back |
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
 | Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or use the state buttons and **Compare states** in the panel |

@@ -715,6 +715,8 @@ body[data-lesson=minimised] #learn{background:var(--hover)}
 
 .branch:has(>.concept:first-child){grid-template-columns:auto minmax(0,1fr) var(--hit)}
 .branch:has(>.concept:first-child) .edge{grid-template-columns:minmax(0,1fr) auto}
+.branch:has(>.concept+div.edge){grid-template-columns:minmax(0,1fr) auto var(--hit)}
+.concept:has(+div.edge){justify-self:start;text-align:left;font-size:12px}
 .branch:has(.edge+.concept){grid-template-columns:auto minmax(0,1fr) auto var(--hit)}
 .edge:has(+.concept){grid-template-columns:auto auto;justify-content:start;padding-right:0}
 .edge:has(+.concept) .line{margin-right:0}

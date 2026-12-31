@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {branchConcept,concepts} from '../src/concepts.js'
-import {recordMarkup} from '../src/inspect.js'
+import {decayLabel,recordMarkup} from '../src/inspect.js'
 import {createNetwork,modes,matchesPopulation} from '../src/nuclides.js'
 import {traceDecay} from '../src/decay.js'
 import {createLayouts} from '../src/layout.js'
 import {createTransform} from '../src/transform.js'
-import {createExplorations,decayModes,normalizeExploration,serializeExploration} from '../src/exploration.js'
+import {createExplorations,decayModes,lifetimes,normalizeExploration,serializeExploration} from '../src/exploration.js'
 import {createLearning,lessons} from '../src/learning.js'
 import {passageMarkup} from '../src/learn-ui.js'
 
@@ -18,6 +18,17 @@ const lesson=lessons.find(l=>l.id==='alpha-decay')
 const betaLesson=lessons.find(l=>l.id==='beta-decay')
 const itLesson=lessons.find(l=>l.id==='isomeric-transition')
 const emissionLesson=lessons.find(l=>l.id==='proton-neutron-emission')
+const delayedLesson=lessons.find(l=>l.id==='beta-delayed-particle-emission')
+// Expected net chart movements and numbers of mapped arrows in this snapshot.
+const delayedChanges={
+  'B-n':['delayedNeutron',1,-2,285],'B+p':['delayedProton',-2,1,193],
+  'B+A':['delayedAlphaPlus',-3,-1,29],'B-2n':['delayedTwoNeutrons',1,-3,26],
+  'B+2p':['delayedTwoProtons',-3,1,14],'B-A':['delayedAlphaMinus',-1,-3,11],
+  'B-t':['delayedTriton',0,-3,3],'B-3n':['delayedThreeNeutrons',1,-4,2],
+  'B-d':['delayedDeuteron',0,-2,2],'B+pA':['delayedProtonAlpha',-4,-1,2],
+  'B+3p':['delayedThreeProtons',-4,1,2],'B-p':['delayedProtonMinus',0,-1,1],
+  'B-4n':['delayedFourNeutrons',1,-5,1]
+}
 const branchTo=(from,mode,to)=>records.get(from).out.find(e=>e.mode===mode&&e.child?.label===to)
 const betaBranches=[
   ['C-14','B-','N-14','betaMinus',100],['O-14','B+','N-14','captureOrPositron',100],
@@ -109,9 +120,10 @@ test('beta templates reject limits, inconsistent endpoints and delayed particle 
     {child:{...edge.child,n:8,a:15}},{node:{...edge.node,z:undefined}}]){
     assert.equal(branchConcept({...edge,...patch}),undefined)
   }
-  assert.ok(records.get('Li-9').out.some(e=>e.mode==='B-n'))
-  assert.equal(branchConcept(branchTo('Li-9','B-n','Be-8')),undefined)
-  assert.doesNotMatch(recordMarkup(records.get('Be-8'),'orbital'),/Explain [^"]* · Li-9 to Be-8/)
+  const delayed=branchTo('Li-9','B-n','Be-8')
+  assert.equal(concepts.betaMinus.matches(delayed),false)
+  assert.equal(branchConcept(delayed),'delayedNeutron')
+  assert.match(recordMarkup(records.get('Be-8'),'orbital'),/Explain beta-delayed neutron emission · Li-9 to Be-8/)
 })
 
 test('incoming and outgoing information buttons resolve the same edge independently of navigation',()=>{
@@ -140,31 +152,89 @@ test('limits, unresolved or inconsistent destinations and composite modes have n
   for(const label of ['Cs-112','Tl-182','Es-241'])assert.equal(branchConcept(alpha(label)),undefined)
 })
 
-test('every mapped branch with a lesson gets the correct button at both ends and no other mode does',()=>{
+test('every arrow has the same explanation at both ends and multiple products only have a parent button',()=>{
   const changes={
     A:['alpha',-2,-2],'B-':['betaMinus',1,-1],'e+':['positronEmission',-1,1],
     EC:['electronCapture',-1,1],'B+':['captureOrPositron',-1,1],IT:['isomericTransition',0,0],
     p:['protonEmission',-1,0],n:['neutronEmission',0,-1],'2p':['twoProtonEmission',-2,0],
-    '2n':['twoNeutronEmission',0,-2],'3p':['threeProtonEmission',-3,0]
+    '2n':['twoNeutronEmission',0,-2],'3p':['threeProtonEmission',-3,0],...delayedChanges,
+    '2B-':['doubleBeta',2,-2],'14C':['carbon14',-6,-8],'20O':['oxygen20',-8,-12],
+    '23F':['fluorine23',-9,-14],'20Ne':['neon20',-10,-10],'22Ne':['neon22',-10,-12],
+    '24Ne':['neon24',-10,-14],'25Ne':['neon25',-10,-15],'28Mg':['magnesium28',-12,-16],
+    '32Si':['silicon32',-14,-18],'34Si':['silicon34',-14,-20]
+  }
+  const products={
+    SF:'spontaneousFission','B-SF':'delayedFissionMinus','B+SF':'delayedFissionPlus',
+    '24Ne+26Ne':'neon24or26','28Mg+30Mg':'magnesium28or30'
   }
   for(const n of nodes){
     const expected=[]
     for(const e of [...n.out,...n.parents]){
-      const [key,dz,dn]=(e.child?.parents.includes(e)&&changes[e.mode])||[]
+      const mapped=e.child?.parents.includes(e)
+      const key=mapped?changes[e.mode]?.[0]:e.op==='<'||e.op==='>'?undefined:products[e.mode]
+      if(mapped)assert.ok(key,`${n.label} ${e.mode}`)
       assert.equal(branchConcept(e),key,`${n.label} ${e.mode}`)
       if(!key)continue
       expected.push([key,e.node.id,e.node.out.indexOf(e)])
-      assert.equal(e.child.z-e.node.z,dz)
-      assert.equal(e.child.n-e.node.n,dn)
-      assert.doesNotMatch(concepts[key].explain(e),/undefined|NaN|null%/)
+      if(mapped){
+        const [,dz,dn]=changes[e.mode]
+        assert.equal(e.child.z-e.node.z,dz)
+        assert.equal(e.child.n-e.node.n,dn)
+      }else assert.equal(e.child,undefined)
+      const html=concepts[key].explain(e)
+      assert.doesNotMatch(html,/undefined|NaN|null%/)
+      if(!concepts[key].lesson){
+        assert.match(html,/<a href="https:\/\/[^"]+" target="_blank" rel="noopener noreferrer">[^]*opens in a new tab/)
+      }
     }
     const buttons=[...recordMarkup(n,'orbital').matchAll(/data-concept="(\w+)" data-parent="(\d+)" data-branch="(\d+)"/g)]
     assert.deepEqual(buttons.map(([,key,id,index])=>[key,+id,+index]).sort(),expected.sort(),n.label)
   }
 })
 
+test('double-beta and heavy cluster links explain the actual change without starting lessons',()=>{
+  const examples=[
+    ['Ge-76','2B-','Se-76',/germanium-76.*two protons in a single decay.*two electrons and two electron antineutrinos[^]*selenium-76.*34 protons and 42 neutrons.*mass number stays at 76[^]*two rows up and two columns left[^]*Fermilab/],
+    ['Ca-48','2B-','Ti-48',/share of decays is unknown/],
+    ['Ra-222','14C','Pb-208',/radium-222[^]*carbon-14.*6 protons and 8 neutrons.*lead-208.*82 protons and 126 neutrons[^]*222 to 208.*6 rows down and 8 columns left[^]*isotope total[^]*#clusterdecay/],
+    ['Pu-238','32Si','Hg-206',/silicon-32.*14 protons and 18 neutrons.*mercury-206[^]*estimate/]
+  ]
+  for(const [from,mode,to,pattern] of examples){
+    const edge=branchTo(from,mode,to)
+    const concept=concepts[branchConcept(edge)]
+    assert.equal(concept.lesson,undefined)
+    assert.match(concept.explain(edge),pattern)
+    for(const patch of [{child:null},{child:edge.node},{op:'<'},{note:'unresolved'}]){
+      assert.equal(branchConcept({...edge,...patch}),undefined)
+    }
+  }
+  assert.equal(branchConcept({...branchTo('U-235','20Ne','Pb-215'),mode:'25Ne'}),undefined)
+})
+
+test('fission and combined cluster entries explain the parent without inventing an arrow',()=>{
+  for(const [from,mode,pattern] of [
+    ['U-238','SF',/uranium-238.*splits on its own[^]*fragments[^]*spontaneousfission.html/],
+    ['Fm-241','SF',/share of decays is unknown/],
+    ['Tl-180','B+SF',/captures an atomic electron.*emits a positron.*80 protons and 100 neutrons.*beta-delayed fission[^]*KU Leuven/],
+    ['Ac-230','B-SF',/electron antineutrino.*90 protons and 140 neutrons.*beta-delayed fission/],
+    ['U-234','24Ne+26Ne',/either neon-24 or neon-26.*14 neutrons.*16[^]*210 or 208/],
+    ['Pu-238','28Mg+30Mg',/either magnesium-28 or magnesium-30.*16 neutrons.*18[^]*210 or 208[^]*estimate/]
+  ]){
+    const edge=branchTo(from,mode)
+    const concept=concepts[branchConcept(edge)]
+    assert.equal(concept.lesson,undefined)
+    assert.match(concept.explain(edge),pattern)
+    assert.ok(recordMarkup(edge.node,'orbital').includes(`Explain ${concept.title.toLowerCase()} · ${from}"`))
+    for(const patch of [{child:records.get('Pb-208')},{node:null},{op:'>'},{op:'?'},{note:'unresolved'}]){
+      assert.equal(branchConcept({...edge,...patch}),undefined)
+    }
+  }
+  assert.match(concepts.captureOrPositron.explain(branchTo('Tl-180','B+','Hg-180')),/excludes decays followed by fission/)
+  assert.ok(records.get('Pd-126m3').out.every(e=>!branchConcept(e)))
+})
+
 test('all authored views resolve, the prepared chart isolates both alpha arrows and excess folds to equal depth',()=>{
-  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay','isomeric-transition','proton-neutron-emission'])
+  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay','isomeric-transition','proton-neutron-emission','beta-delayed-particle-emission'])
   for(const entry of lessons){
     for(const view of [entry.view,...entry.passages.map(p=>p.view)].filter(Boolean)){
       if(view.nucleus)assert.ok(records.has(view.nucleus),view.nucleus)
@@ -246,6 +316,95 @@ test('emission exercises use mapped parents and the oxygen energy balance from t
   assert.ok(html.join('').includes(`${two} − ${one} = −${one-two}`))
   assert.equal(branchTo('K-31','3p','S-28').q,null)
   assert.match(html.at(-1),/Beyond the Atlas[^]*Q unknown[^]*Figure 2\(i\)[^]*argon-30/)
+})
+
+test('delayed arrows apply the beta change once before subtracting the emitted particles',()=>{
+  const totals={}
+  for(const node of nodes)for(const edge of node.out){
+    const concept=concepts[branchConcept(edge)]
+    if(concept?.lesson!==delayedLesson.id)continue
+    const {mode,child}=edge
+    assert.equal(edge.kind,'Other')
+    totals[mode]=(totals[mode]||0)+1
+    const html=concept.explain(edge)
+    const change=mode.startsWith('B-')?1:-1
+    const [,dz,dn]=delayedChanges[mode]
+    assert.ok(html.includes(`${node.z+change} protons and ${node.n-change} neutrons`))
+    assert.ok(html.includes(`${child.z} protons and ${child.n} neutrons`))
+    assert.ok(html.includes(`mass number falls from ${node.a} to ${child.a}`))
+    assert.ok(html.includes(dz===0?'same row':`${Math.abs(dz)} row${Math.abs(dz)>1?'s':''} ${dz>0?'up':'down'}`))
+    assert.ok(html.includes(`${Math.abs(dn)} column${Math.abs(dn)>1?'s':''} ${dn>0?'right':'left'}`))
+    if(change===1)assert.match(html,/neutron in .* becomes a proton.*electron antineutrino/)
+    else assert.match(html,/proton becomes a neutron.*captures an atomic electron.*emits a positron.*doesn’t tell us how often/)
+  }
+  for(const [mode,[,,,total]] of Object.entries(delayedChanges))assert.equal(totals[mode],total,mode)
+})
+
+test('delayed explanations distinguish clusters, multiple particles, uncertain shares and limits',()=>{
+  const explain=(...args)=>{
+    const edge=branchTo(...args)
+    return concepts[branchConcept(edge)].explain(edge)
+  }
+  assert.match(explain('Li-11','B-d','Li-9'),/deuteron, one proton and one neutron bound together/)
+  assert.match(explain('Li-11','B-t','Li-8'),/triton, one proton and two neutrons bound together/)
+  assert.match(explain('Li-11','B-2n','Be-9'),/two neutrons.*whether the particles left together/)
+  assert.match(explain('Mg-21','B+pA','O-16'),/proton and an alpha particle.*three protons and two neutrons/)
+  assert.match(explain('B-8','B+A','He-4'),/remaining helium-4 nucleus is itself an alpha particle/)
+  assert.match(explain('Be-11','B-p','Be-10'),/proton count returns[^]*NUBASE2020/)
+  assert.match(explain('Bi-212m','B-A','Pb-208'),/bismuth-212m[^]*alpha particle[^]*lead-208/)
+  assert.match(explain('Na-34','B-n','Mg-33'),/estimate/)
+  assert.match(explain('Cd-129','B-n','In-128'),/share of decays is unknown.*isotope total/)
+  assert.equal(branchConcept(branchTo('Ar-31','B+pA','Si-26')),undefined)
+  const edge=branchTo('N-17','B-n','O-16')
+  for(const patch of [{mode:'B-2n'},{mode:'B+p'},{child:null},{child:records.get('O-17')},
+    {child:{...edge.child,m:1}},{note:'residual'},{op:'>'},{op:'?'}]){
+    assert.equal(branchConcept({...edge,...patch}),undefined)
+  }
+})
+
+test('delayed particle examples highlight the intended branches with the prepared filters',()=>{
+  const html=checkPassages(delayedLesson).join('')
+  const views=[delayedLesson.view,...delayedLesson.passages.map(p=>p.view).filter(Boolean)]
+  const neutron=['N-17','B-n','O-16'],proton=['Ne-17','B+p','O-16']
+  const expected=[
+    ['N-17',[['N-17','B-','O-17'],neutron]],
+    ['O-16',[neutron,proton]],
+    ['O-16',[neutron,proton,['Na-20','B+A','O-16'],['Mg-21','B+pA','O-16']]],
+    ['Ne-20',[['Na-20','B+','Ne-20'],['Mg-21','B+p','Ne-20'],['Al-22','B+2p','Ne-20']]],
+    ['Li-11',[['Li-11','B-n','Be-10'],['Li-11','B-2n','Be-9']]]
+  ]
+  assert.equal(views.length,expected.length)
+  for(const [i,[label,arrows]] of expected.entries()){
+    const view=normalizeExploration(views[i])
+    assert.equal(view.nucleus,label)
+    assert.equal(view.position,0)
+    assert.equal(view.states,'ground')
+    const visible=n=>matchesPopulation(n,view.states,lifetimes[view.from]??0,lifetimes[view.to]??Infinity)
+    const shown=[...traceDecay(records.get(label),view.branch).edges].filter(e=>
+      visible(e.node)&&!e.child.m&&view.modes.some(k=>decayModes[k]===e.kind))
+    assert.deepEqual(shown.map(e=>[e.node.label,e.mode,e.child.label]).sort(),arrows.sort())
+    for(const {node,mode,child} of shown){
+      assert.ok(visible(child),child.label)
+      for(const text of [node.label,decayLabel(mode),child.label])assert.ok(html.includes(text),text)
+    }
+  }
+})
+
+test('delayed particle exercises compare Q values and count particles per parent decay',()=>{
+  const html=checkPassages(delayedLesson).join('')
+  const beta=branchTo('N-17','B-','O-17'),neutron=branchTo('N-17','B-n','O-16')
+  const mev=q=>(q/1000).toFixed(3)
+  assert.equal(mev(beta.q-neutron.q),'4.143')
+  assert.ok(html.includes(`${mev(beta.q)} − ${mev(neutron.q)} = 4.143 MeV`))
+  assert.ok(html.includes(`${beta.node.t} seconds`))
+  assert.ok(html.includes(`${neutron.p}%`))
+  const proton=branchTo('Ne-17','B+p','O-16')
+  assert.ok(html.includes(`${proton.p}%`)&&html.includes(`${10*proton.p} protons`))
+  const single=branchTo('Li-11','B-n','Be-10'),double=branchTo('Li-11','B-2n','Be-9')
+  assert.ok(html.includes(`${single.p}%`)&&html.includes(`${10*single.p} free neutrons`))
+  assert.ok(html.includes(`${double.p}%`)&&html.includes(`${10*double.p} × 2 = ${20*double.p}`))
+  assert.ok(branchTo('Li-11','B-3n','Be-8').p<delayedLesson.passages.find(p=>p.view?.nucleus==='Li-11').view.branch)
+  assert.match(html,/Beyond the Atlas[^]*cross-talk[^]*lithium-9[^]*Figure 1[^]*79 nanoseconds/)
 })
 
 test('IT explanations identify the lower state and preserve uncertainty about energies and shares',()=>{

@@ -23,7 +23,7 @@ export const betaMinus={
 
 ## Attach an explanation
 
-Add an entry to `concepts` in [concepts.js](../src/concepts.js). Its `lesson` must match the published ID. The four beta explanations all lead to `beta-decay`. Match the exact source mode, since `e+` means positron emission alone and `B+` groups electron capture and positron emission.
+Add an entry to `concepts` in [concepts.js](../src/concepts.js). To open a lesson, set `lesson` to its published ID. The four beta explanations all lead to `beta-decay`. For external reading alone, omit `lesson` and include a `reference(url, text)` in the explanation, as in `doubleBeta`. Match the exact source mode, since `e+` means positron emission alone and `B+` groups electron capture and positron emission.
 
 ```js
 const betaMinus=beta({
@@ -34,7 +34,9 @@ const betaMinus=beta({
 
 The inspector uses the same concept in both directions. Always read `edge.node` as the parent and `edge.child` as the daughter. For beta decay, `change` gives the change in proton count. The neutron count changes by the opposite amount.
 
-Use `matchesChange` to check the mode, both particle counts and the mapped destination. Limits and missing daughters have no explanation. Keep the explanation for estimates, unknown percentages and isotope totals, and use `qualification` to say what the data establish. For example, Li-9’s β− share excludes the separate β−n branch. The β−n branch changes the mass number and must never use the β− template.
+Use `matchesChange` to check the mode, both particle counts and the mapped destination. Limits, unresolved levels and missing daughters have no explanation. Fission and combined cluster entries have multiple possible products by definition. Use `matchesProducts` for these specific modes to explain the parent entry without drawing an arrow.
+
+Keep the explanation for estimates, unknown percentages and isotope totals, and use `qualification` to say what the data establish. For example, Li-9’s β− share excludes the separate β−n branch. The β−n branch changes the mass number and must never use the β− template.
 
 For a property, omit `mode` and call `learning.explain(key, record)` from the relevant control. Use the existing network and keep user input out of HTML templates.
 

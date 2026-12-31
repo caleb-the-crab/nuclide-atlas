@@ -144,9 +144,10 @@ export function setupLearning(explorations,atlas,arrangeDock){
       const concept=concepts[key]
       if(!concept?.matches(record))return
       const route=concept.mode?`<div class="route">${record.node.label}
-        <span style="color:${record.color}">${decayLabel(record.mode)} <i class="line"></i></span> ${record.child.label}</div>`:''
+        <span style="color:${record.color}">${decayLabel(record.mode)}${record.child?' <i class="line"></i>':''}</span> ${record.child?.label||''}</div>`:''
       show(concept.title,route+concept.explain(record))
       const lesson=lessons.find(entry=>entry.id===concept.lesson)
+      if(!lesson)return
       if(session.current?.lesson===lesson)action(content,'Return to lesson',resume,true)
       else action(content,'Learn more about '+lesson.title.toLowerCase(),()=>session.start(lesson.id),true)
     },
