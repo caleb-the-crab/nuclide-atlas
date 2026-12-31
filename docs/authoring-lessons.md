@@ -23,24 +23,20 @@ export const betaMinus={
 
 ## Attach an explanation
 
-Add an entry to `concepts` in [concepts.js](../src/concepts.js). Its `lesson` must match the published ID. Use the exact source mode and validate both endpoints. For example, a limited first template could accept only well-resolved ground-state branches.
+Add an entry to `concepts` in [concepts.js](../src/concepts.js). Its `lesson` must match the published ID. The four beta explanations all lead to `beta-decay`. Match the exact source mode, since `e+` means positron emission alone and `B+` groups electron capture and positron emission.
 
 ```js
-betaMinus:{
-  mode:'B-',title:'Beta minus decay',lesson:'beta-minus',
-  matches(e){
-    return e.mode===this.mode && isTransition(e) && !e.op && !e.note &&
-      e.p!=null && !e.node.m && e.child.levels.length===1 &&
-      e.child.z===e.node.z+1 && e.child.n===e.node.n-1
-  },
-  explain({node,child}){
-    return `<p>When ${name(node)} becomes ${name(child)}, a neutron changes into a proton.
-      The proton count rises from ${node.z} to ${child.z}.</p>`
-  }
-}
+const betaMinus=beta({
+  mode:'B-',title:'Beta minus decay',change:1,
+  what:parent=>`A neutron in ${parent} becomes a proton. An electron and an electron antineutrino leave the nucleus.`
+})
 ```
 
-The inspector automatically uses a matching concept in both directions. Always read `edge.node` as the parent and `edge.child` as the daughter. Keep estimates, limits and unresolved feeding distinct. For a property, omit `mode` and call `learning.explain(key, record)` from the relevant affordance. Use the existing network and keep user input out of HTML templates.
+The inspector uses the same concept in both directions. Always read `edge.node` as the parent and `edge.child` as the daughter. For beta decay, `change` gives the change in proton count. The neutron count changes by the opposite amount.
+
+Use `matchesChange` to check the mode, both particle counts and the mapped destination. Limits and missing daughters have no explanation. Keep the explanation for estimates, unknown percentages and isotope totals, and use `qualification` to say what the data establish. For example, Li-9’s β− share excludes the separate β−n branch. The β−n branch changes the mass number and must never use the β− template.
+
+For a property, omit `mode` and call `learning.explain(key, record)` from the relevant control. Use the existing network and keep user input out of HTML templates.
 
 [learn-ui.js](../src/learn-ui.js) handles the dialogs and non-modal drawer. The controller takes one exploration checkpoint before showing a lesson. Restarting keeps the same return point. A page reload retains only the last ID and zero-based passage index if storage works. Closing the drawer restores the session checkpoint with playback paused.
 

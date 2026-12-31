@@ -145,8 +145,9 @@ export function setupLearning(explorations,atlas,arrangeDock){
       const route=concept.mode?`<div class="route">${record.node.label}
         <span style="color:${record.color}">${record.kind} <i class="line"></i></span> ${record.child.label}</div>`:''
       show(concept.title,route+concept.explain(record))
-      if(session.current?.lesson.id===concept.lesson)action(content,'Return to lesson',resume,true)
-      else action(content,'Learn more about '+concept.title.toLowerCase(),()=>session.start(concept.lesson),true)
+      const lesson=lessons.find(entry=>entry.id===concept.lesson)
+      if(session.current?.lesson===lesson)action(content,'Return to lesson',resume,true)
+      else action(content,'Learn more about '+lesson.title.toLowerCase(),()=>session.start(lesson.id),true)
     },
     selection(node,independent){
       const button=$('lessonRecord')

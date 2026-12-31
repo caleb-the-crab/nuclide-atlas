@@ -294,8 +294,12 @@ async function init(){
   panel.addEventListener('toggle',event=>{
     const {dataset,open}=event.target
     if(!dataset.section)return
-    if(open)openSections.add(dataset.section)
-    else openSections.delete(dataset.section)
+    if(open){
+      // Reveal newly opened parents, but don't scroll on a record refresh.
+      if(dataset.section==='parents'&&!openSections.has('parents'))
+        event.target.scrollIntoView({block:'nearest'})
+      openSections.add(dataset.section)
+    }else openSections.delete(dataset.section)
   },true)
   function setCollapsed(collapsed){
     $('recordBody').hidden=collapsed
@@ -324,6 +328,7 @@ async function init(){
       const details=$(button.getAttribute('aria-controls'))
       details.hidden=!details.hidden
       button.setAttribute('aria-expanded',!details.hidden)
+      if(!details.hidden)button.closest('.branch').scrollIntoView({block:'nearest'})
     }else if(button.id==='minimise'){
       setCollapsed(!$('recordBody').hidden)
       atlas.panelChanged()

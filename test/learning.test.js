@@ -15,6 +15,13 @@ const {nodes}=createNetwork(JSON.parse(readFileSync(new URL('../public/data.json
 const records=new Map(nodes.map(n=>[n.label,n]))
 const alpha=label=>records.get(label).out.find(e=>e.mode==='A')
 const lesson=lessons.find(l=>l.id==='alpha-decay')
+const betaLesson=lessons.find(l=>l.id==='beta-decay')
+const branchTo=(from,mode,to)=>records.get(from).out.find(e=>e.mode===mode&&e.child?.label===to)
+const betaBranches=[
+  ['C-14','B-','N-14','betaMinus',100],['O-14','B+','N-14','captureOrPositron',100],
+  ['Na-22','e+','Ne-22','positronEmission',90.57],['Na-22','EC','Ne-22','electronCapture',9.43],
+  ['Cu-64','B-','Zn-64','betaMinus',38.48],['Cu-64','B+','Ni-64','captureOrPositron',61.52]
+]
 
 test('context comes from the actual alpha parent, daughter and branch qualifications',()=>{
   for(const [label,from,to,counts,remaining] of [
@@ -29,6 +36,7 @@ test('context comes from the actual alpha parent, daughter and branch qualificat
     assert.ok(html.includes(from)&&html.indexOf(from)<html.indexOf(to))
     assert.ok(html.includes(`two of its ${counts[0]} protons and two of its ${counts[1]} neutrons`))
     assert.ok(html.includes(`${remaining[0]} protons and ${remaining[1]} neutrons`))
+    assert.ok(html.includes(`mass number falls from ${edge.node.a} to ${edge.child.a}`))
     assert.match(html,/helium-4/)
     assert.match(html,/two places down.*two places to the left/)
   }
@@ -39,6 +47,69 @@ test('context comes from the actual alpha parent, daughter and branch qualificat
   assert.match(feeding,/uranium-235m/)
   assert.match(feeding,/estimate/)
   assert.doesNotMatch(feeding,/isotope total/)
+})
+
+test('beta explanations follow the exact source mode, parent, daughter and counts',()=>{
+  const text=e=>concepts[branchConcept(e)].explain(e).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()
+  for(const [from,mode,to,key,share] of betaBranches){
+    const edge=branchTo(from,mode,to)
+    assert.equal(edge.p,share)
+    assert.equal(branchConcept(edge),key)
+    assert.equal(concepts[key].lesson,betaLesson.id)
+    assert.ok(text(edge).includes(`${edge.child.z} protons and ${edge.child.n} neutrons`))
+    assert.ok(text(edge).includes(`mass number stays at ${edge.node.a}`))
+    assert.match(text(edge),mode==='B-'?/one place up and one to the left/:/one place down and one to the right/)
+  }
+  assert.match(text(branchTo('C-14','B-','N-14')),/A neutron in carbon-14 becomes a proton\. An electron and an electron antineutrino leave the nucleus\..*nitrogen-14/)
+  assert.match(text(branchTo('Na-22','e+','Ne-22')),/A proton in sodium-22 becomes a neutron\. A positron and an electron neutrino leave the nucleus\..*neon-22/)
+  assert.match(text(branchTo('Na-22','EC','Ne-22')),/A proton in sodium-22 captures an atomic electron and becomes a neutron\. An electron neutrino leaves the nucleus\..*neon-22/)
+  assert.match(text(branchTo('O-14','B+','N-14')),/In oxygen-14, a proton becomes a neutron\..*captures an atomic electron.*emits a positron.*electron neutrino.*nitrogen-14.*doesn’t tell us how many decays emit a positron/)
+  assert.match(text(branchTo('H-3','B-','He-3')),/2 protons and 1 neutron\./)
+  assert.match(text(branchTo('Cu-64','B+','Ni-64')),/61\.52% shown here is the combined share/)
+  assert.doesNotMatch(text(branchTo('Ar-31','B+','Cl-31')),/%/)
+})
+
+test('beta information buttons resolve the same edge from the parent and the daughter',()=>{
+  for(const [from,mode,to,key] of betaBranches){
+    const edge=branchTo(from,mode,to)
+    for(const record of [edge.node,edge.child]){
+      const html=recordMarkup(record,'orbital')
+      const button=[...html.matchAll(/<button class="concept" data-concept="(\w+)" data-parent="(\d+)" data-branch="(\d+)"[^>]*>/g)]
+        .find(([,,id,index])=>nodes[id].out[index]===edge)
+      assert.ok(button,`${from} ${mode} from ${record.label}`)
+      assert.equal(button[1],key)
+      assert.ok(button[0].includes(`${concepts[key].title.toLowerCase()} · ${from} to ${to}`))
+    }
+  }
+})
+
+test('beta explanations distinguish the particle change from the share and daughter state',()=>{
+  const explain=(...args)=>{
+    const edge=branchTo(...args)
+    return concepts[branchConcept(edge)].explain(edge)
+  }
+  assert.match(explain('Mg-22','B+','Na-22'),/sodium-22[^]*isotope total/)
+  assert.match(explain('Th-234','B-','Pa-234m'),/protactinium-234m[^]*estimate[^]*ENDF/)
+  assert.match(explain('Mo-99','B-','Tc-99m'),/technetium-99m[^]*rapid changes in energy/)
+  assert.doesNotMatch(explain('Mo-99','B-','Tc-99'),/isotope total/)
+  assert.match(explain('Tc-99m','B-','Ru-99'),/technetium-99m[^]*ruthenium-99/)
+  assert.match(explain('Nb-91m','e+','Zr-91'),/niobium-91m[^]*positron[^]*zirconium-91/)
+  assert.match(explain('Pu-232','EC','Np-232'),/share of decays is unknown/)
+  assert.match(explain('Te-123','EC','Sb-123'),/stable[^]*no decay rate/)
+  assert.match(explain('Li-9','B-','Be-9'),/beryllium-9[^]*estimate excludes decays followed by delayed particle emission/)
+  assert.match(explain('Be-14','B-','B-14'),/total includes decays[^]*share for this daughter alone is unknown/)
+})
+
+test('beta templates reject limits, inconsistent endpoints and delayed particle modes',()=>{
+  const edge=branchTo('C-14','B-','N-14')
+  for(const patch of [{op:'<'},{op:'>'},{op:'?'},{note:'unresolved'},{note:'inclusive 100%'},
+    {mode:'B+'},{mode:'2B-'},{mode:'B-n'},{child:null},{child:records.get('O-14')},{child:{...edge.child,m:1}},
+    {child:{...edge.child,n:8,a:15}},{node:{...edge.node,z:undefined}}]){
+    assert.equal(branchConcept({...edge,...patch}),undefined)
+  }
+  assert.ok(records.get('Li-9').out.some(e=>e.mode==='B-n'))
+  assert.equal(branchConcept(branchTo('Li-9','B-n','Be-8')),undefined)
+  assert.doesNotMatch(recordMarkup(records.get('Be-8'),'orbital'),/Explain [^"]* · Li-9 to Be-8/)
 })
 
 test('incoming and outgoing information buttons resolve the same edge independently of navigation',()=>{
@@ -65,17 +136,29 @@ test('limits, unresolved or inconsistent destinations and composite modes have n
     assert.equal(branchConcept({...edge,...patch}),undefined)
   }
   for(const label of ['Cs-112','Tl-182','Es-241'])assert.equal(branchConcept(alpha(label)),undefined)
-  for(const n of nodes)for(const e of n.out){
-    if(!branchConcept(e))continue
-    assert.equal(e.mode,'A')
-    assert.ok(e.child.parents.includes(e))
-    assert.equal(n.n-n.z,e.child.n-e.child.z)
-    assert.doesNotMatch(concepts.alpha.explain(e),/undefined|NaN/)
+})
+
+test('every mapped alpha and beta branch gets the correct button at both ends and no other mode does',()=>{
+  const keys={A:'alpha','B-':'betaMinus','e+':'positronEmission',EC:'electronCapture','B+':'captureOrPositron'}
+  for(const n of nodes){
+    const expected=[]
+    for(const e of [...n.out,...n.parents]){
+      const key=e.child?.parents.includes(e)?keys[e.mode]:undefined
+      assert.equal(branchConcept(e),key,`${n.label} ${e.mode}`)
+      if(!key)continue
+      expected.push([key,e.node.id,e.node.out.indexOf(e)])
+      const dz=key==='alpha'?-2:e.mode==='B-'?1:-1
+      assert.equal(e.child.z-e.node.z,dz)
+      assert.equal(e.child.n-e.node.n,key==='alpha'?-2:-dz)
+      assert.doesNotMatch(concepts[key].explain(e),/undefined|NaN|null%/)
+    }
+    const buttons=[...recordMarkup(n,'orbital').matchAll(/data-concept="(\w+)" data-parent="(\d+)" data-branch="(\d+)"/g)]
+    assert.deepEqual(buttons.map(([,key,id,index])=>[key,+id,+index]).sort(),expected.sort(),n.label)
   }
 })
 
 test('all authored views resolve, the prepared chart isolates both alpha arrows and excess folds to equal depth',()=>{
-  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay'])
+  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay'])
   for(const entry of lessons){
     for(const view of [entry.view,...entry.passages.map(p=>p.view)].filter(Boolean)){
       if(view.nucleus)assert.ok(records.has(view.nucleus),view.nucleus)
@@ -103,6 +186,63 @@ test('all authored views resolve, the prepared chart isolates both alpha arrows 
     assert.ok(lesson.passages[4].body.includes(`${n.n} − ${n.z} = 42`))
     if(n.z!==86)assert.ok(lesson.passages[2].body.includes(`${n.a} = ${n.z} + ${n.n}`))
   }
+})
+
+test('the three prepared beta views highlight only the arrows their passages describe',()=>{
+  assert.deepEqual(betaLesson.passages.map(p=>p.view?.nucleus),[undefined,undefined,undefined,undefined,'Na-22',undefined,'Cu-64'])
+  for(const [prepared,expected] of [
+    [betaLesson.view,[['C-14','β−','N-14'],['O-14','EC / β+','N-14']]],
+    [betaLesson.passages[4].view,[['Na-22','EC','Ne-22'],['Na-22','β+','Ne-22']]],
+    [betaLesson.passages[6].view,[['Cu-64','EC / β+','Ni-64'],['Cu-64','β−','Zn-64']]]
+  ]){
+    const view=normalizeExploration(prepared)
+    assert.equal(view.position,0)
+    // The Na-22 view relies on its minimum half-life of one minute.
+    const min=view.from==='any'?0:60
+    if(prepared.from)assert.equal(view.from,'1min')
+    const shown=[...traceDecay(records.get(view.nucleus),view.branch).edges].filter(e=>
+      view.modes.some(k=>decayModes[k]===e.kind)&&matchesPopulation(e.node,view.states,min,Infinity)&&!e.child.m)
+    assert.deepEqual(shown.map(e=>[e.node.label,e.kind,e.child.label]).sort(),expected.sort())
+  }
+})
+
+test('the beta lesson keeps its questions, final prompt, accessible maths and reading',()=>{
+  assert.equal(betaLesson.passages.length,7)
+  const html=betaLesson.passages.map((passage,step)=>{
+    if(step<6)assert.ok(passage.question.endsWith('?'))
+    return passageMarkup({lesson:betaLesson,step})
+  })
+  assert.equal(betaLesson.passages[6].question,undefined)
+  assert.match(betaLesson.passages[6].prompt,/more positrons or more beta electrons\?$/)
+  assert.match(html[1],/role="math" aria-label="A equals Z plus N"/)
+  assert.match(html[5],/role="math" aria-label="Z plus one, added to N minus one, equals A"/)
+  assert.match(html[6],/Beyond the Atlas[^]*38\.48%[^]*61\.52%[^]*17\.5 positrons/)
+  assert.equal(betaLesson.reading.length,4)
+  for(const {url} of betaLesson.reading)assert.ok(html[6].includes(url))
+  for(const [link] of html.join('').matchAll(/<a [^>]*>/g)){
+    assert.match(link,/href="https:\/\//)
+    assert.match(link,/target="_blank" rel="noopener noreferrer"/)
+  }
+})
+
+test('beta decay changes the chart only at a new view and restores the original on finishing',()=>{
+  const {atlas,session}=fixture()
+  const original=atlas.capture()
+  const nucleus=()=>atlas.capture().nucleus
+  session.start(betaLesson.id)
+  const seen=[nucleus()]
+  for(let i=0;i<6;i++){session.move(1);seen.push(nucleus())}
+  assert.deepEqual(seen,['N-14','N-14','N-14','N-14','Na-22','Na-22','Cu-64'])
+  session.move(-1)
+  assert.equal(nucleus(),'Na-22')
+  atlas.apply({...atlas.capture(),nucleus:'Ne-22'})
+  session.example()
+  assert.deepEqual(atlas.capture(),normalizeExploration(betaLesson.passages[4].view))
+  session.move(-1)
+  session.move(-1)
+  assert.deepEqual(atlas.capture(),normalizeExploration(betaLesson.view))
+  session.close()
+  assert.deepEqual(atlas.capture(),original)
 })
 
 test('seven passages include ungraded questions, accessible maths and protected external reading',()=>{

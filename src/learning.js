@@ -1,6 +1,7 @@
 import {alphaDecay} from './lessons/alpha-decay.js'
+import {betaDecay} from './lessons/beta-decay.js'
 
-export const lessons=[alphaDecay]
+export const lessons=[alphaDecay,betaDecay]
 const progressKey='nuclide-atlas.lesson.v1'
 
 // Render the drawer before framing an example or restoring the checkpoint.
