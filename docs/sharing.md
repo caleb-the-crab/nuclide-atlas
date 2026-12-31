@@ -8,6 +8,8 @@ During a lesson, **Share** still captures the current Atlas view. The camera rec
 
 Links use the current host and path. For example, [a local Fe-54 link](http://127.0.0.1:4173/?nucleus=Fe-54) opens your own running copy. For a class using a different installation, put the same query after the address your students can reach. All view information travels in the URL. No account, server-side storage or extra requests are needed. Each installation uses its own bundled scientific data.
 
+Isomer indices follow the bundled evaluation. For example, the 1,420.7 keV level called `Sc-58m` in the 2020 data is `Sc-58m3` in the 2026 data. Older links still select the index they specify. Check the excitation and lifetime before reusing a worksheet.
+
 ## Links for teaching
 
 | Open this view | Try this with the class |

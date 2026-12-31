@@ -8,20 +8,25 @@ const complete=n=>n?.e?.name&&Number.isInteger(n.z)&&n.z>0&&Number.isInteger(n.n
 const count=(value,particle)=>`${value} ${particle}${value===1?'':'s'}`
 const composition=n=>`${count(n.z,'proton')} and ${count(n.n,'neutron')}`
 
+// Notes that identify the daughter's energy level, not just its isotope.
+export const assigned=['nubase','endf','cascade']
+
 // The particle change can be known even when the share or energy level isn't.
 // Only a state-specific assignment can identify an isomer as the daughter.
 function matchesChange(edge,mode,dz,dn){
   const {node,child,op,note,p}=edge
   if(edge.mode!==mode||!isTransition(edge)||!complete(node)||!complete(child)||
     child.z-node.z!==dz||child.n-node.n!==dn||(op&&op!=='≈'))return false
-  if(note==='endf'||note==='cascade')return true
+  if(assigned.includes(note))return true
   if(child.m)return false
   if(!note)return true
+  if(note==='capture')return mode==='2B+'
+  if(note==='breakup')return mode==='B+p'&&p!=null
   if(mode!=='B-'&&mode!=='B+')return false
   return note==='residual'?p!=null:note.startsWith('inclusive ')&&p==null
 }
 
-function qualification({node,child,p,op,note,mode}){
+function qualification({node,child,p,op,note,mode,inferred}){
   const notes=[]
   if(node.stable)notes.push('The Atlas classifies this parent as stable. The percentage describes the reported decay path. It gives no decay rate.')
   if(note==='residual'||note?.startsWith('inclusive ')){
@@ -30,13 +35,16 @@ function qualification({node,child,p,op,note,mode}){
       `The total includes decays followed by ${process}. The share for this daughter alone is unknown.`)
   }
   else if(p==null)notes.push('This decay has been reported, but its share of decays is unknown.')
-  else if(op==='≈')notes.push('The percentage for this branch is an estimate.')
+  else if(note==='breakup')notes.push('This share excludes the rarer decays in which the whole nucleus breaks up.')
+  else if(op==='≈'&&!inferred)notes.push('The percentage for this branch is an estimate.')
   else if(p===100&&node.out?.length>1)notes.push('The percentage rounds to 100%. Other branches are also listed.')
+  if(inferred&&(p!=null||note))notes.push('This decay has been observed, but its share wasn’t measured directly. NUBASE2026 inferred the total by making the main branches add up to 100%.')
   if(mode==='IT'&&op==='≈'&&p===100&&node.out?.length>1)notes.push('Other branches are possible even though this one is shown as ≈100%.')
   if(note==='cascade')notes.push('The arrow includes rapid changes in energy that lead to the state shown.')
   else if(note==='endf')notes.push('The Atlas uses ENDF/B-VIII.0 to identify the daughter state shown here.')
-  else if(mode!=='IT'&&child?.levels?.length>1)notes.push('The arrow represents the isotope total. It does not tell us which energy level was reached first.')
-  if(mode==='B-p'&&node.label==='Be-11')notes.push('Experiments disagree about this branch. The Atlas uses the share listed in NUBASE2020. A later study reported an upper limit below that value.')
+  else if(note==='nubase')notes.push('NUBASE2026 gives a separate share for the daughter state shown here.')
+  else if(mode!=='IT'&&mode!=='2G'&&child?.levels?.length>1)notes.push('The arrow represents the isotope total. It does not tell us which energy level was reached first.')
+  if(mode==='B-p'&&node.label==='Be-11')notes.push('Experiments disagree about this branch. The Atlas uses the share listed in NUBASE2026. A later study reported an upper limit below that value.')
   return notes.length?`<p class="qualification">${notes.join(' ')}</p>`:''
 }
 
@@ -101,7 +109,7 @@ const isomericTransition={
     if(!matchesChange(edge,this.mode,0,0))return false
     // Only the first isomer has an implicit ground-state destination.
     return Number.isInteger(node.m)&&Number.isInteger(child.m)&&node.m>child.m&&child.m>=0&&
-      (node.m===1||note==='endf'||note==='cascade')&&
+      (node.m===1||assigned.includes(note))&&
       Number.isFinite(node.excitation)&&Number.isFinite(child.excitation)&&node.excitation>child.excitation&&
       (q==null||q>0&&Math.abs(node.excitation-child.excitation-q)<1e-6)
   },
@@ -114,6 +122,20 @@ const isomericTransition={
       <p>Both states have ${composition(node)}. The mass number stays at ${node.a}. On the Segrè chart the arrow stays within one stack because both particle counts stay the same.</p>
       <p>${drop} One arrow can include several steps. At each step the nucleus can emit a gamma ray or transfer energy directly to one of the atom’s electrons, ejecting it by <strong>internal conversion</strong>.</p>
       ${qualification(edge)}`
+  }
+}
+
+// Two photons link the same pair of states as the ordinary transition.
+const twoPhoton={
+  ...isomericTransition,mode:'2G',title:'Two-photon emission',
+  explain(edge){
+    const {node,child,q}=edge
+    const total=q==null?'the same total energy':`<strong>${q} keV</strong>`
+    return `<p>In <strong>two-photon emission (2γ)</strong>, a nucleus releases its energy as two gamma rays at once. Here <strong>${name(node)}</strong> reaches <strong>${name(child)}</strong> in a single step.</p>
+      <p>The two photons share ${total}. One can take more and the other less, but together they always account for the whole energy drop.</p>
+      <p>Both states have ${composition(node)}. The mass number stays at ${node.a}, so the arrow stays within one stack on the Segrè chart. The <strong>IT</strong> arrow beside it joins the same two states. That route usually sends out a single gamma ray or ejects one of the atom’s electrons.</p>
+      ${qualification(edge)}
+      <p>${reference('https://www.nature.com/articles/s41467-020-16787-4','Two photons from barium-137m · Nature Communications')}</p>`
   }
 }
 
@@ -183,6 +205,24 @@ const doubleBeta={
   }
 }
 
+// NUBASE groups several processes as 2B+. The importer admits only the paths
+// whose half-life notes identify double capture.
+const doubleCapture={
+  mode:'2B+',title:'Double electron capture',
+  matches(edge){
+    return edge.note==='capture'&&matchesChange(edge,this.mode,-2,2)
+  },
+  explain(edge){
+    const {node,child}=edge
+    return `<p>In <strong>double electron capture (2EC)</strong>, two protons in <strong>${name(node)}</strong> each capture an atomic electron and become neutrons in a single decay. In the ordinary form, two electron neutrinos leave the nucleus.</p>
+      <p>That gives <strong>${name(child)}</strong> with ${composition(child)}. The mass number stays at ${node.a}.</p>
+      <p>On the Segrè chart, move two rows down and two columns right. The arrow crosses the intervening row in one step. Double-beta decay (2β−) goes the opposite way.</p>
+      <p>This is one of the slowest processes ever measured. The ${node.label} record gives the half-life in zettayears (Zyr). One zettayear is a trillion billion years. The universe is only about 13.8 billion years old.</p>
+      ${qualification(edge)}
+      <p>${reference('https://www.nature.com/articles/s41586-019-1124-4','Watching xenon-124 capture two electrons · Nature')}</p>`
+  }
+}
+
 // Fission and combined cluster shares describe several possible outcomes.
 // Only explain those specific entries without an assigned daughter.
 function matchesProducts(edge,mode){
@@ -213,6 +253,23 @@ function fission(mode,title,first){
   }
 }
 
+// All the protons and neutrons leave in the emitted particles, so there is
+// nothing left to draw an arrow to.
+const breakup={
+  mode:'B+3Ap',title:'Breakup into three alpha particles and a proton',lesson:'beta-delayed-particle-emission',
+  matches(edge){
+    return matchesProducts(edge,this.mode)&&edge.node.z===8&&edge.node.n===5
+  },
+  explain(edge){
+    const {node}=edge
+    return `<p><strong>Read EC/β+ first.</strong> ${captureOrPositron.what(`<strong>${name(node)}</strong>`)} After this change we count ${composition({z:node.z-1,n:node.n+1})}, still ${node.a} in all.</p>
+      <p><strong>Now read 3αp.</strong> The excited nucleus breaks up into <strong>three alpha particles and a proton</strong>. Each alpha particle has two protons and two neutrons, so three of them account for six of each. The last proton brings the count to seven protons and six neutrons.</p>
+      <p>Nothing else remains. The Atlas lists this branch under ${node.label} without drawing an arrow because there is no nucleus left at the other end.</p>
+      ${qualification(edge)}
+      <p>${reference('https://www.osti.gov/servlets/purl/2419412','Observing the breakup after oxygen-13 decay · OSTI (PDF)')}</p>`
+  }
+}
+
 function cluster(mode,element,z){
   const [a,other]=mode.split('+').map(code=>parseInt(code,10))
   const n=a-z
@@ -238,7 +295,7 @@ function cluster(mode,element,z){
 }
 
 export const concepts={
-  alpha,betaMinus,positronEmission,electronCapture,captureOrPositron,isomericTransition,
+  alpha,betaMinus,positronEmission,electronCapture,captureOrPositron,isomericTransition,twoPhoton,
   protonEmission:emission('p','Proton emission',-1,0),
   neutronEmission:emission('n','Neutron emission',0,-1),
   twoProtonEmission:emission('2p','Two-proton emission',-2,0),
@@ -257,7 +314,7 @@ export const concepts={
   delayedProtonMinus:delayed('B-p','Proton emission after beta minus decay',1,0,'one proton'),
   delayedDeuteron:delayed('B-d','Beta-delayed deuteron emission',1,1,'a deuteron, one proton and one neutron bound together'),
   delayedTriton:delayed('B-t','Beta-delayed triton emission',1,2,'a triton, one proton and two neutrons bound together'),
-  doubleBeta,
+  doubleBeta,doubleCapture,breakup,
   spontaneousFission:fission('SF','Spontaneous fission'),
   delayedFissionMinus:fission('B-SF','Fission after beta minus decay',betaMinus),
   delayedFissionPlus:fission('B+SF','Fission after electron capture or positron emission',captureOrPositron),

@@ -14,10 +14,10 @@ const get=label=>byLabel.get(label)
 const grounds=nodes.filter(n=>!n.m)
 
 test('indices are unique and preserve gaps, without resonances or withdrawn states',()=>{
-  assert.equal(nodes.length,5335)
+  assert.equal(nodes.length,5498)
   assert.equal(byLabel.size,nodes.length)
-  assert.equal(grounds.length,3402)
-  assert.equal(grounds.filter(n=>n.levels.length>1).length,1328)
+  assert.equal(grounds.length,3443)
+  assert.equal(grounds.filter(n=>n.levels.length>1).length,1396)
   for(const n of nodes){
     assert.equal(n.levels[0].m,0)
     assert.ok(n.levels.every(x=>x.z===n.z&&x.n===n.n))
@@ -25,9 +25,10 @@ test('indices are unique and preserve gaps, without resonances or withdrawn stat
   }
   assert.deepEqual(get('Sb-125').levels.map(x=>x.m),[0,1,2,4])
   assert.ok(!get('W-174m')&&!get('Li-10m')&&!get('Be-13m3'))
-  assert.equal(get('Ru-91m').excitation,null)
-  assert.ok(get('Ru-91m').flags.includes('*'))
-  assert.ok(get('Ru-91m').out.every(edge=>edge.q==null))
+  assert.equal(get('Ru-91m').excitation,430)
+  assert.equal(get('Sc-56m').excitation,null)
+  assert.ok(get('Sc-56m').flags.includes('*'))
+  assert.ok(get('Sc-56m').out.every(edge=>edge.q==null))
 })
 
 test('search treats state numbers separately from mass in both naming orders',()=>{
@@ -67,8 +68,8 @@ test('Ta-180m alone carries the natural abundance and has no observed decay',()=
   assert.deepEqual(nodes.filter(n=>n.stable&&n.m).map(n=>n.label),['Ta-180m'])
   assert.equal(ta.life,'Observationally stable')
   assert.equal(ta.spin,'9-')
-  assert.equal(ta.excitation,76.79)
-  assert.equal(ta.abundance,'0.01201')
+  assert.equal(ta.excitation,77.3)
+  assert.equal(ta.abundance,'0.01176')
   assert.equal(ground.abundance,null)
   assert.equal(ground.t,8.154*3600)
   assert.equal(ground.spin,'1+')
@@ -87,7 +88,8 @@ test('resolved IT reduces excitation at fixed Z and N and skips unresolved endpo
     assert.ok(node.excitation>child.excitation)
     if(q!=null)assert.ok(Math.abs(node.excitation-child.excitation-q)<1e-6)
   }
-  assert.equal(get('Th-229m').out[0].q,.00815)
+  assert.equal(get('Th-229m').out[0].q,.008356)
+  assert.equal(get('Th-229m').uncertainty,null)
   assert.equal(get('Hf-178m2').out[0].child,get('Hf-178m'))
   assert.ok(traceDecay(get('Hf-178m2')).nodes.has(get('Hf-178')))
   assert.ok(get('Al-26m').parents.some(e=>e.node===get('Si-26')))

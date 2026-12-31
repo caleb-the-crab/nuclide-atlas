@@ -1,9 +1,10 @@
 import {isTransition} from './decay.js'
-import {branchConcept,concepts} from './concepts.js'
+import {assigned,branchConcept,concepts} from './concepts.js'
 import {closures} from './layout.js'
 import {scaleValue} from './scales.js'
 
-export const decayLabel=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
+export const decayLabel=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission',
+  '2B+':'2EC','2G':'2γ','B+3Ap':'β+3αp'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
 const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
 const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
 const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation
@@ -15,8 +16,9 @@ export function arrowTooltip({node,child,mode,q,color}){
 }
 
 const insights={
+  'Ni-48':'The two delayed proton branches each have large uncertainties. Together with direct two-proton emission, the quoted central values add to 115%. A separate share for beta decay without particle emission cannot be determined.',
   'Tc-99m':'The nucleus usually sheds 142.68 keV in stages. A conversion electron takes energy in the first step. The familiar 140.5 keV gamma ray comes from the next step.',
-  'Tc-99':'Compare the 211,100 years here with six hours in Tc-99m. Both states can reach Ru-99 by β− decay.',
+  'Tc-99':'Compare the 211,500 years here with six hours in Tc-99m. Both states can reach Ru-99 by β− decay.',
   'Mo-99':'About 88 in 100 decays reach Tc-99m. Follow that branch, then IT, to see where the remaining excitation goes.',
   'Ta-180m':'A large change in spin, a change in parity and little energy to release make the return to 1+ extremely slow. No decay has been observed. Compare the 8.154-hour ground state.',
   'Ta-180':'Naturally occurring Ta-180 is in the 9− isomer. This 1+ ground state decays in hours.',
@@ -45,24 +47,31 @@ const warnings=x=>[
 function branch(e,index,incoming=false){
   const {mode,child,node,op,p,q,note,color}=e
   const other=incoming?node:child
-  const products=mode.includes('SF')?'Multiple fission products':/^\d+[A-Z][a-z]?\+\d/.test(mode)?'Combined share for two possible clusters':''
-  const dest=other?.label||(products?'':mode==='IT'?'Level unresolved':'Daughter unavailable')
+  const internal=mode==='IT'||mode==='2G'
+  // These entries have several products or none, so they never have a daughter.
+  const products=mode.includes('SF')?'Multiple fission products':mode==='B+3Ap'?'Three alpha particles and a proton · No residual nucleus':
+    /^\d+[A-Z][a-z]?\+\d/.test(mode)?'Combined share for two possible clusters':''
+  const dest=other?.label||(mode==='B+3Ap'?'Breakup':products?'':internal?'Level unresolved':'Daughter unavailable')
   const prob=p==null?'Unknown':op.replace('<','&lt;')+p+'%'
   // Always read counts from parent to daughter, including incoming branches.
-  const counts=mode==='IT'?'Z and N unchanged<br>':child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
+  const counts=internal?'Z and N unchanged<br>':child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
   let info=products||(q==null?'Q unknown':'Q '+energy(q))
-  if(mode==='IT')info=q==null?'Energy drop unknown':'Energy drop '+q+' keV'
+  if(internal)info=q==null?'Energy drop unknown':'Energy drop '+q+' keV'
   if(mode.startsWith('B+')&&q!=null){
     info='Q<sub>EC</sub> '+energy(q)
     if(q>1021.9979)info+=' · Q<sub>β+</sub> '+energy(q-1021.9979)
   }
   if(note==='unresolved')info='Total IT · final level unresolved'
+  else if(note==='nubase')info+='<br>State feeding · NUBASE2026'
   else if(note==='endf')info+='<br>State feeding · ENDF/B-VIII.0'
   else if(note==='cascade')info+='<br>Includes prompt cascades'
-  else if(note)info+='<br>'+(note==='residual'?'Share excludes delayed branches':note.replace('inclusive ','Including delayed branches · '))
-  if(mode!=='IT'&&child?.levels.length>1&&note!=='cascade'&&note!=='endf')info+='<br>Isotope total · state feeding unknown'
+  else if(note==='breakup')info+='<br>Excludes the three-alpha breakup counted in the proton total'
+  else if(note==='residual')info+='<br>Share excludes delayed branches'
+  else if(note.startsWith('inclusive '))info+='<br>'+note.replace('inclusive ','Including delayed branches · ')
+  if(e.inferred)info+='<br>Observed mode · intensity inferred by NUBASE normalization'
+  if(!internal&&child?.levels.length>1&&!assigned.includes(note))info+='<br>Isotope total · state feeding unknown'
   if(op==='>'||op==='<')info+='<br>Limit on branch percentage'
-  if(!child&&!products&&mode!=='IT')info+=' · daughter unavailable'
+  if(!child&&!products&&!internal)info+=' · daughter unavailable'
   const arrow=`<i class="line" style="color:${color}"></i>`
   const symbol=`<span style="color:${color}">${decayLabel(mode)}</span>`
   const concept=branchConcept(e)
@@ -115,9 +124,11 @@ export function recordMarkup(n,scheme,open=new Set()){
     n.spin&&pair('Spin &amp; parity (Jπ)',spin(n)),
     scheme!=='binding'&&pair('Binding energy',binding.label)
   ].filter(Boolean).join('')
-  const sources=`<p>${n.supplement?'IAEA LiveChart':'NUBASE2020'} · <a href="https://www.nndc.bnl.gov/nudat3/getdataset.jsp?nucleus=${n.a}${n.e.symbol.toUpperCase()}" target="_blank" rel="noopener">Explore NuDat</a>
-    ${n.label==='Ta-180m'?' · <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">2022 excitation measurement</a>':''}</p>
-    ${n.abundance!=null?'<p>Natural abundance · '+(n.label==='Ta-180m'?'NUBASE2020':'IAEA LiveChart')+'</p>':''}
+  const sources=`<p><a href="https://doi.org/10.1088/1674-1137/aebced" target="_blank" rel="noopener">NUBASE2026</a> · <a href="https://www.nndc.bnl.gov/nudat3/getdataset.jsp?nucleus=${n.a}${n.e.symbol.toUpperCase()}" target="_blank" rel="noopener">Explore NuDat</a></p>
+    <p>Masses and binding · <a href="https://doi.org/10.1088/1674-1137/aebceb" target="_blank" rel="noopener">AME2026</a></p>
+    ${n.discoveryYear?`<p>${n.m?'Isomer':'Isotope'} discovery · ${n.discoveryYear} · <a href="https://people.frib.msu.edu/~chenj/isotope-discovery/${n.m?'isomers/':''}archived.html" target="_blank" rel="noopener">FRIB</a></p>`:''}
+    ${n.life.includes('(IAEA)')?'<p>Half-life · IAEA LiveChart (2023)</p>':''}
+    ${n.abundance!=null?'<p>Natural abundance · NUBASE2026</p>':''}
     <p>≈ and (est.) mark estimates. Parentheses indicate tentative assignments. A dash or question mark indicates missing data.</p>
     <button class="help" id="dataHelp">About the data</button>`
   return `<div class="recordHead">

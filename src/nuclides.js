@@ -4,26 +4,26 @@ export const blocks={s:'#ff8068',p:'#ffcf73',d:'#83bff1',f:'#90d3a8'}
 export const isomerColor='#54e5cc'
 export const levelColors=['#adaba5',isomerColor,'#75bdff','#c5a0ff','#ff91b4','#ff9764','#ffdf79']
 export const modes={'α':'#ffd05b','β−':'#76caff','EC / β+':'#ee95b7','β+':'#ff795c','EC':'#bcadff',IT:isomerColor,Other:'#a5d78d'}
-const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC',IT:'IT'}[m]||'Other')
+const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC',IT:'IT','2G':'IT'}[m]||'Other')
 
 export function createNetwork({elements,rows}){
   const families=new Map()
-  const nodes=rows.map(([z,n,t,life,abundance,supplement,decays,m,spin,excitation,uncertainty,flags,binding,bindingEstimated],id)=>{
+  const nodes=rows.map(([z,n,t,life,abundance,discoveryYear,decays,m,spin,excitation,uncertainty,flags,binding,bindingEstimated],id)=>{
     const e=elements[z],a=z+n,stable=t==='stable'
     const suffix=m===0?'':m===1?'m':'m'+m
     const key=z+','+n
     if(!families.has(key))families.set(key,[])
     const levels=families.get(key)
     const node={id,z,n,a,e,m,suffix,levels,spin,excitation,uncertainty,flags,binding,bindingEstimated,
-      stable,t:stable?Infinity:t,life,abundance,supplement,decays,
+      stable,t:stable?Infinity:t,life,abundance,discoveryYear,decays,
       label:e.symbol+'-'+a+suffix,parents:[],out:[]}
     levels.push(node)
     return node
   })
   const edges=[]
-  for(const node of nodes)for(const [mode,to,p,q,op,note] of node.decays){
+  for(const node of nodes)for(const [mode,to,p,q,op,note,inferred] of node.decays){
     const child=nodes[to], kind=group(mode)
-    const edge={node,child,mode,p,q,op,note,kind,color:modes[kind]}
+    const edge={node,child,mode,p,q,op,note,inferred,kind,color:modes[kind]}
     node.out.push(edge)
     if(isTransition(edge)){
       edges.push(edge)

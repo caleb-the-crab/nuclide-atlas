@@ -36,7 +36,7 @@ export const isomericTransition={
       body:`<p>We measure from the ground state, so its <strong>extra</strong> energy is zero. Tc-99m has <strong>142.6836 keV</strong> more energy than Tc-99. The Atlas calls this difference the <strong>excitation</strong> of Tc-99m.</p>
         <p>Most excited nuclear states last only a tiny fraction of a second. Sometimes a nucleus can stay excited long enough for us to follow its decay separately. We call such a state a ${reference(glossary,'nuclear isomer')}. The <strong>m</strong> stands for <strong>metastable</strong>, a word for this unusually long wait.</p>
         <p>Compare the <strong>Half-life</strong> entries. A half-life is the time it takes for about half of a large group of nuclei in a particular state to decay. We can’t predict when any one nucleus will decay.</p>
-        <p>The ground state has a half-life of about <strong>211,100 years</strong>. Even at its lowest energy, technetium-99 can still decay by changing into another element.</p>
+        <p>The ground state has a half-life of about <strong>211,500 years</strong>. Even at its lowest energy, technetium-99 can still decay by changing into another element.</p>
         <p>For Tc-99m the half-life is about <strong>six hours</strong>. Imagine starting with 1,000 nuclei in this excited state and adding no more. After six hours, about 500 will still be Tc-99m.</p>`,
       question:'After a second six-hour period, about how many of the original 1,000 nuclei will still be Tc-99m?'
     },
@@ -57,12 +57,12 @@ export const isomericTransition={
         <p>Now compare the two arrows pointing <em>out of</em> Tc-99m. Each possible path is called a <strong>branch</strong>. Open the chevron beside each branch to check the counts.</p>
         <p><strong>IT to Tc-99.</strong> Internal conversion ejects one of the electrons surrounding the nucleus. Losing an electron changes the atom’s electric charge. The nucleus still has 43 protons and 56 neutrons.</p>
         <p><strong>β− to Ru-99.</strong> A neutron turns into a proton. The decay creates a new electron and an electron antineutrino, which both leave the nucleus. With 44 protons and 55 neutrons, the nucleus now belongs to a different element, ruthenium.</p>
-        <p>The symbol ≈ means “approximately”. The Atlas shows <strong>≈100%</strong> for IT because the competing β− branch is so rare. Only about <strong>0.0037%</strong> of Tc-99m decays reach ruthenium-99 without passing through the Tc-99 ground state. That’s about 37 in a million.</p>`,
+        <p>The Atlas shows <strong>99.9963%</strong> for IT because the competing β− branch is so rare. Only about <strong>0.0037%</strong> of Tc-99m decays reach ruthenium-99 without passing through the Tc-99 ground state. That’s about 37 in a million.</p>`,
       question:'Can a nucleus that took the IT path to Tc-99 still reach Ru-99? Which arrow would it follow next?'
     },
     {
       title:'One arrow can include two steps',
-      body:`<p>Yes. Follow <strong>Tc-99m → Tc-99</strong> by IT, then <strong>Tc-99 → Ru-99</strong> by β−. The second decay can come much later. Its half-life is the 211,100 years we saw for the ground state.</p>
+      body:`<p>Yes. Follow <strong>Tc-99m → Tc-99</strong> by IT, then <strong>Tc-99 → Ru-99</strong> by β−. The second decay can come much later. Its half-life is the 211,500 years we saw for the ground state.</p>
         <p>Now look more closely at just the first arrow. The full energy drop is about <strong>142.68 keV</strong>. Yet the gamma ray most often seen from Tc-99m carries about <strong>140.51 keV</strong>. Where did the other 2.17 keV go?</p>
         <p>The ${reference(technetium,'technetium-99 decay diagram')} on page 4 shows three horizontal lines. Each line stands for an energy level. The middle line is a short-lived state that has no cube of its own in the Atlas. The nucleus usually passes through it in a quick sequence of two steps called a <strong>cascade</strong>.</p>
         <ol>

@@ -34,7 +34,7 @@ const betaMinus=beta({
 
 The inspector uses the same concept in both directions. Always read `edge.node` as the parent and `edge.child` as the daughter. For beta decay, `change` gives the change in proton count. The neutron count changes by the opposite amount.
 
-Use `matchesChange` to check the mode, both particle counts and the mapped destination. Limits, unresolved levels and missing daughters have no explanation. Fission and combined cluster entries have multiple possible products by definition. Use `matchesProducts` for these specific modes to explain the parent entry without drawing an arrow.
+Use `matchesChange` to check the mode, both particle counts and the mapped destination. Limits, unresolved levels and missing daughters have no explanation. Notes in `assigned` identify the daughter’s energy level. The importer’s `capture` note is required for double electron capture because `2B+` can also cover positron emission. Fission and combined cluster entries have multiple possible products by definition. The O-13 breakup leaves no nucleus at all. Use `matchesProducts` for these specific modes to explain the parent entry without drawing an arrow.
 
 Keep the explanation for estimates, unknown percentages and isotope totals, and use `qualification` to say what the data establish. For example, Li-9’s β− share excludes the separate β−n branch. The β−n branch changes the mass number and must never use the β− template.
 

@@ -11,17 +11,17 @@ const primary=html=>html.split('<div class="secondary">')[0]
 
 test('arrow tooltips use the specific daughter state, mode and branch energy',()=>{
   const iodine=byLabel.get('I-131').out.find(e=>e.child?.label==='Xe-131m')
-  assert.equal(arrowTooltip(iodine).replace(/<[^>]+>/g,''),'I-131 β− → Xe-131m [Q 806.92 keV]')
-  const combined=byLabel.get('K-40').out.find(e=>e.mode==='B+')
-  assert.match(arrowTooltip(combined),/EC \/ β\+ →.*Ar-40.*Q<sub>EC<\/sub> .* MeV/)
+  assert.equal(arrowTooltip(iodine).replace(/<[^>]+>/g,''),'I-131 β− → Xe-131m [Q 808.33 keV]')
+  const combined=byLabel.get('Cu-64').out.find(e=>e.mode==='B+')
+  assert.match(arrowTooltip(combined),/EC \/ β\+ →.*Ni-64.*Q<sub>EC<\/sub> .* MeV/)
   assert.match(arrowTooltip({...iodine,mode:'B-n',q:null}),/β−n →.*Q unknown/)
 })
 
 test('presets correspond to the manual filters and count states individually',()=>{
   for(const [name,filter,min,ground,isomers] of [
-    ['stable','all',Infinity,253,1],
-    ['ground','ground',0,3402,0],
-    ['isomers','isomers',0,0,1933],
+    ['stable','all',Infinity,250,1],
+    ['ground','ground',0,3443,0],
+    ['isomers','isomers',0,0,2055],
     ['abundance','abundance',0,288,1]
   ]){
     assert.equal(activePreset(filter,min,Infinity,false),name)
@@ -34,8 +34,8 @@ test('presets correspond to the manual filters and count states individually',()
   assert.equal(activePreset('abundance',0,3600,false),null)
   const abundant=label=>matchesPopulation(byLabel.get(label),'abundance',0,Infinity)
   assert.ok(abundant('K-40')&&abundant('Ta-180m')&&!abundant('Ta-180'))
-  assert.ok(matchesPopulation(byLabel.get('Li-12'),'all',0,Infinity))
-  assert.ok(!matchesPopulation(byLabel.get('Li-12'),'all',0,1))
+  assert.ok(matchesPopulation(byLabel.get('B-18'),'all',0,Infinity))
+  assert.ok(!matchesPopulation(byLabel.get('B-18'),'all',0,1))
   assert.ok(matchesPopulation(byLabel.get('Te-123'),'all',Infinity,Infinity))
 })
 
@@ -69,14 +69,15 @@ test('outgoing routes stay outside disclosures with energy and feeding available
   assert.match(c,/Follow β− N-14 · 100%/)
   assert.match(c,/id="decay0" hidden>Z 6 → 7 · N 8 → 7<br>Q 156.48 keV/)
   const k=primary(panel('K-40'))
-  assert.match(k,/Follow β− Ca-40 · 89.28%/)
-  assert.match(k,/Follow EC \/ β\+ Ar-40 · 10.72%/)
-  assert.match(k,/Q<sub>EC<\/sub>.*Q<sub>β\+<\/sub>/)
+  assert.match(k,/Follow β− Ca-40 · 89.59%/)
+  assert.match(k,/Follow EC Ar-40 · 10.41%/)
+  assert.doesNotMatch(k,/Q<sub>β\+<\/sub>/)
+  assert.match(primary(panel('Cu-64')),/Q<sub>EC<\/sub>.*Q<sub>β\+<\/sub>/)
   assert.match(k,/0.0117%/)
   const u=primary(panel('U-238'))
   assert.match(u,/Follow α Th-234 · 100%/)
   assert.match(u,/Spontaneous fission/)
-  assert.match(u,/0.0000544%/)
+  assert.match(u,/0.0000545%/)
   assert.match(primary(panel('Mo-99')),/Includes prompt cascades/)
   assert.match(primary(panel('Th-234')),/ENDF\/B-VIII.0/)
   const b=primary(panel('Be-14'))
@@ -90,25 +91,24 @@ test('outgoing routes stay outside disclosures with energy and feeding available
 
 test('metastable states retain excitation, ground comparison and exceptional insights',()=>{
   const tc=primary(panel('Tc-99m'))
-  for(const term of ['6.0066 hours','142.6836 ± 0.0011 keV','211,100 years','≈100%','0.0037%','140.5 keV'])assert.ok(tc.includes(term),term)
+  for(const term of ['6.0066 hours','142.6836 ± 0.0011 keV','211,500 years','99.9963%','0.0037%','140.5 keV'])assert.ok(tc.includes(term),term)
   const ta=primary(panel('Ta-180m'))
-  for(const term of ['Observationally stable','76.79 ± 0.55 keV','8.154 hours','0.01201%','No decay has been observed'])assert.ok(ta.includes(term),term)
+  for(const term of ['Observationally stable','77.3 ± 0.4 keV','8.154 hours','0.01176%','No decay has been observed'])assert.ok(ta.includes(term),term)
   assert.equal(primary(panel('Y-98')).match(/aria-pressed=/g).length,7)
   assert.doesNotMatch(primary(panel('Sb-125m4')),/Sb-125m3/)
 })
 
 test('incomplete records never invent destinations or suppress scientific qualifications',()=>{
-  const ru=primary(panel('Ru-91m','binding'))
-  assert.match(ru,/No binding data/)
-  assert.match(ru,/Unresolved/)
-  assert.match(ru,/ordering is uncertain/)
+  const sc=primary(panel('Sc-56m','binding'))
+  assert.match(sc,/No binding data/)
+  assert.match(sc,/Unresolved/)
+  assert.match(sc,/ordering is uncertain/)
   assert.match(primary(panel('Co-70m')),/ENSDF and NUBASE/)
-  assert.match(primary(panel('Sc-56m')),/Unresolved/)
   assert.match(primary(panel('Fe-67m2')),/≈450/)
   const y=primary(panel('Y-98m3'))
   assert.match(y,/Level unresolved/)
   assert.doesNotMatch(y,/button class="edge"/)
-  assert.match(primary(panel('Li-12')),/Unknown/)
+  assert.match(primary(panel('B-18')),/Unknown/)
   assert.match(primary(panel('Li-12')),/No branch listed/)
   assert.doesNotMatch(panel('F-30','binding'),/Nuclear properties|Parent states|Compare states/)
 })

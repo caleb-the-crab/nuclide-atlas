@@ -10,7 +10,7 @@ For beta decay, open **Parent states** in the **N-14** record. Compare the **β�
 
 For an isomeric transition, search for **Tc-99m** and choose the information button beside **IT**. The lesson explains why one arrow can include both a conversion electron and a gamma ray. Then you’ll follow two IT arrows through different states of **hafnium-178**.
 
-For proton and neutron emission, open **Parent states** in the **He-4** record. Compare the green **p**, **n** and **2p** arrows. Then use the energies of the **n** and **2n** arrows into **O-24** to see whether oxygen-26 can lose one neutron at a time. Finish with the **3p** arrow from **K-31**.
+For proton and neutron emission, open **Parent states** in the **He-4** record. Compare the green **p**, **n** and **2p** arrows. Then use the energies of the **n** and **2n** arrows into **O-24** to see whether oxygen-26 can lose one neutron at a time. Finish with the three-proton decays of **Al-20** and **K-31**. The Atlas draws one arrow for the first and two for the second.
 
 For beta-delayed particle emission, start at **N-17**. Why does the neutron count fall by two on the **β−n** arrow? Compare the two main paths into **O-16**, then work out how many neutrons come from the **β−2n** branch of **Li-11**.
 
@@ -75,7 +75,7 @@ The arrow goes one square left and one up. The element changes because Z changes
 - A neutral C-14 atom is slightly heavier than a neutral N-14 atom. The difference makes about **156.5 keV** available.
 - C-12 is lighter than N-12. The same change would need an *input* of about **17,338 keV**, so it does not happen spontaneously.
 
-You can check both values in the [LiveChart data](../raw/iaea.csv). The `qbm` column gives the energy available for beta minus decay in kiloelectronvolts (keV), and a negative value means the decay is not possible.
+You can check both values in the [AME2026 mass table](../raw/mass_1.mas26). The beta-decay energy column gives the energy available for beta minus decay in kiloelectronvolts (keV), and a negative value means the decay is not possible.
 
 ## 3. Predict where an arrow will land
 
@@ -91,10 +91,10 @@ What leaves the nucleus or changes inside it determines how far to move in Z and
 | **n** · neutron emission | A neutron leaves. | 1 left | He-5 → He-4 |
 | **2p** · two-proton emission | Two protons leave. | 2 down | Be-6 → He-4 |
 | **2n** · two-neutron emission | Two neutrons leave. | 2 left | O-26 → O-24 |
-| **3p** · three-proton emission | Three protons leave. | 3 down | K-31 → S-28 |
+| **3p** · three-proton emission | Three protons leave. | 3 down | Al-20 → Ne-17 |
 | **IT** · isomeric transition | The nucleus loses excitation energy. | Same Z and N, lower energy | Tc-99m → Tc-99 |
 
-Positron emission and electron capture reach the same daughter by different routes. When the source does not separate them, the atlas shows one **EC / β+** arrow. Select **Na-22** to see them listed separately.
+Positron emission and electron capture reach the same daughter by different routes. When the source does not separate them, the atlas shows one **EC / β+** arrow. For **Na-22**, NUBASE2026 separates positron emission (90.33%) and electron capture (9.67%).
 
 Some decays happen in quick succession and are drawn as one arrow. For **Li-9**, **β−n** means beta decay followed by the loss of a neutron.
 
@@ -116,6 +116,9 @@ Some decays happen in quick succession and are drawn as one arrow. For **Li-9**,
 The information buttons for these branches open short explanations with links to further reading.
 
 - **Double-beta decay** · Follow **2β−** from **Ge-76** to **Se-76**. Two neutrons become protons in one decay. Move two squares up and two left.
+- **Double electron capture** · Follow **2EC** from **Xe-124** to **Te-124**. Two protons become neutrons. Move two squares down and two right.
+- **Two-photon emission** · Compare **2γ** with **IT** in **Ba-137m**. Both arrows join the same two states.
+- **Complete breakup** · Open **β+3αp** in **O-13**. Nothing remains to draw an arrow to.
 - **Heavy cluster emission** · Follow **14C** from **Ra-222** to **Pb-208**. The carbon-14 nucleus carries off six protons and eight neutrons. In **U-234**, **24Ne+26Ne** gives one percentage for two possible clusters, so there’s no single arrow.
 - **Fission** · Compare **Spontaneous fission** in **U-238** with **EC/β+SF** in **Tl-180**. In the second case a beta process produces the excited nucleus that splits. Both entries can lead to many pairs of fragments, so you’ll find their explanations in the parent records.
 
@@ -153,22 +156,48 @@ The beta step gives four protons and seven neutrons in both cases. Two free neut
 
 </details>
 
+### Does losing three protons take one step?
+
+Search for **K-31**. If the final products are three protons and one nucleus, what is that nucleus? Predict the result before following the arrows.
+
+<details>
+<summary>Compare the final products with the intermediate state</summary>
+
+Potassium starts with 19 protons and 12 neutrons. Removing three protons leaves 16 protons and 12 neutrons, **S-28**. The [2019 experiment](https://doi.org/10.1103/PhysRevLett.123.092502) measured the three-proton decay. [NUBASE2020](../raw/nubase.txt) recorded the net change as 3p. The [2026 evaluation](../raw/nubase_1.mas26) includes an intermediate step.
+
+1. **K-31 → Ar-30** emits one proton. The atlas leaves Q blank because the parent mass is estimated.
+2. **Ar-30 → S-28** emits two protons. Open the chevron to see about **2.42 MeV** available.
+
+Now try **Al-20 → Ne-17**. Its single 3p arrow tells you what comes out. It cannot tell you whether all three protons left at the same instant. The [first measurement](https://arxiv.org/abs/2412.08245) found that one proton leaves first, making **Mg-19**, which then emits the other two.
+
+</details>
+
+### When does the whole nucleus break up?
+
+In **O-13** the rare [β+3αp branch](https://www.osti.gov/servlets/purl/2419412) leaves three alpha particles and one proton after beta decay. Count the nucleons. All 13 are accounted for, so there is no residual daughter to visit. The panel lists this branch separately from the proton branch that leaves C-12.
+
+### How can two protons change together?
+
+In [double electron capture](https://www.nature.com/articles/s41586-019-1124-4), two protons capture two electrons and become neutrons. Follow **Xe-124 → Te-124** (2EC). Compare **Ca-48 → Ti-48** (2β−), where two neutrons change into protons. Both arrows preserve A. Try a positive minimum branch cutoff. An unknown share disappears even when the process has been observed.
+
 ### Why can an excited state last so long?
 
-A decay or nuclear reaction can leave protons and neutrons in a higher-energy arrangement. Most excited nuclei lose the extra energy very quickly. A relatively long-lived excited state is a **nuclear isomer**. Even microseconds can be a long wait on this scale.
+A decay or nuclear reaction can leave protons and neutrons in a higher-energy arrangement. Most excited nuclei lose the extra energy very quickly. A relatively long-lived excited state is a **nuclear isomer**. NUBASE2026 includes some short-lived shape isomers. The atlas keeps its nominal 100 ns threshold. Even microseconds can be a long wait on this scale.
 
 1. Search for **Mo-99**. Follow the branch that reaches **Tc-99m** in about 88 out of 100 decays. Look for the turquoise **IT** arrow to **Tc-99**. Which numbers stay the same?
-2. Fold the chart into a table. Click empty space to collapse the stack, then select the turquoise-edged ground cube to reopen it. Use the **m** and **g** buttons to switch states. Open **Compare states** to see them side by side. Both have Z = 43, N = 56 and A = 99. The isomer has about 142.68 keV of extra energy and a half-life of six hours. The ground state has a half-life of about 211,100 years.
+2. Fold the chart into a table. Click empty space to collapse the stack, then select the turquoise-edged ground cube to reopen it. Use the **m** and **g** buttons to switch states. Open **Compare states** to see them side by side. Both have Z = 43, N = 56 and A = 99. The isomer has about 142.68 keV of extra energy and a half-life of six hours. The ground state has a half-life of about 211,500 years.
 3. Look at the second branch from Tc-99m. A small fraction of nuclei can reach Ru-99 by β− decay without visiting the Tc-99 ground state. Which path disappears if you set **Minimum branch** to 0.1%? Clear the filter.
 
 **Why is the familiar gamma ray about 140.5 keV?** A nucleus can release energy as a gamma ray or transfer it to an atomic electron, ejecting it by *internal conversion*. In the [usual Tc-99m cascade](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1579_web.pdf#page=104), a small first step of about 2.17 keV typically ejects an electron. The next step can produce the 140.5 keV photon. One IT arrow can include both steps.
+
+Compare the two routes from **Ba-137m** to **Ba-137**. In the rare [two-photon transition](https://www.nature.com/articles/s41467-020-16787-4) (2γ), two photons share the energy of a single transition. In a cascade, the nucleus pauses at another level between emissions.
 
 **Try it.** Select **Ta-180m** and compare its half-life with the ground state. Does the state with the least energy always last longest?
 
 <details>
 <summary>Answer</summary>
 
-The Ta-180 ground state has a half-life of about eight hours. The isomer occurs naturally, and [searches for its decay](https://arxiv.org/abs/2306.01965) have only set limits. It is **observationally stable**.
+The Ta-180 ground state has a half-life of about eight hours. The isomer accounts for 0.01176% of natural tantalum, and [searches for its decay](https://arxiv.org/abs/2306.01965) have only set limits. It is **observationally stable**.
 
 Read **Jπ** as spin and parity. Spin measures angular momentum in units of ℏ. Parity describes how the state transforms when spatial coordinates reverse. To reach the 1+ ground state from 9− directly, radiation would need to carry away a great deal of angular momentum with [only about 77 keV available](https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content). Parity changes too. In a deformed nucleus the projection of spin on its symmetry axis, called **K**, can further restrict the available transitions. These constraints can make decay extremely slow.
 
@@ -180,7 +209,7 @@ Expand **Parent states** and select **Hf-180m**. Its rare β− path changes **b
 
 ## 4. Find the stable nuclides
 
-Choose **Ground states** and set the minimum half-life to **Stable** under **More filters** (or **Filters** on small screens). Of the 3,402 ground states, **253** remain, in a narrow band often called the *valley of stability*. The counts below use ground states only.
+Choose **Ground states** and set the minimum half-life to **Stable** under **More filters** (or **Filters** on small screens). Of the 3,443 ground states, **250** remain, in a narrow band often called the *valley of stability*. The counts below use ground states only.
 
 **The band bends.** Light stable nuclei have similar numbers of protons and neutrons. Ca-40 has 20 of each. Pb-208 has 82 protons and 126 neutrons, about 1.5 neutrons per proton. Every proton repels every other proton electrically, while the attractive nuclear force acts only at short range. In heavier nuclei, extra neutrons add attraction without adding electric repulsion.
 
@@ -194,7 +223,7 @@ Choose **Ground states** and set the minimum half-life to **Stable** under **Mor
 
 | Z | N | Stable nuclides |
 | --- | --- | --- |
-| Even | Even | 147 |
+| Even | Even | 144 |
 | Even | Odd | 54 |
 | Odd | Even | 48 |
 | Odd | Odd | 4 |
@@ -218,20 +247,20 @@ You cannot predict when one nucleus will decay. In a large sample, however, a pr
 
 | Time for C-14 | Half-lives | Fraction left |
 | --- | --- | --- |
-| 5,700 years | 1 | 1/2 |
-| 11,400 years | 2 | 1/4 |
-| 17,100 years | 3 | 1/8 |
+| 5,697 years | 1 | 1/2 |
+| 11,394 years | 2 | 1/4 |
+| 17,091 years | 3 | 1/8 |
 
 A nucleus does not wear out. A C-14 nucleus that has lasted 10,000 years has the same chance of decaying in the next year as a newly formed one.
 
-**Cube size** shows half-life on a logarithmic scale, so equal steps in size represent equal *multiples* of time. The range is too large for an ordinary scale: Po-214 has a half-life of 163 microseconds and U-238 has one of 4.46 billion years. The largest cubes are classified as stable. A wireframe cube means the half-life is unknown.
+**Cube size** shows half-life on a logarithmic scale, so equal steps in size represent equal *multiples* of time. The range is too large for an ordinary scale: Po-214 has a half-life of 163.67 microseconds and U-238 has one of 4.469 billion years. The largest cubes are classified as stable. A wireframe cube means the half-life is unknown.
 
 **Try it.** Earth is about 4.54 billion years old. Look up the half-lives of **U-238** and **U-235**. About how much of each remains from Earth's formation?
 
 <details>
 <summary>Answer</summary>
 
-- **U-238** has a half-life of 4.463 billion years. About one half-life has passed, so roughly **half** remains.
+- **U-238** has a half-life of 4.469 billion years. About one half-life has passed, so roughly **half** remains.
 - **U-235** has a half-life of 704 million years. About 6.4 half-lives have passed, so roughly **1%** remains.
 
 This is why U-235 is now only about 0.72% of natural uranium. It was a much larger share when Earth formed.
@@ -247,21 +276,21 @@ Different jobs need different half-lives. Search for each of these.
 | **F-18** | 110 minutes | Lasts long enough for a PET scan, then fades within a day |
 | **I-131** | 8.0 days | Collects in the thyroid, where its radiation can treat disease |
 | **Am-241** | 433 years | Gives a smoke detector a nearly constant source for its working life |
-| **C-14** | 5,700 years | Dates once-living material up to about 50,000 years old |
-| **K-40** | 1.25 billion years | Helps date rocks, using the argon-40 it leaves behind |
+| **C-14** | 5,697 years | Dates once-living material up to about 50,000 years old |
+| **K-40** | 1.266 billion years | Helps date rocks, using the argon-40 it leaves behind |
 
 ## 6. Compare competing branches
 
 Some nuclides can decay in more than one way. Each possibility is a **branch**, and its percentage is the share of decays that follow it. More probable branches generally have more opaque arrows.
 
-Select **K-40**. In this dataset, 89.28% of decays lead to Ca-40 by β− decay and 10.72% to Ar-40 by EC or β+ combined.
+Select **K-40**. In this dataset, 89.59% of decays lead to Ca-40 by β− decay and 10.41% to Ar-40 by EC.
 
 Both directions are open because K-40 is odd–odd, with 19 protons and 21 neutrons. Either change produces an even–even nucleus with less mass. Ar-40 and Ca-40 are both classified as stable, with K-40 between them on the A = 40 diagonal.
 
 Two percentages in the K-40 panel are easy to confuse:
 
 - **Natural abundance (0.0117%)** is the fraction of potassium atoms that are K-40.
-- **Branch percentage (89.28% or 10.72%)** describes what happens *when a K-40 nucleus decays*.
+- **Branch percentage (89.59% or 10.41%)** describes what happens *when a K-40 nucleus decays*.
 
 Neither says how soon a decay will happen. That is the half-life.
 
@@ -289,12 +318,12 @@ These nuclides all decay by alpha emission, and all have even Z and even N.
 | Parent | Q (MeV) | Half-life |
 | --- | --- | --- |
 | Th-232 | 4.08 | 14.0 billion years |
-| U-238 | 4.27 | 4.46 billion years |
+| U-238 | 4.27 | 4.469 billion years |
 | Ra-226 | 4.87 | 1,600 years |
 | Rn-222 | 5.59 | 3.82 days |
 | Po-218 | 6.11 | 3.10 minutes |
-| Po-214 | 7.83 | 163 microseconds |
-| Po-212 | 8.95 | 294 nanoseconds |
+| Po-214 | 7.83 | 163.67 microseconds |
+| Po-212 | 8.95 | 295 nanoseconds |
 
 Q changes by a factor of about 2.2. The half-life changes by a factor of more than 10²⁴.
 
@@ -314,7 +343,7 @@ Choose **Colour → Binding energy per nucleon** on the Segrè chart. Follow the
 | Ni-62 | 8.795 |
 | U-238 | 7.57 |
 
-The average peaks near iron and nickel. Joining very light nuclei can release energy, which is **fusion**. Splitting very heavy ones can too, which is **fission**. These values are in the `binding` column of the [LiveChart data](../raw/iaea.csv), in keV.
+The average peaks near iron and nickel. Joining very light nuclei can release energy, which is **fusion**. Splitting very heavy ones can too, which is **fission**. These values are in the binding energy per nucleon column of the [AME2026 mass table](../raw/mass_1.mas26), in keV.
 
 ## 8. Trace uranium to lead
 
@@ -324,23 +353,23 @@ Following the most probable branch at each step gives:
 
 | Step | Parent | Mode | Half-life of parent |
 | --- | --- | --- | --- |
-| 1 | U-238 | α | 4.463 billion years |
+| 1 | U-238 | α | 4.469 billion years |
 | 2 | Th-234 | β− | 24.1 days |
 | 3 | Pa-234m | β− | 1.159 minutes |
-| 4 | U-234 | α | 245,500 years |
-| 5 | Th-230 | α | 75,400 years |
+| 4 | U-234 | α | 245,590 years |
+| 5 | Th-230 | α | 75,584 years |
 | 6 | Ra-226 | α | 1,600 years |
 | 7 | Rn-222 | α | 3.82 days |
 | 8 | Po-218 | α | 3.10 minutes |
 | 9 | Pb-214 | β− | 27.1 minutes |
-| 10 | Bi-214 | β− | 19.9 minutes |
-| 11 | Po-214 | α | 163 microseconds |
+| 10 | Bi-214 | β− | 19.71 minutes |
+| 11 | Po-214 | α | 163.67 microseconds |
 | 12 | Pb-210 | β− | 22.2 years |
 | 13 | Bi-210 | β− | 5.01 days |
 | 14 | Po-210 | α | 138 days |
 | End | **Pb-206** | | Stable |
 
-Clear the branch cutoff and compare the slower detour through **Pa-234**, with a half-life of 6.70 hours. A small fraction of Pa-234m nuclei reach it by IT before decaying to U-234.
+Clear the branch cutoff and compare the slower detour through **Pa-234**, with a half-life of 6.67 hours. A small fraction of Pa-234m nuclei reach it by IT before decaying to U-234. The isomer lies 76.5 keV above ground. The measured IT share of 0.16% leaves about 99.84% for β−. Open the β− details to see how the atlas labels this inferred percentage.
 
 **Why the zigzag?** Alpha decay removes equal numbers of protons and neutrons. A heavy nucleus has more neutrons to begin with, so its neutron-to-proton ratio rises. Beta minus decay then brings the ratio back down.
 
@@ -396,7 +425,7 @@ Noble gases have 2, 10, 18, 36, 54 and 86 electrons. Only the 2 matches, because
 | --- | --- | --- | --- |
 | Ni-56 | 28 | 28 | 6.08 days |
 | Sn-132 | 50 | 82 | 39.7 seconds |
-| Sn-100 | 50 | 50 | 1.18 seconds |
+| Sn-100 | 50 | 50 | 1.17 seconds |
 
 Magic numbers give extra binding, but they cannot make up for being far from the stable band. The numbers themselves can change there too. [In Mg-32, the gap at N = 20 is much weaker](https://physics.aps.org/articles/v2/18) than in Ca-40.
 
@@ -413,7 +442,7 @@ At the right-hand end of a completed row in both, because 82 protons and 126 neu
 
 A clean chart can make its numbers look more certain than they are. As you explore, remember:
 
-- **"Stable" is a classification.** The atlas follows its source, and a very slow decay may still be possible. Select **Te-123**: the source calls it stable, yet also lists electron capture and a half-life of more than 2 × 10¹⁵ years.
+- **"Stable" is a classification.** The atlas follows its source, and a very slow decay may still be possible. For **Te-123**, NUBASE2026 gives a stable classification and lists electron capture. A [later CUORE preprint](https://arxiv.org/abs/2612.07411) reports observing that process. The atlas keeps the evaluation’s classification.
 - **Some values are estimates or limits.** Look for ≈, <, > and "(est.)" in the panel.
 - **Some destinations are unresolved.** An isotope total points to the ground cube as a reference. The exact daughter state may be unknown. An IT total with several possible endpoints can appear in the panel without an arrow.
 - **A missing arrow does not prove that a decay is impossible.** It may be unobserved, have only a limit or have no single daughter.

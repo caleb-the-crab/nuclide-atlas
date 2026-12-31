@@ -65,7 +65,7 @@ $('scaleGuide').onclick=()=>explain('colourGuide')
 
 async function init(){
   const initial=parseExploration(location.search)
-  const res=await fetch('data.json?v=3')
+  const res=await fetch('data.json?v=4')
   if(!res.ok)throw Error('Could not load data.json')
   const {elements,rows}=await res.json()
   const {nodes,edges}=createNetwork({elements,rows})
