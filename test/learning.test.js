@@ -16,6 +16,7 @@ const records=new Map(nodes.map(n=>[n.label,n]))
 const alpha=label=>records.get(label).out.find(e=>e.mode==='A')
 const lesson=lessons.find(l=>l.id==='alpha-decay')
 const betaLesson=lessons.find(l=>l.id==='beta-decay')
+const itLesson=lessons.find(l=>l.id==='isomeric-transition')
 const branchTo=(from,mode,to)=>records.get(from).out.find(e=>e.mode===mode&&e.child?.label===to)
 const betaBranches=[
   ['C-14','B-','N-14','betaMinus',100],['O-14','B+','N-14','captureOrPositron',100],
@@ -138,8 +139,8 @@ test('limits, unresolved or inconsistent destinations and composite modes have n
   for(const label of ['Cs-112','Tl-182','Es-241'])assert.equal(branchConcept(alpha(label)),undefined)
 })
 
-test('every mapped alpha and beta branch gets the correct button at both ends and no other mode does',()=>{
-  const keys={A:'alpha','B-':'betaMinus','e+':'positronEmission',EC:'electronCapture','B+':'captureOrPositron'}
+test('every mapped alpha, beta and IT branch gets the correct button at both ends and no other mode does',()=>{
+  const keys={A:'alpha','B-':'betaMinus','e+':'positronEmission',EC:'electronCapture','B+':'captureOrPositron',IT:'isomericTransition'}
   for(const n of nodes){
     const expected=[]
     for(const e of [...n.out,...n.parents]){
@@ -147,9 +148,9 @@ test('every mapped alpha and beta branch gets the correct button at both ends an
       assert.equal(branchConcept(e),key,`${n.label} ${e.mode}`)
       if(!key)continue
       expected.push([key,e.node.id,e.node.out.indexOf(e)])
-      const dz=key==='alpha'?-2:e.mode==='B-'?1:-1
+      const dz=key==='alpha'?-2:e.mode==='IT'?0:e.mode==='B-'?1:-1
       assert.equal(e.child.z-e.node.z,dz)
-      assert.equal(e.child.n-e.node.n,key==='alpha'?-2:-dz)
+      assert.equal(e.child.n-e.node.n,key==='alpha'?dz:0-dz)
       assert.doesNotMatch(concepts[key].explain(e),/undefined|NaN|null%/)
     }
     const buttons=[...recordMarkup(n,'orbital').matchAll(/data-concept="(\w+)" data-parent="(\d+)" data-branch="(\d+)"/g)]
@@ -158,7 +159,7 @@ test('every mapped alpha and beta branch gets the correct button at both ends an
 })
 
 test('all authored views resolve, the prepared chart isolates both alpha arrows and excess folds to equal depth',()=>{
-  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay'])
+  assert.deepEqual(lessons.map(l=>l.id),['alpha-decay','beta-decay','isomeric-transition'])
   for(const entry of lessons){
     for(const view of [entry.view,...entry.passages.map(p=>p.view)].filter(Boolean)){
       if(view.nucleus)assert.ok(records.has(view.nucleus),view.nucleus)
@@ -186,6 +187,74 @@ test('all authored views resolve, the prepared chart isolates both alpha arrows 
     assert.ok(lesson.passages[4].body.includes(`${n.n} − ${n.z} = 42`))
     if(n.z!==86)assert.ok(lesson.passages[2].body.includes(`${n.a} = ${n.z} + ${n.n}`))
   }
+})
+
+test('IT explanations identify the lower state and preserve uncertainty about energies and shares',()=>{
+  const explain=(from,to)=>{
+    const edge=branchTo(from,'IT',to)
+    const concept=concepts[branchConcept(edge)]
+    assert.equal(concept.lesson,itLesson.id)
+    const html=concept.explain(edge)
+    assert.doesNotMatch(html,/isotope total/)
+    return html
+  }
+  const tc=explain('Tc-99m','Tc-99')
+  assert.match(tc,/technetium-99m.*ground state.*technetium-99</)
+  assert.match(tc,/43 protons and 56 neutrons.*mass number stays at 99/)
+  assert.match(tc,/142\.6836 keV.*gamma ray.*internal conversion/)
+  assert.match(tc,/estimate.*≈100%/)
+  assert.match(explain('Hf-178m2','Hf-178m'),/another excited state[^]*1298\.674 keV[^]*ENDF/)
+  assert.match(explain('Ta-180m2','Ta-180m'),/another excited state[^]*rapid changes/)
+  assert.match(explain('Nb-85m','Nb-85'),/no reliable value[^]*share of decays is unknown/)
+})
+
+test('IT buttons require an assigned destination lower in the same stack',()=>{
+  const edge=branchTo('Tc-99m','IT','Tc-99')
+  for(const patch of [{op:'<'},{op:'>'},{note:'unresolved'},{child:null},{child:edge.node},
+    {child:records.get('Ru-99')},{node:edge.child,child:edge.node},{node:{...edge.node,m:2}},
+    {child:{...edge.child,excitation:150}},{q:140.51}]){
+    assert.equal(branchConcept({...edge,...patch}),undefined)
+  }
+  assert.equal(branchConcept(records.get('Hf-178m3').out[0]),undefined)
+  assert.match(recordMarkup(records.get('Hf-178m3'),'index'),/Level unresolved/)
+})
+
+test('IT views show both ends of each energy drop and introduce the competing beta path separately',()=>{
+  const views=[itLesson.view,...itLesson.passages.map(p=>p.view).filter(Boolean)]
+  const shown=views.map(prepared=>{
+    const view=normalizeExploration(prepared)
+    assert.equal(view.position,0)
+    assert.equal(view.states,'all')
+    assert.ok(view.layers.includes('arrows')&&view.layers.includes('cubes'))
+    return [...traceDecay(records.get(view.nucleus),view.branch).edges]
+      .filter(e=>view.modes.some(k=>decayModes[k]===e.kind))
+      .map(e=>[e.node.label,e.mode,e.child.label]).sort()
+  })
+  const tc=['Tc-99m','IT','Tc-99']
+  assert.deepEqual(shown,[
+    [tc],
+    [tc,['Tc-99m','B-','Ru-99'],['Tc-99','B-','Ru-99'],['Mo-99','B-','Tc-99m']].sort(),
+    [['Hf-178m2','IT','Hf-178m'],['Hf-178m','IT','Hf-178']].sort()
+  ])
+})
+
+test('IT questions, calculations and technical reading accompany the bundled examples',()=>{
+  const last=itLesson.passages.length-1
+  const html=itLesson.passages.map((p,step)=>{
+    if(step<last)assert.ok(p.question.endsWith('?'))
+    else assert.ok(p.prompt)
+    return passageMarkup({lesson:itLesson,step})
+  })
+  const tc=branchTo('Tc-99m','IT','Tc-99')
+  const hf=branchTo('Hf-178m2','IT','Hf-178m')
+  const text=html.join('')
+  assert.ok(text.includes(`${tc.node.z} + ${tc.node.n} = ${tc.node.a}`))
+  assert.ok(text.includes(`${branchTo('Tc-99m','B-','Ru-99').p}%`))
+  assert.ok(text.includes(`2.17 + 140.51 = ${tc.q.toFixed(2)}`))
+  assert.ok(text.includes(`${hf.node.excitation} − ${hf.child.excitation} = ${hf.q}`))
+  assert.match(html[last],/Beyond the Atlas[^]*89 photons[^]*Further reading/)
+  for(const {url} of itLesson.reading)assert.ok(html[last].includes(url))
+  for(const [link] of text.matchAll(/<a [^>]*>/g))assert.match(link,/target="_blank" rel="noopener noreferrer"/)
 })
 
 test('the three prepared beta views highlight only the arrows their passages describe',()=>{

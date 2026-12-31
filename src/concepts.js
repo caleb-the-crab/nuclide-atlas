@@ -20,7 +20,7 @@ function matchesChange(edge,mode,dz,dn){
   return note==='residual'?p!=null:note.startsWith('inclusive ')&&p==null
 }
 
-function qualification({node,child,p,op,note}){
+function qualification({node,child,p,op,note,mode}){
   const notes=[]
   if(node.stable)notes.push('The Atlas classifies this parent as stable. The percentage describes the reported decay path. It gives no decay rate.')
   if(note==='residual')notes.push('This estimate excludes decays followed by delayed particle emission.')
@@ -28,9 +28,10 @@ function qualification({node,child,p,op,note}){
   else if(p==null)notes.push('This decay has been reported, but its share of decays is unknown.')
   else if(op==='≈')notes.push('The percentage for this branch is an estimate.')
   else if(p===100&&node.out?.length>1)notes.push('The percentage rounds to 100%. Other branches are also listed.')
+  if(mode==='IT'&&op==='≈'&&p===100&&node.out?.length>1)notes.push('Other branches are possible even though this one is shown as ≈100%.')
   if(note==='cascade')notes.push('The arrow includes rapid changes in energy that lead to the state shown.')
   else if(note==='endf')notes.push('The Atlas uses ENDF/B-VIII.0 to identify the daughter state shown here.')
-  else if(child.levels?.length>1)notes.push('The arrow represents the isotope total. It does not tell us which energy level was reached first.')
+  else if(mode!=='IT'&&child.levels?.length>1)notes.push('The arrow represents the isotope total. It does not tell us which energy level was reached first.')
   return notes.length?`<p class="qualification">${notes.join(' ')}</p>`:''
 }
 
@@ -88,7 +89,30 @@ const captureOrPositron=beta({
   }
 })
 
-export const concepts={alpha,betaMinus,positronEmission,electronCapture,captureOrPositron}
+const isomericTransition={
+  mode:'IT',title:'Isomeric transition',lesson:'isomeric-transition',
+  matches(edge){
+    const {node,child,q,note}=edge
+    if(!matchesChange(edge,this.mode,0,0))return false
+    // Only the first isomer has an implicit ground-state destination.
+    return Number.isInteger(node.m)&&Number.isInteger(child.m)&&node.m>child.m&&child.m>=0&&
+      (node.m===1||note==='endf'||note==='cascade')&&
+      Number.isFinite(node.excitation)&&Number.isFinite(child.excitation)&&node.excitation>child.excitation&&
+      (q==null||q>0&&Math.abs(node.excitation-child.excitation-q)<1e-6)
+  },
+  explain(edge){
+    const {node,child,q}=edge
+    const destination=child.m?'another excited state':'the ground state'
+    const drop=q==null?'The Atlas has no reliable value for the energy drop.':
+      `The total energy drop along this arrow is <strong>${q} keV</strong>.`
+    return `<p>In an <strong>isomeric transition (IT)</strong>, a long-lived excited nucleus releases energy. Here <strong>${name(node)}</strong> reaches ${destination}, <strong>${name(child)}</strong>.</p>
+      <p>Both states have ${composition(node)}. The mass number stays at ${node.a}. On the Segrè chart the arrow stays within one stack because both particle counts stay the same.</p>
+      <p>${drop} One arrow can include several steps. At each step the nucleus can emit a gamma ray or transfer energy directly to one of the atom’s electrons, ejecting it by <strong>internal conversion</strong>.</p>
+      ${qualification(edge)}`
+  }
+}
+
+export const concepts={alpha,betaMinus,positronEmission,electronCapture,captureOrPositron,isomericTransition}
 export function branchConcept(edge){
   return Object.keys(concepts).find(key=>concepts[key].mode===edge.mode&&concepts[key].matches(edge))
 }

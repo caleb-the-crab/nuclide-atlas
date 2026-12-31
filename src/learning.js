@@ -1,7 +1,8 @@
 import {alphaDecay} from './lessons/alpha-decay.js'
 import {betaDecay} from './lessons/beta-decay.js'
+import {isomericTransition} from './lessons/isomeric-transition.js'
 
-export const lessons=[alphaDecay,betaDecay]
+export const lessons=[alphaDecay,betaDecay,isomericTransition]
 const progressKey='nuclide-atlas.lesson.v1'
 
 // Render the drawer before framing an example or restoring the checkpoint.

@@ -2,9 +2,11 @@
 
 [Back to Nuclide Atlas](../README.md)
 
-For a guided exploration inside the Atlas, choose **Learn**, then **Alpha decay** or **Beta decay**. You can also search for **uranium**, select **U-238** and use the information button beside **α**. The explanation follows the branch you selected. **Learn more about alpha decay** opens a different example centred on **Po-210**.
+For a guided exploration inside the Atlas, choose **Learn**, then **Alpha decay**, **Beta decay** or **Isomeric transition**. You can also search for **uranium**, select **U-238** and use the information button beside **α**. The explanation follows the branch you selected. **Learn more about alpha decay** opens a different example centred on **Po-210**.
 
 For beta decay, open **Parent states** in the **N-14** record. Compare the **β−** explanation for **C-14** with **EC / β+** for **O-14**. Then look under **Decay branches** for **Na-22**, where **EC** and **β+** have separate explanations. You can open the same explanation from either end of an arrow. Limits and entries with no mapped daughter have no arrow.
+
+For an isomeric transition, search for **Tc-99m** and choose the information button beside **IT**. The lesson explains why one arrow can include both a conversion electron and a gamma ray. Then you’ll follow two IT arrows through different states of **hafnium-178**.
 
 Try following the arrows or changing the view at any point. **Restore example** returns to the chart. On a small screen, **Explore** keeps the question handy, and selecting a nucleus makes room for its record. Choose **Resume** to return to the passage. **Finish** or close the lesson to recover your previous view.
 
