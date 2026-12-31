@@ -3,6 +3,11 @@ export function isTransition({child,op}){
   return child!=null&&op!=='<'&&op!=='>'
 }
 
+export const assigned=['nubase','endf','cascade']
+export function isotopeTotal({child,mode,note}){
+  return child?.levels?.length>1&&mode!=='IT'&&mode!=='2G'&&!assigned.includes(note)
+}
+
 export function meetsBranchCutoff({p},cutoff){
   return cutoff===0||p>=cutoff
 }

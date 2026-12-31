@@ -3,7 +3,7 @@ import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListF
   Palette, LocateFixed, CircleHelp, Mouse, Orbit, X, Share2, Copy, Info, ChevronLeft, ChevronRight} from 'lucide'
 import {createAtlas} from './scene.js'
 import {meetsBranchCutoff,traceDecay} from './decay.js'
-import {modes,createNetwork,findStates,matchesState,matchesPopulation,activePreset} from './nuclides.js'
+import {modes,createNetwork,searchStates,matchesState,matchesPopulation,activePreset} from './nuclides.js'
 import {recordMarkup} from './inspect.js'
 import {shells,viewAt} from './layout.js'
 import {scaleValue} from './scales.js'
@@ -294,6 +294,13 @@ async function init(){
   panel.addEventListener('toggle',event=>{
     const {dataset,open}=event.target
     if(!dataset.section)return
+    if(dataset.section==='possible'){
+      // This disclosure opens according to each record's evidence.
+      // Keep a keyboard toggle clear of the sticky record heading.
+      if(event.target.firstElementChild===document.activeElement)
+        document.activeElement.scrollIntoView({block:'nearest'})
+      return
+    }
     if(open){
       // Reveal newly opened parents, but don't scroll on a record refresh.
       if(dataset.section==='parents'&&!openSections.has('parents'))
@@ -310,7 +317,8 @@ async function init(){
   }
   function inspect(n,newSelection=false){
     const collapsed=!newSelection&&$('recordBody')?.hidden
-    panel.innerHTML=recordMarkup(n,state.cubes?state.scheme:'neutral',openSections)
+    const possibleOpen=newSelection?undefined:panel.querySelector('[data-section="possible"]')?.open
+    panel.innerHTML=recordMarkup(n,state.cubes?state.scheme:'neutral',openSections,possibleOpen)
     for(const el of all('#inspect [data-icon]'))el.replaceWith(createElement(icons[el.dataset.icon]))
     setCollapsed(!!collapsed)
     $('minimise').setAttribute('aria-controls','recordBody')
@@ -382,12 +390,24 @@ async function init(){
     if(!state.cubes&&!state.arrows){$('cubes').checked=true;sync()}
     select(n,true)
   }
+  // Compare against the level properties in docs/data.md. This is a hint
+  // in an ambiguous search only, never an alias for a permanent identifier.
+  const familiar={'Ag-110m2':true,'Sc-44m3':true,'Kr-83m2':true,'Lu-177m3':true}
   function suggest(){
-    matches=findStates(search.value,nodes,families)
-    index=0
+    const result=searchStates(search.value,nodes,families)
+    matches=result.matches
+    index=result.ambiguous?-1:0
     results.hidden=false
-    results.innerHTML=matches.map(n=>'<button><strong style="color:'+n.tint.color+'">'+n.label+'</strong>'+n.e.name+'<small>'+n.life+'</small></button>').join('')||'<p>No matching nuclide</p>'
-    all('#results button').forEach((b,i)=>{b.classList.toggle('active',!i);b.onclick=()=>choose(matches[i])})
+    const hint=result.ambiguous?'Numbering varies by reference. Choose by energy and half-life.':''
+    $('searchHint').textContent=hint
+    results.innerHTML=(hint?`<p>${hint}</p>`:'')+matches.map(n=>{
+      const label=result.ambiguous&&n.m===1?n.label+'1':n.label
+      const detail=result.ambiguous?(n.excitation==null?'Unresolved':(n.flags.includes('#')?'≈':'')+n.excitation+' keV'):n.e.name
+      const alias=result.ambiguous&&familiar[n.label]?`<small>Often called ${n.levels[0].label}m</small>`:''
+      return `<button><strong style="color:${n.tint.color}">${label}</strong>${detail}<small>${n.life}</small>${alias}</button>`
+    }).join('')||'<p>No matching nuclide</p>'
+    results.scrollTop=0
+    all('#results button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.onclick=()=>choose(matches[i])})
   }
   search.onfocus=search.oninput=suggest
   $('searchbox').addEventListener('focusout',e=>{
@@ -395,10 +415,14 @@ async function init(){
   })
   search.onkeydown=e=>{
     if(e.key==='Enter'&&matches[index])choose(matches[index])
-    if(e.key.startsWith('Arrow')&&matches.length){
+    if(['ArrowDown','ArrowUp'].includes(e.key)&&matches.length){
       e.preventDefault()
+      if(index<0&&e.key==='ArrowUp')index=0
       index=(index+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length
       all('#results button').forEach((b,i)=>b.classList.toggle('active',i===index))
+      const active=results.querySelector('.active')
+      active.scrollIntoView({block:'nearest'})
+      $('searchHint').textContent=active.innerText
     }
   }
   all('.example').forEach(b=>b.onclick=()=>{dialog.close();choose(nodes.find(n=>n.label===b.textContent))})

@@ -3,6 +3,7 @@ import csv
 import json
 import re
 from collections import defaultdict
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, ROUND_HALF_UP
 from math import isclose
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -36,7 +37,7 @@ with (RAW/'iaea.csv').open(encoding='utf-8-sig') as stream:
     live = {(int(x['z']), int(x['n']), 0): x for x in csv.DictReader(stream) if int(x['z'])}
 sources.update(SOURCES)
 ame = masses()
-base, reported, discoveries, candidates = read_states()
+base, reported, discoveries, candidates, possible = read_states()
 
 # Ground states first. Never renumber isomers to fill gaps.
 keys = sorted(base, key=lambda k: (bool(k[2]), k))
@@ -89,6 +90,36 @@ def lifetime(key):
             op = op.translate(str.maketrans('<>≤≥','><≥≤'))
         return seconds, f'{op}{seconds:.4g} s (IAEA)'
     return None, 'Unknown'
+
+def lifetime_detail(key):
+    # dT (cols 82–88) is absolute, in the unit of T. It can instead
+    # carry a separate experimental bound, with a unit of its own.
+    dt = base[key][81:88].strip()
+    if dt.startswith(('<', '>')):
+        match = re.fullmatch(r'([<>][\d.]+)([a-zA-Z]+)', dt)
+        bound, unit = match.groups()
+        detail = {'limit': bound + ' ' + unit.replace('us','µs').replace('y','yr')}
+        if lifetime(key)[0] == 'stable':
+            label = base[key][11:17].replace(' ', '')
+            # The first mode in the decay column need not be the search
+            # giving the limit. See Table I comments and docs/data.md.
+            channels = {
+                '142Ce':'A', '146Nd':'A', '148Nd':'A', '153Eu':'A',
+                '156Dy':'A', '162Er':'A', '168Yb':'A', '170Er':'2B-',
+                '176Yb':'2B-', '180Tam':'combined', '186W':'2B-',
+                '192Os':'A', '192Pt':'A', '198Pt':'A',
+            }
+            modes = reported[key] + possible[key]
+            detail['channel'] = modes[0].mode if len(modes)==1 else channels[label]
+        return detail
+    if dt:
+        if not re.fullmatch(r'\d+(?:\.\d+)?#?', dt):
+            raise ValueError((key, dt))
+        return dt
+    if not base[key][69:78].strip() and live.get(key, {}).get('unc_hls'):
+        # F-13: use LiveChart's own converted time error, not its MeV width.
+        return live[key]['unc_hls']
+    return None
 
 discoveries.update(match_years(isomers, candidates, lifetime, units))
 
@@ -188,6 +219,13 @@ with (RAW/'endf-feeding.csv').open(encoding='utf8') as stream:
     for x in csv.DictReader(stream):
         z, neutron = int(x['z']),int(x['a'])-int(x['z'])
         parent = endf_level(z,neutron,x['m'],x['keV'],x['seconds'])
+        # ENSDF 60Co, Fe-60 beta decay (2012), p. 1: 0+ ground parent,
+        # 100% to 58.603 keV. Only this older ENDF parent lifetime is
+        # superseded. Still require agreement on the daughter and total.
+        if (z, neutron, x['m'], x['mode'], float(x['keV']), float(x['seconds'])) == (
+                26, 34, '0', '1', 0, 47336400000000):
+            parent = (26,34,0)
+            assert base[parent][88:102].strip() == '0+' and lifetime(parent)[0] == 2.60*units['My']
         if parent is None:
             continue
         mode = {'1':'B-', '2':'B+', '3':'IT', '4':'A'}[x['mode']]
@@ -230,23 +268,60 @@ def final_states(key,mode,pct,op):
     # Take only the conditional distribution over daughter states. Retain
     # the NUBASE total and reject the whole split on a failed match.
     for target,weight in sorted(entries,key=lambda item:-item[1]):
-        share = float(f'{pct*weight/total:.5g}')
+        # Keep the input precision through the cutoff comparison. Five
+        # significant digits used to promote Cd-115's 99.99993% to 100%.
+        share = float(f'{pct*weight/total:.12g}')
         q = energy(key,target,cost)
         code = 'EC' if mode=='B+' and q and q<=1021.9979 else mode
         yield [code,ids[target],share,q,'≈','endf']
+
+captures = {(36,42,0), (54,70,0), (56,74,0)}
+
+def possibilities(key):
+    for b in possible[key]:
+        if key in captures and b.mode == '2B+':
+            continue
+        yield [b.mode, b.source] if b.source else [b.mode]
+
+def overlapping(key, edges):
+    # Some inclusive totals leave no positive residual (e.g. Ni-48).
+    # Separated EC and positron components can also overlap delayed
+    # branches. Keep these measurements without adding another route.
+    for item in reported[key]:
+        if item.mode not in ('B-', 'B+', 'e+', 'EC') or not item.source.get('unc'):
+            continue
+        if not any(e[0] == item.mode or (item.mode == 'B+' and e[0] == 'EC') for e in edges):
+            yield [item.mode, item.source]
+
+def residual(total, contributions):
+    # Do arithmetic before rounding. Match the coarsest decimal place in
+    # the inputs, ignoring a nominal 100% normalization. Do not combine
+    # errors without covariance information, or round a small share away.
+    terms = [Decimal(b.source['value']) for b in contributions]
+    original = Decimal(total.source['value'])
+    value = original - sum(terms)
+    if original != 100 or 'unc' in total.source:
+        terms.append(original)
+    place = max(x.as_tuple().exponent for x in terms)
+    # Never strengthen a bound by rounding inwards (e.g. Y-97m).
+    rounding = {'>': ROUND_FLOOR, '<': ROUND_CEILING}.get(total.op, ROUND_HALF_UP)
+    rounded = value.quantize(Decimal(1).scaleb(min(place, value.adjusted())), rounding=rounding)
+    return float(value), str(rounded)
 
 def branches(key):
     # Table I lists the broad 2β+ channel as possible, but specifically
     # reports double capture in the half-life notes (pp. 58, 95, 101).
     # No branching ratio follows from a partial half-life.
-    if key in {(36,42,0), (54,70,0), (56,74,0)}:
+    if key in captures:
         dz, dn, cost = modes['2B+']
         daughter = key[0]+dz,key[1]+dn,0
         yield ['2B+',ids[daughter],None,energy(key,daughter,cost),'','capture',False]
     items = reported[key]
     codes = {item.mode for item in items}
     has_delayed = any(m.startswith('B+') and m!='B+' for m in codes)
-    for mode, pct, op, inferred in items:
+    for item in items:
+        mode, pct, op, inferred = item.mode, item.pct, item.op, item.inferred
+        source = item.source.copy()
         if pct == 0:
             continue
         if mode == 'B+' and {'EC','e+'} <= codes and not has_delayed:
@@ -261,9 +336,14 @@ def branches(key):
                 # events (100% minus ground feeding, Table I p. 24).
                 delayed = [b for b in delayed if b.mode!='B+3Ap']
             if delayed:
+                # Zero-valued entries don't make routes, but a limit such
+                # as Fe-68 B-n>0 is still relevant to the inclusive total.
+                for b in delayed:
+                    if b.pct == 0:
+                        source['zero'] = [b.mode, b.source]
                 if pct is not None and all(
                         b.pct is not None and b.op not in ('<','>') for b in delayed):
-                    pct = round(pct-sum(b.pct for b in delayed),10)
+                    pct, source['display'] = residual(item, delayed)
                     if pct <= 0:
                         continue
                     op, note = op if op in ('<','>') else '≈', 'residual'
@@ -271,8 +351,11 @@ def branches(key):
                     # Exclusive daughter intensity is indeterminate.
                     note = 'inclusive ' + (op+f'{pct:g}%' if pct is not None else 'unknown')
                     pct, op = None, ''
+            if pct is not None and op not in ('<','>') and any(
+                    b.mode.startswith(mode) and b.mode != mode for b in possible[key]):
+                source['conditional'] = True
         if key == (8,5,0) and mode == 'B+p':
-            pct = round(pct-next(b.pct for b in items if b.mode=='B+3Ap'),10)
+            pct, source['display'] = residual(item, [b for b in items if b.mode=='B+3Ap'])
             op, note = '≈', 'breakup'
         # ENDF groups EC and positron emission. Never apply the combined
         # split to only one of two individually reported components.
@@ -280,7 +363,7 @@ def branches(key):
         resolved = list(final_states(key,mode,pct,op)) if not note and not separate and not inferred else []
         if resolved:
             for edge in resolved:
-                yield [*edge,False]
+                yield [*edge,False,source]
             continue
         to, q = None, None
         if mode in ('IT','2G'):
@@ -298,7 +381,11 @@ def branches(key):
             q = energy(key,daughter,cost)
             if mode == 'B+' and q and q <= 1021.9979:
                 mode = 'EC'
-        yield [mode,to,pct,q,op,note,inferred]
+        edge = [mode,to,pct,q,op,note,inferred]
+        # The many plain 100% and unknown entries need no duplicate value.
+        if source and (source != {'value':'100'} or note.startswith('inclusive ')):
+            edge.append(source)
+        yield edge
 
 rows = []
 for key in keys:
@@ -307,8 +394,15 @@ for key in keys:
     match = re.search(r'IS=([\d.]+)', base[key][119:])
     abundance = match[1] if match else None
     spin = base[key][88:102].split('T=')[0].strip().replace('*','')
-    rows.append([z,neutron,sec,label,abundance,discoveries.get(key),list(branches(key)),
-                 index,spin,*levels[key],*binding_per_nucleon(key)])
+    row = [z,neutron,sec,label,abundance,discoveries.get(key),list(branches(key)),
+           index,spin,*levels[key],*binding_per_nucleon(key),lifetime_detail(key)]
+    options = list(possibilities(key))
+    totals = list(overlapping(key, row[6]))
+    if options or totals:
+        row.append(options or None)
+    if totals:
+        row.append(totals)
+    rows.append(row)
 
 def check(symbol, mass, code, daughter, probability, keV):
     z = next(i for i,e in enumerate(elements) if e and e['symbol']==symbol)
@@ -336,5 +430,6 @@ print(len(mapped),'mapped paths,',sum(b[6] for b in mapped),'with inferred inten
 print(sum(edge[5]=='endf' for r in rows for edge in r[6]),'ENDF state branches')
 print(len(rows),'records,',sum(r[2]=='stable' for r in rows),'stable')
 sources['endf-feeding.csv'] = 'https://www.nndc.bnl.gov/endf-b8.0/zips/ENDF-B-VIII.0_decay.zip'
+sources['Fe-60'] = 'https://www.nndc.bnl.gov/ensnds/60/Co/beta_decay.pdf'
 (ROOT/'public/data.json').write_text(json.dumps(dict(elements=elements,rows=rows,sources=sources),
     ensure_ascii=False,separators=(',',':')),encoding='utf8')

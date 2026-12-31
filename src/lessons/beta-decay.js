@@ -102,14 +102,14 @@ export const betaDecay={
     {
       title:'Counting daughters and counting particles',
       body:`<p><strong>Nickel-64 is more common.</strong> To compare the two kinds of beta particles, we need to look at what each arrow includes.</p>
-        <p><strong>Cu-64 → Zn-64.</strong> The Atlas gives <strong>38.48%</strong> for β−. Every decay along this arrow produces one zinc nucleus and one beta electron. Counting the zinc nuclei tells us exactly how many beta electrons came out.</p>
+        <p><strong>Cu-64 → Zn-64.</strong> The Atlas gives <strong>38.48 ± 0.26%</strong> for β−. The uncertainty is 0.26 percentage points. Every decay along this arrow produces one zinc nucleus and one beta electron. Counting the zinc nuclei tells us exactly how many beta electrons came out.</p>
         <p><strong>Cu-64 → Ni-64.</strong> The Atlas gives <strong>61.52%</strong> for EC / β+. Every decay along this arrow produces one nickel nucleus. Only the β+ decays produce a positron. The rest capture an electron.</p>
         <p>Think back to sodium-22. We could count positrons there because the Atlas gave β+ its own percentage. Here we know only the combined share. We need one more number to settle the question.</p>`,
       prompt:'Compare the two Cu-64 branches. Which percentage counts beta electrons? Which one groups two routes to nickel?'
     }
   ],
   beyond:`<p>Open the ${reference(nickel,'copper-64 decay diagram for nickel')} on page 3. Find <strong>Iβ+</strong>, the column counting positrons. The entry <strong>17.49</strong> means about <strong>17.5 positrons per 100 copper-64 decays</strong>. The starting group is all copper-64 decays, including those that make zinc.</p>
-    <p>We can now split the nickel total. Subtract the share that emits positrons from the full 61.52% that makes nickel.</p>
+    <p>We can now estimate the split using the central values. Subtract the share that emits positrons from the full 61.52% that makes nickel.</p>
     ${equation('61.52% − 17.49% = 44.03%','Sixty-one point five two percent minus seventeen point four nine percent equals forty-four point zero three percent')}
     <p>About <strong>44%</strong> of all copper-64 decays are electron captures. The two entries under <strong>Iε</strong> count captures that leave nickel at two different energies. Adding them gives the same result to the precision shown here.</p>
     <p>Try those percentages with 10,000 copper-64 decays. We’d expect about <strong>3,848 beta electrons</strong>, <strong>1,749 positrons</strong> and <strong>4,403 electron captures</strong>. The last two groups both make nickel. That’s how copper-64 can produce more nickel than zinc while emitting more than twice as many beta electrons as positrons.</p>`,

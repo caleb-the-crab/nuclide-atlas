@@ -101,7 +101,7 @@ export const alphaDecay={
       view:chart,
       body:`<p><strong>No.</strong> The percentage answers “When a nucleus decays, which path does it take?” Here both parents decay by emitting an alpha particle. For the timing, look at the <strong>half-life</strong>.</p>
         <p>Imagine starting with a large group of identical radioactive nuclei and adding no more. The half-life is the time it takes for about half of those original nuclei to decay. We can’t predict the exact moment when any particular nucleus will decay.</p>
-        <p>We’re back on the Segrè chart with <strong>Po-210</strong> selected. Its half-life is about <strong>138 days</strong>. Open <strong>Parent states</strong> and select <strong>Rn-214</strong>. Its half-life is just <strong>259 ns</strong>. One nanosecond is a billionth of a second.</p>
+        <p>We’re back on the Segrè chart with <strong>Po-210</strong> selected. Its half-life is about <strong>138 days</strong>. Open <strong>Parent states</strong> and select <strong>Rn-214</strong>. Its half-life is just <strong>259 ± 3 ns</strong>. The ± gives the uncertainty in the evaluated half-life. One nanosecond is a billionth of a second.</p>
         <p>Let’s look for a clue to this enormous difference. Use <strong>Restore example</strong> and open the chevrons beside <strong>Rn-214</strong> under Parent states and <strong>Pb-206</strong> under Decay branches. Find the number labelled <strong>Q</strong> in each row. It gives the energy released per decay in megaelectronvolts (MeV).</p>`,
       question:'Which decay releases more energy, Rn-214 becoming Po-210 or Po-210 becoming Pb-206? Which parent has the shorter half-life?'
     },
@@ -125,7 +125,7 @@ export const alphaDecay={
       prompt:'Open the Po-210 branch to Pb-206. Compare its Q value with the 5.30 MeV carried by the usual alpha particle.'
     }
   ],
-  beyond:`<p>Why say “the usual alpha particle”? Open the branch to Pb-206 and look for <strong>Isotope total</strong>. The percentage tells us how often lead-206 forms. To learn how much energy the lead nucleus has when it first forms, we need a more detailed source.</p>
+  beyond:`<p>Why say “the usual alpha particle”? Look beside the branch to Pb-206 for <strong>Isotope total</strong>. The percentage tells us how often lead-206 forms. To learn how much energy the lead nucleus has when it first forms, we need a more detailed source.</p>
     <p>Almost every Po-210 decay leaves lead in its lowest energy state, the <strong>ground state</strong>. Occasionally the lead nucleus starts with extra energy. That leaves less energy for the two particles to share as motion.</p>
     <p>On page 1 of the ${reference(evaluation,'evaluated Po-210 decay scheme')}, find the table headed <strong>α radiations</strong>. The row starting with 5304.33 gives the usual alpha particle energy in kiloelectronvolts (keV). There are 1,000 keV in one MeV.</p>
     <p>In the row starting with 4516.58, the alpha particle carries away about 788 keV less. The lead nucleus also recoils more slowly, taking about 15 keV less. Where did that energy go?</p>

@@ -77,7 +77,7 @@ export const protonNeutronEmission={
           <li>Two rows up, <strong>magnesium-19</strong> (Mg-19) has 12 protons. Its arrow reads <strong>2p</strong>.</li>
           <li>Three rows up, <strong>aluminum-20</strong> (Al-20) has 13 protons. Its arrow reads <strong>3p</strong>.</li>
         </ul>
-        <p>Open the Al-20 chevron. The <strong>≈</strong> in <strong>≈100%</strong> marks an estimated share. Why is the arrow dashed? The row says <strong>Q unknown</strong>. The mass of Al-20 is an estimate, so the Atlas doesn’t calculate Q for this decay.</p>
+        <p>Open the Al-20 chevron. The <strong>≈</strong> in <strong>≈100%</strong> marks an estimated share. Why is the arrow dashed? The row says <strong>Q unknown</strong>. The mass of Al-20 is an estimate, so the Atlas doesn’t calculate Q for this decay. A missing Q can accompany an observed decay. Compare H-6 later. Its possible neutron emissions have no arrows because NUBASE reports no observation of those modes.</p>
         <p>Read just the three arrows pointing <em>into</em> neon. The number before p counts all the protons that left. With no number, count one. The <strong>3p</strong> label alone can’t tell us whether the three left together.</p>
         <p>Under <strong>Decay branches</strong>, find the green arrow pointing <em>out of</em> Ne-17 marked <strong>EC/β+p</strong>. Here a proton changes into a neutron before a proton escapes. Always read the whole label.</p>
         <p><strong>Potassium-31</strong> (K-31) starts with 19 protons and 12 neutrons. It loses three protons too. This time the Atlas draws <em>two</em> arrows.</p>`,

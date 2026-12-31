@@ -66,6 +66,8 @@ kbd{border:1px solid var(--edge-line);padding:1px 6px;border-radius:2px;font:500
 #results button.active,#camMenu .active{background:var(--line);color:var(--paper)}
 #camMenu .active:after{content:'✓';margin-left:auto;color:var(--active)}
 #results small{margin-left:auto}
+#results button{flex-wrap:wrap;row-gap:3px}
+#results button small+small{flex-basis:100%;text-align:left;color:var(--isomer)}
 #results strong{text-align:left;min-width:76px;font:500 13px var(--mono)}
 #results p{margin:10px;color:var(--text)}
 
@@ -331,15 +333,37 @@ dd{text-align:right;margin:0;font:500 12px/1.45 var(--mono);overflow-wrap:anywhe
 .sectionTitle{justify-content:space-between;border-top:1px solid var(--line);margin-right:-4px}
 .sectionTitle h3{margin:0;font:620 14px Archivo,sans-serif;color:var(--paper)}
 .sectionTitle svg,.switcher svg,.expand svg{width:16px;height:16px}
-.branch{display:grid;grid-template-columns:minmax(0,1fr) var(--hit);border-top:1px solid var(--line)}
+.branch{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto var(--hit);
+  grid-template-areas:"mode route share expand" "total total total total";
+  border-top:1px solid var(--line)
+}
 .branch:last-child{border-bottom:1px solid var(--line)}
 .edge{
-  display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-area:route;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;
   gap:8px;min-height:var(--hit);padding:4px 4px 4px 1px;text-align:left;
   font:500 12px/1.35 var(--mono);overflow-wrap:anywhere
 }
 .edge strong{font-weight:500;color:var(--paper)}
 .edge .line{width:16px;margin:0 10px 3px 0}
+.branch .expand{grid-area:expand;align-self:center}
+.branch .concept{grid-area:mode}
+.branch:not(:has(.concept)) .edge{grid-column:1/3}
+.branch:has(.edge+.concept){
+  grid-template-columns:auto minmax(0,1fr) auto var(--hit);
+  grid-template-areas:"route mode share expand" "total total total total"
+}
+.share{font:500 12px/1.5 var(--mono);color:var(--text);overflow-wrap:anywhere}
+.branch>.share{grid-area:share;align-self:center;text-align:right;padding-right:4px}
+.share sup{font-size:12px;color:var(--active);line-height:0}
+.branch.wideShare{grid-template-areas:"mode route route expand" "share share share expand" "total total total total"}
+.branch.wideShare:has(.edge+.concept){grid-template-areas:"route mode mode expand" "share share share expand" "total total total total"}
+.wideShare>.share{text-align:left;margin:-3px 0 7px}
+.isotopeTotal{grid-area:total;margin:-4px 0 6px;font-family:Archivo,sans-serif;font-size:12px}
+.branchNote{font-size:12px}
+.possibilities ul{list-style:none;margin:0;padding:0}
+.possibilities li{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line);line-height:1.4}
+.possibilities strong{font:500 13px var(--mono);color:var(--paper)}
 button.edge:hover strong{color:var(--active);text-decoration:underline;text-underline-offset:3px}
 .branch>div[id]{grid-column:1/-1;padding:8px 10px;background:var(--inset);font:500 12px/1.6 var(--mono);color:var(--text)}
 .expand[aria-expanded=true]{color:var(--active)}
@@ -603,6 +627,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
   #recordBody:has(.decays){display:flex;flex-direction:column}
   #recordBody:has(.decays)>:is(.highlights,.warning){order:-2}
   #recordBody .decays{order:-1}
+  #recordBody .possibilities{order:-1}
   #recordBody .composition+dl{margin-block:0}
   #recordBody .composition{margin-block:8px}
   #recordBody .insight{margin-bottom:0}
@@ -713,18 +738,14 @@ body[data-lesson=minimised] #learn{background:var(--hover)}
 @media(max-width:380px){.brand{font-size:16px}}
 @media(max-width:359px){.brand span{display:none}}
 
-.branch:has(>.concept:first-child){grid-template-columns:auto minmax(0,1fr) var(--hit)}
-.branch:has(>.concept:first-child) .edge{grid-template-columns:minmax(0,1fr) auto}
-.branch:has(>.concept+div.edge){grid-template-columns:minmax(0,1fr) auto var(--hit)}
-.concept:has(+div.edge){justify-self:start;text-align:left;font-size:12px}
-.branch:has(.edge+.concept){grid-template-columns:auto minmax(0,1fr) auto var(--hit)}
-.edge:has(+.concept){grid-template-columns:auto auto;justify-content:start;padding-right:0}
+.concept:has(+div.edge){justify-self:start;text-align:left;font-size:12px;max-width:145px}
+.edge:has(+.concept){padding-right:0}
 .edge:has(+.concept) .line{margin-right:0}
 .concept{gap:5px;padding:0 7px 0 1px;min-height:var(--hit);font:500 14px var(--mono)}
 .edge+.concept{justify-self:start;padding:0 7px}
 .concept svg{width:16px;height:16px;color:var(--muted)}
 .concept:hover svg,.concept:focus-visible svg{color:var(--focus)}
-.concept+span{font:500 12px var(--mono);color:var(--text);align-self:center;padding-right:4px}
+.concept span{overflow-wrap:anywhere}
 #learnDialog{width:min(490px,94vw);--guidePad:clamp(18px,4vw,26px);--guideHead:68px}
 #learnDialog .guideHead{height:auto;min-height:var(--guideHead);padding-block:9px;gap:8px}
 #learnDialog h2{font-size:clamp(19px,5.5vw,23px);margin:0;text-wrap:balance}

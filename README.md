@@ -6,6 +6,10 @@ Nuclide Atlas is an interactive 3D chart of atomic nuclei that runs in your brow
 nuclide, follow its radioactive decay path, and see how the orbital arrangements of protons, neutrons, and electrons influence its properties. This NUBASE2026 and AME2026 build covers 3,443 ground states and 2,055 nuclear isomers across 118 elements.
 
 
+[Data and methodology](docs/data.md) · [2026 migration and verification](docs/nubase2026-data-migration.md) · [Report an error or suggest a correction](https://github.com/caleb-the-crab/nuclide-atlas/issues/new)
+
+The Atlas maps **5,736 transitions**. **Possible decay modes** lists energetically allowed processes for which NUBASE reports no observation. These have no arrows. For a correction to a particular state, open **Data sources and notes** in its record to prepare a GitHub issue with the permanent link.
+
 <img width="600" alt="triple-periodic-anim" src="https://github.com/user-attachments/assets/53ebb292-add7-4720-ab3d-e13aa9c266cc" />
 
 Fold between 3D periodic tables organized by electron, proton, and neutron shell closures
@@ -61,7 +65,7 @@ The server accepts connections only from your own computer. The atlas works offl
 | Start or resume a lesson | Open **Learn** in the header. **Restore example** brings the lesson’s prepared view back |
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
 | Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or use the state buttons and **Compare states** in the panel |
-| Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2` |
+| Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2`. When several isomers match, compare energies and half-lives and choose one |
 | Share an exploration | Choose **Share** in the header and copy **Current view** or the permanent link for the selected state |
 | Change what cube colours mean | Choose **Colour** in the legend. Use the book beside it for examples |
 | Switch between the chart and a periodic table | Move the slider between **Segrè chart** and **Periodic table** |
@@ -99,7 +103,7 @@ On the Segrè chart, depth shows the isomer index. In a table, the isomers norma
 
 - [Learning guide](docs/learning-guide.md): hands-on lessons on isotopes, decay, half-life, energy and nuclear shells.
 - [Data and display notes](docs/data.md): where the numbers come from and how the atlas selects, calculates and draws them.
-- [NUBASE2026 migration handoff](docs/nubase2026-handoff.md) covers the updated dataset, verification steps and remaining review.
+- [NUBASE2026 migration record](docs/nubase2026-data-migration.md) covers the updated dataset, verification steps and remaining review.
 
 ## Change or share the atlas
 

@@ -1,4 +1,5 @@
-import {isTransition} from './decay.js'
+import {isTransition,assigned,isotopeTotal} from './decay.js'
+import {branchShare} from './quantities.js'
 import {reference} from './lessons/format.js'
 
 // A concept describes a record in the loaded network. The inspector may be
@@ -7,9 +8,6 @@ const name=n=>n.e.name.toLowerCase()+'-'+n.a+(n.suffix||'')
 const complete=n=>n?.e?.name&&Number.isInteger(n.z)&&n.z>0&&Number.isInteger(n.n)&&n.n>=0&&n.a===n.z+n.n
 const count=(value,particle)=>`${value} ${particle}${value===1?'':'s'}`
 const composition=n=>`${count(n.z,'proton')} and ${count(n.n,'neutron')}`
-
-// Notes that identify the daughter's energy level, not just its isotope.
-export const assigned=['nubase','endf','cascade']
 
 // The particle change can be known even when the share or energy level isn't.
 // Only a state-specific assignment can identify an isomer as the daughter.
@@ -26,7 +24,8 @@ function matchesChange(edge,mode,dz,dn){
   return note==='residual'?p!=null:note.startsWith('inclusive ')&&p==null
 }
 
-function qualification({node,child,p,op,note,mode,inferred}){
+function qualification(edge){
+  const {node,p,op,note,mode,inferred,source}=edge
   const notes=[]
   if(node.stable)notes.push('The Atlas classifies this parent as stable. The percentage describes the reported decay path. It gives no decay rate.')
   if(note==='residual'||note?.startsWith('inclusive ')){
@@ -43,7 +42,8 @@ function qualification({node,child,p,op,note,mode,inferred}){
   if(note==='cascade')notes.push('The arrow includes rapid changes in energy that lead to the state shown.')
   else if(note==='endf')notes.push('The Atlas uses ENDF/B-VIII.0 to identify the daughter state shown here.')
   else if(note==='nubase')notes.push('NUBASE2026 gives a separate share for the daughter state shown here.')
-  else if(mode!=='IT'&&mode!=='2G'&&child?.levels?.length>1)notes.push('The arrow represents the isotope total. It does not tell us which energy level was reached first.')
+  else if(isotopeTotal(edge))notes.push('The arrow represents the isotope total. Following the ground cube continues one route. We don’t know which state the decay populated.')
+  if(source?.conditional)notes.push('This calculation leaves out unobserved delayed modes. If any occur, fewer decays may end here.')
   if(mode==='B-p'&&node.label==='Be-11')notes.push('Experiments disagree about this branch. The Atlas uses the share listed in NUBASE2026. A later study reported an upper limit below that value.')
   return notes.length?`<p class="qualification">${notes.join(' ')}</p>`:''
 }
@@ -96,8 +96,8 @@ const electronCapture=beta({
 const captureOrPositron=beta({
   mode:'B+',title:'Electron capture or positron emission',change:-1,
   what:parent=>`In ${parent}, a proton becomes a neutron. The nucleus either captures an atomic electron (EC) or emits a positron (β+). Both processes release an electron neutrino.`,
-  detail({p,op=''}){
-    const total=p==null?'The Atlas groups these routes together':`The ${op}${p}% shown here is the combined share for both routes`
+  detail(edge){
+    const total=edge.p==null?'The Atlas groups these routes together':`The ${branchShare(edge)} shown here is the combined share for both routes`
     return `${total}. This entry doesn’t tell us how many decays emit a positron.`
   }
 })
@@ -217,7 +217,7 @@ const doubleCapture={
     return `<p>In <strong>double electron capture (2EC)</strong>, two protons in <strong>${name(node)}</strong> each capture an atomic electron and become neutrons in a single decay. In the ordinary form, two electron neutrinos leave the nucleus.</p>
       <p>That gives <strong>${name(child)}</strong> with ${composition(child)}. The mass number stays at ${node.a}.</p>
       <p>On the Segrè chart, move two rows down and two columns right. The arrow crosses the intervening row in one step. Double-beta decay (2β−) goes the opposite way.</p>
-      <p>This is one of the slowest processes ever measured. The ${node.label} record gives the half-life in zettayears (Zyr). One zettayear is a trillion billion years. The universe is only about 13.8 billion years old.</p>
+      <p>This is one of the slowest processes ever measured. The ${node.label} half-life for double capture is measured in sextillions of years. One sextillion years is one zettayear (Zyr). The universe is only about 13.8 billion years old.</p>
       ${qualification(edge)}
       <p>${reference('https://www.nature.com/articles/s41586-019-1124-4','Watching xenon-124 capture two electrons · Nature')}</p>`
   }

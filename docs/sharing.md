@@ -10,6 +10,8 @@ Links use the current host and path. For example, [a local Fe-54 link](http://12
 
 Isomer indices follow the bundled evaluation. For example, the 1,420.7 keV level called `Sc-58m` in the 2020 data is `Sc-58m3` in the 2026 data. Older links still select the index they specify. Check the excitation and lifetime before reusing a worksheet.
 
+An unnumbered search such as `Ag-110m` offers a comparison when more than one isomer exists. A permanent link always requests one exact state. Both `?nucleus=Ag-110m` and `?nucleus=Ag-110m1` open the first isomer. Use `?nucleus=Ag-110m2` for the long-lived state. Record reports link to the public Atlas without local filters, host names or camera data.
+
 ## Links for teaching
 
 | Open this view | Try this with the class |

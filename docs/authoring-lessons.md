@@ -38,6 +38,8 @@ Use `matchesChange` to check the mode, both particle counts and the mapped desti
 
 Keep the explanation for estimates, unknown percentages and isotope totals, and use `qualification` to say what the data establish. For example, Li-9’s β− share excludes the separate β−n branch. The β−n branch changes the mass number and must never use the β− template.
 
+Check displayed examples against `branchShare(edge)` and `readableLife(node.life,node.lifeDetail)` in [quantities.js](../src/quantities.js). Use the unrounded `edge.p` to test cutoffs. When an exercise uses only central values, say so. A conditional share excludes unobserved delayed modes. An unknown share cannot be treated as zero. The separate `node.possible` entries have no edge or concept button.
+
 For a property, omit `mode` and call `learning.explain(key, record)` from the relevant control. Use the existing network and keep user input out of HTML templates.
 
 [learn-ui.js](../src/learn-ui.js) handles the dialogs and non-modal drawer. The controller takes one exploration checkpoint before showing a lesson. Restarting keeps the same return point. A page reload retains only the last ID and zero-based passage index if storage works. Closing the drawer restores the session checkpoint with playback paused.

@@ -77,7 +77,7 @@ test('outgoing routes stay outside disclosures with energy and feeding available
   const u=primary(panel('U-238'))
   assert.match(u,/Follow α Th-234 · 100%/)
   assert.match(u,/Spontaneous fission/)
-  assert.match(u,/0.0000545%/)
+  assert.match(u,/\(5\.45 ± 0\.07\) × 10⁻⁵%/)
   assert.match(primary(panel('Mo-99')),/Includes prompt cascades/)
   assert.match(primary(panel('Th-234')),/ENDF\/B-VIII.0/)
   const b=primary(panel('Be-14'))
@@ -85,13 +85,13 @@ test('outgoing routes stay outside disclosures with energy and feeding available
   assert.match(b,/Including delayed branches · 100%/)
   assert.match(b,/Unknown/)
   assert.match(b,/Limit on branch percentage/)
-  assert.ok(b.indexOf('86%')<b.indexOf('Unknown'))
+  assert.ok(b.indexOf('86 ± 6%')<b.indexOf('Unknown'))
   assert.equal(byLabel.get('Be-14').out[0].p,null)
 })
 
 test('metastable states retain excitation, ground comparison and exceptional insights',()=>{
   const tc=primary(panel('Tc-99m'))
-  for(const term of ['6.0066 hours','142.6836 ± 0.0011 keV','211,500 years','99.9963%','0.0037%','140.5 keV'])assert.ok(tc.includes(term),term)
+  for(const term of ['6.0066 hours','142.6836 ± 0.0011 keV','211,500 ± 1,100 years','99.9963%','0.0037 ± 0.0006%','140.5 keV'])assert.ok(tc.includes(term),term)
   const ta=primary(panel('Ta-180m'))
   for(const term of ['Observationally stable','77.3 ± 0.4 keV','8.154 hours','0.01176%','No decay has been observed'])assert.ok(ta.includes(term),term)
   assert.equal(primary(panel('Y-98')).match(/aria-pressed=/g).length,7)
@@ -109,8 +109,8 @@ test('incomplete records never invent destinations or suppress scientific qualif
   assert.match(y,/Level unresolved/)
   assert.doesNotMatch(y,/button class="edge"/)
   assert.match(primary(panel('B-18')),/Unknown/)
-  assert.match(primary(panel('Li-12')),/No branch listed/)
-  assert.doesNotMatch(panel('F-30','binding'),/Nuclear properties|Parent states|Compare states/)
+  assert.match(primary(panel('Li-12')),/Only unobserved modes are listed/)
+  assert.doesNotMatch(panel('F-30','binding'),/data-section="(nuclear|parents|levels)"/)
 })
 
 test('all records have valid navigation, parent counts and nonempty disclosures',()=>{

@@ -8,22 +8,22 @@ const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC',IT:'IT',
 
 export function createNetwork({elements,rows}){
   const families=new Map()
-  const nodes=rows.map(([z,n,t,life,abundance,discoveryYear,decays,m,spin,excitation,uncertainty,flags,binding,bindingEstimated],id)=>{
+  const nodes=rows.map(([z,n,t,life,abundance,discoveryYear,decays,m,spin,excitation,uncertainty,flags,binding,bindingEstimated,lifeDetail,possible,totals],id)=>{
     const e=elements[z],a=z+n,stable=t==='stable'
     const suffix=m===0?'':m===1?'m':'m'+m
     const key=z+','+n
     if(!families.has(key))families.set(key,[])
     const levels=families.get(key)
     const node={id,z,n,a,e,m,suffix,levels,spin,excitation,uncertainty,flags,binding,bindingEstimated,
-      stable,t:stable?Infinity:t,life,abundance,discoveryYear,decays,
+      stable,t:stable?Infinity:t,life,lifeDetail,possible,totals,abundance,discoveryYear,decays,
       label:e.symbol+'-'+a+suffix,parents:[],out:[]}
     levels.push(node)
     return node
   })
   const edges=[]
-  for(const node of nodes)for(const [mode,to,p,q,op,note,inferred] of node.decays){
+  for(const node of nodes)for(const [mode,to,p,q,op,note,inferred,source] of node.decays){
     const child=nodes[to], kind=group(mode)
-    const edge={node,child,mode,p,q,op,note,inferred,kind,color:modes[kind]}
+    const edge={node,child,mode,p,q,op,note,inferred,source,kind,color:modes[kind]}
     node.out.push(edge)
     if(isTransition(edge)){
       edges.push(edge)
@@ -33,9 +33,9 @@ export function createNetwork({elements,rows}){
   return {nodes,edges}
 }
 
-export function findStates(input,nodes,representatives){
+export function searchStates(input,nodes,representatives){
   const s=input.toLowerCase().replace(/[\s−–‑-]/g,'')
-  if(!s)return ['Tc-99m','Ta-180m','Hf-178m2','Mo-99','K-40','U-238','C-14','Fe-56'].map(label=>nodes.find(n=>n.label===label))
+  if(!s)return {matches:['Tc-99m','Ta-180m','Hf-178m2','Mo-99','K-40','U-238','C-14','Fe-56'].map(label=>nodes.find(n=>n.label===label))}
   // Parse suffixes separately from the mass. Accept both Tc-99m and 99mTc,
   // while keeping mass-first names like 99Mo and 25Mg unambiguous.
   const normal=s.match(/^([a-z]*)(\d+)(m\d*|g)?$/)
@@ -49,9 +49,18 @@ export function findStates(input,nodes,representatives){
   }
   const score=n=>[n.e.symbol.toLowerCase(),n.e.name.toLowerCase()].reduce((best,part)=>Math.min(best,part===token?0:part.startsWith(token)?1:9),9)
   const index=suffix==='g'?0:suffix==='m'?1:suffix?Number(suffix.slice(1)):null
-  return (mass?nodes:representatives).filter(n=>score(n)<9&&String(n.a).startsWith(mass)&&
+  const matches=(mass?nodes:representatives).filter(n=>score(n)<9&&String(n.a).startsWith(mass)&&
     (index===null||n.m===index||suffix==='m'&&n.m>0)).sort((a,b)=>
     score(a)-score(b)||(mass?a.a-b.a:a.z-b.z)||a.z-b.z||a.m-b.m).slice(0,8)
+  const first=matches[0]
+  if(suffix==='m'&&first&&String(first.a)===mass&&score(first)===0&&first.levels.length>2){
+    return {matches:first.levels.slice(1),ambiguous:true}
+  }
+  return {matches}
+}
+
+export function findStates(...args){
+  return searchStates(...args).matches
 }
 
 export function matchesState(n,filter){

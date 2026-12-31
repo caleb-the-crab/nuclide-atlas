@@ -14,6 +14,10 @@ For proton and neutron emission, open **Parent states** in the **He-4** record. 
 
 For beta-delayed particle emission, start at **N-17**. Why does the neutron count fall by two on the **β−n** arrow? Compare the two main paths into **O-16**, then work out how many neutrons come from the **β−2n** branch of **Li-11**.
 
+The exercises use central values and often round them. In **B-14**, **6.04 ± 0.23%** gives the neutron share and its uncertainty in percentage points. The **100%** beta total already includes these decays. Subtract 6.04 to get about **93.96%** for C-14. The asterisk tells you that this calculation leaves out the unobserved two-neutron mode. Open **Possible decay modes** to see it. In **Cd-129**, the neutron branch has been observed but its share is unknown. We cannot do that subtraction.
+
+Try the same calculation for **N-17**. Subtract the central neutron and alpha shares from 100%. The record shows **≈4.9%**. The neutron share alone has an uncertainty of 0.7 percentage points. Extra decimal places in the subtraction would give a misleading impression of precision.
+
 Try following the arrows or changing the view at any point. **Restore example** brings back the chart or table prepared for the current passage. On a small screen, **Explore** keeps the question handy, and selecting a nucleus makes room for its record. Choose **Resume** to return to the passage. **Finish** or close the lesson to recover your previous view.
 
 ## Explore at your own pace
@@ -192,12 +196,14 @@ A decay or nuclear reaction can leave protons and neutrons in a higher-energy ar
 
 Compare the two routes from **Ba-137m** to **Ba-137**. In the rare [two-photon transition](https://www.nature.com/articles/s41467-020-16787-4) (2γ), two photons share the energy of a single transition. In a cascade, the nucleus pauses at another level between emissions.
 
-**Try it.** Select **Ta-180m** and compare its half-life with the ground state. Does the state with the least energy always last longest?
+Search for **Ta-180m**. Choose the observationally stable **m1** result, labelled **m** in the record. Different references can number isomers differently. In an ambiguous search, compare the energy and half-life before selecting a state.
+
+**Try it.** Compare its half-life with the ground state. Does the state with the least energy always last longest?
 
 <details>
 <summary>Answer</summary>
 
-The Ta-180 ground state has a half-life of about eight hours. The isomer accounts for 0.01176% of natural tantalum, and [searches for its decay](https://arxiv.org/abs/2306.01965) have only set limits. It is **observationally stable**.
+The Ta-180 ground state has a half-life of about eight hours. The isomer accounts for 0.01176% of natural tantalum, and [searches for its decay](https://pubmed.ncbi.nlm.nih.gov/37897780/) have only set limits. It is **observationally stable**.
 
 Read **Jπ** as spin and parity. Spin measures angular momentum in units of ℏ. Parity describes how the state transforms when spatial coordinates reverse. To reach the 1+ ground state from 9− directly, radiation would need to carry away a great deal of angular momentum with [only about 77 keV available](https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content). Parity changes too. In a deformed nucleus the projection of spin on its symmetry axis, called **K**, can further restrict the available transitions. These constraints can make decay extremely slow.
 
@@ -299,7 +305,7 @@ Neither says how soon a decay will happen. That is the half-life.
 <details>
 <summary>Answer</summary>
 
-It is also odd–odd and decays both ways: to **Ni-64** by EC or β+ (61.52%) and to **Zn-64** by β− (38.48%).
+It is also odd–odd and decays both ways, to **Ni-64** by EC or β+ (61.52%) and to **Zn-64** by β− (38.48 ± 0.26%). Open the nickel branch details to find the same absolute uncertainty. It makes up a smaller fraction of the larger share.
 
 </details>
 
@@ -369,7 +375,7 @@ Following the most probable branch at each step gives:
 | 14 | Po-210 | α | 138 days |
 | End | **Pb-206** | | Stable |
 
-Clear the branch cutoff and compare the slower detour through **Pa-234**, with a half-life of 6.67 hours. A small fraction of Pa-234m nuclei reach it by IT before decaying to U-234. The isomer lies 76.5 keV above ground. The measured IT share of 0.16% leaves about 99.84% for β−. Open the β− details to see how the atlas labels this inferred percentage.
+Clear the branch cutoff and compare the slower detour through **Pa-234**, with a half-life of 6.67 hours. A small fraction of Pa-234m nuclei reach it by IT before decaying to U-234. The isomer lies 76.5 keV above ground. The IT share of 0.160 ± 0.014% leaves about 99.84% for β−. Open the β− details to see how the Atlas labels this inferred percentage.
 
 **Why the zigzag?** Alpha decay removes equal numbers of protons and neutrons. A heavy nucleus has more neutrons to begin with, so its neutron-to-proton ratio rises. Beta minus decay then brings the ratio back down.
 
@@ -442,10 +448,11 @@ At the right-hand end of a completed row in both, because 82 protons and 126 neu
 
 A clean chart can make its numbers look more certain than they are. As you explore, remember:
 
-- **"Stable" is a classification.** The atlas follows its source, and a very slow decay may still be possible. For **Te-123**, NUBASE2026 gives a stable classification and lists electron capture. A [later CUORE preprint](https://arxiv.org/abs/2612.07411) reports observing that process. The atlas keeps the evaluation’s classification.
+- **"Stable" is a classification.** For **Te-123**, NUBASE2026 lists 100% electron capture. A share describes the route when decay occurs. It gives no rate. The evaluation gives no finite half-life. A [later CUORE preprint](https://arxiv.org/abs/2612.07411) reports electron capture. The Atlas keeps the evaluation’s classification.
+- **Look for limits and uncertainties.** In **Pb-204**, open **Nuclear properties** for a lower limit from a search for alpha decay. In **Am-231**, compare the uncertainties on the half-life and alpha share. Open the chevrons and **Nuclear properties** for uncertainties smaller than 0.5% of a value.
 - **Some values are estimates or limits.** Look for ≈, <, > and "(est.)" in the panel.
 - **Some destinations are unresolved.** An isotope total points to the ground cube as a reference. The exact daughter state may be unknown. An IT total with several possible endpoints can appear in the panel without an arrow.
-- **A missing arrow does not prove that a decay is impossible.** It may be unobserved, have only a limit or have no single daughter.
+- **A missing arrow does not prove that a decay is impossible.** It may be unobserved, have only a limit or have no single daughter. Compare **Ir-175** with **Pb-208** under **Possible decay modes**. The large inferred share for iridium comes from the other branches. For lead there’s no measured share to subtract.
 
 For excited states, gamma rays and uncertainties, look up the nuclide in [NuDat](https://www.nndc.bnl.gov/nudat3/). The [data and display notes](data.md) explain the atlas's sources, calculations and omissions.
 

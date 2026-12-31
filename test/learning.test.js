@@ -1,3 +1,4 @@
+import {branchShare,readableLife} from '../src/quantities.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -440,18 +441,18 @@ test('delayed particle exercises compare Q values and count particles per parent
   assert.equal(beta.note,'residual')
   assert.equal(beta.p,+(100-neutron.p-alpha.p).toFixed(4))
   for(const edge of [beta,neutron,alpha]){
-    assert.ok(delayedLesson.passages[3].body.includes(`${edge.op}${edge.p}%`))
+    assert.ok(delayedLesson.passages[3].body.includes(branchShare(edge)))
   }
   const mev=q=>(q/1000).toFixed(3)
   assert.equal(mev(beta.q-neutron.q),'4.143')
   assert.ok(html.includes(`${mev(beta.q)} − ${mev(neutron.q)} = 4.143 MeV`))
   assert.ok(html.includes(`${beta.node.t} seconds`))
-  assert.ok(html.includes(`${neutron.p}%`))
+  assert.ok(html.includes(branchShare(neutron)))
   const proton=branchTo('Ne-17','B+p','O-16')
-  assert.ok(html.includes(`${proton.p}%`)&&html.includes(`${10*proton.p} protons`))
+  assert.ok(html.includes(branchShare(proton))&&html.includes(`${10*proton.p} protons`))
   const single=branchTo('Li-11','B-n','Be-10'),double=branchTo('Li-11','B-2n','Be-9')
-  assert.ok(html.includes(`${single.p}%`)&&html.includes(`${10*single.p} free neutrons`))
-  assert.ok(html.includes(`${double.p}%`)&&html.includes(`${10*double.p} × 2 = ${20*double.p}`))
+  assert.ok(html.includes(branchShare(single))&&html.includes(`${10*single.p} free neutrons`))
+  assert.ok(html.includes(branchShare(double))&&html.includes(`${10*double.p} × 2 = ${20*double.p}`))
   assert.ok(branchTo('Li-11','B-3n','Be-8').p<delayedLesson.passages.find(p=>p.view?.nucleus==='Li-11').view.branch)
   assert.match(html,/Beyond the Atlas[^]*cross-talk[^]*lithium-9[^]*Figure 1[^]*79 nanoseconds/)
 })
@@ -522,7 +523,7 @@ test('IT questions, calculations and technical reading accompany the bundled exa
   assert.ok(html[4].includes(`${tc.p}%`))
   assert.ok(html[7].includes(`${hf.op}${hf.p}%`))
   assert.equal(hf.note,'endf')
-  assert.ok(text.includes(`${branchTo('Tc-99m','B-','Ru-99').p}%`))
+  assert.ok(text.includes(branchShare(branchTo('Tc-99m','B-','Ru-99'))))
   assert.ok(text.includes(`2.17 + 140.51 = ${tc.q.toFixed(2)}`))
   assert.ok(text.includes(`${hf.node.excitation} − ${hf.child.excitation} = ${hf.q}`))
   assert.match(html[last],/Beyond the Atlas[^]*89 photons[^]*Further reading/)
@@ -579,7 +580,7 @@ test('beta examples distinguish energy shared in one decay from shares of all de
   for(const [from,mode,to] of betaBranches){
     const edge=branchTo(from,mode,to)
     const step={'C-14':1,'O-14':1,'Na-22':5,'Cu-64':8}[from]
-    assert.ok(html[step].includes(`${edge.p}%`))
+    assert.ok(html[step].includes(branchShare(edge)))
   }
   const zinc=branchTo('Cu-64','B-','Zn-64')
   const nickel=branchTo('Cu-64','B+','Ni-64')
@@ -591,7 +592,7 @@ test('beta examples distinguish energy shared in one decay from shares of all de
   assert.ok(html[7].includes(`${available} − 200 = ${(available-200).toFixed(1)}`))
   assert.match(html[7],/ensnds\/64\/Zn\/beta_decay_12\.7006_h.pdf/)
   const last=html.at(-1)
-  assert.match(last,/38\.48%[^]*61\.52%[^]*Beyond the Atlas[^]*ensnds\/64\/Ni\/ec_decay[^]*17\.5 positrons/)
+  assert.match(last,/38\.48 ± 0\.26%[^]*61\.52%[^]*Beyond the Atlas[^]*ensnds\/64\/Ni\/ec_decay[^]*17\.5 positrons/)
   // The nickel evaluation gives the positron fraction per 100 parent decays.
   const positrons=17.49,captures=nickel.p-positrons
   assert.ok(last.includes(`${nickel.p}% − ${positrons}% = ${captures.toFixed(2)}%`))
@@ -629,7 +630,7 @@ test('alpha examples account for the escaped particles, the half-lives and the e
   assert.ok(html[3].includes(`${rn.child.a} + 4 = ${rn.node.a}`))
   assert.ok(html[5].includes(`${u.child.n} − ${u.child.z} = ${u.node.n-u.node.z}`))
   assert.match(html[5],/N − 2 − Z \+ 2 = N − Z/)
-  assert.ok(html[7].includes(rn.node.life))
+  assert.ok(html[7].includes(readableLife(rn.node.life,rn.node.lifeDetail)))
   assert.ok(html[7].includes(`${Math.round(po.node.t/86400)} days`))
   for(const edge of [rn,po]){
     assert.equal(edge.p,100)

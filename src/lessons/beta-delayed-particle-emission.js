@@ -57,8 +57,8 @@ export const betaDelayedParticleEmission={
       body:`<p>The <strong>5.38 MeV</strong> level is above the 4.143 MeV threshold. A neutron can escape. At <strong>0.87 MeV</strong>, the nucleus can shed its extra energy as a gamma ray, a packet of light, and stay oxygen-17.</p>
         <p>Look at the <strong>4.173 seconds</strong> beside <strong>Half-life</strong> in the N-17 record. Start with a large group of nitrogen-17 nuclei. After that long, about half will have undergone beta decay.</p>
         <p>That wait for the parent to decay gives ${reference(neutrons,'beta-delayed neutron emission')} its name. Once the excited oxygen nucleus forms, the neutron can come out almost immediately.</p>
-        <p>The 1% cutoff hides the rarest arrow on the chart, but <strong>Decay branches</strong> still lists all three. If every decay starts with β−, why does the plain <strong>β−</strong> row say <strong>≈4.8975%</strong>?</p>
-        <p>The Atlas counts each decay once. From 100%, subtract the 95.1% that release a neutron (<strong>β−n</strong>) and the 0.0025% that release an alpha particle (<strong>β−α</strong>). That leaves about 4.9% that end at O-17. The ≈ sign marks this estimate.</p>
+        <p>The 1% cutoff hides the rarest arrow on the chart, but <strong>Decay branches</strong> still lists all three. If every decay starts with β−, why does the plain <strong>β−</strong> row say <strong>≈4.9%</strong>?</p>
+        <p>The 100% includes every beta decay. The neutron share is <strong>95.1 ± 0.7%</strong> and the alpha share is <strong>0.0025 ± 0.0004%</strong>. Subtract the two central values to count each decay once. About 4.9% end at O-17. More digits would suggest more precision than we have.</p>
         <p>Now swap the starting counts. <strong>Neon-17</strong> (Ne-17) has <strong>ten protons and seven neutrons</strong>. This time a proton turns into a neutron. That gives us nine protons and eight neutrons.</p>`,
       question:'Which particle must leave next to reach oxygen-16, with eight protons and eight neutrons?'
     },
@@ -70,13 +70,13 @@ export const betaDelayedParticleEmission={
         <p>The final <strong>p</strong> stands for the proton that escapes from fluorine. Move one more row down to O-16. This is ${reference(protons,'beta-delayed proton emission')}.</p>
         <p>Open both chevrons. For N-17, the <em>neutron</em> count falls from ten to eight. For Ne-17, the <em>proton</em> count falls from ten to eight. In each case one particle changes identity and one escapes. Both mass numbers fall by just one.</p>
         <p>You can use this pair as a guide elsewhere on the chart. Look for <strong>β−n</strong> among neutron-rich nuclei and <strong>EC/β+p</strong> among proton-rich nuclei.</p>`,
-      question:'The Ne-17 row says 94.4%. In 1,000 Ne-17 decays, how many protons would you expect from this branch? Can you also count the positrons?'
+      question:'Use the central value of 94.4% for Ne-17. In 1,000 Ne-17 decays, how many protons would you expect from this branch? Can you also count the positrons?'
     },
     {
       title:'Counting protons and positrons',
       view:{...chart,nucleus:'O-16'},
-      body:`<p>We’d expect about <strong>944 protons</strong>. Each decay on the <strong>94.4%</strong> branch releases one proton. Only the β+ route also releases a positron. We’d need a separate percentage for that route to count the positrons.</p>
-        <p>Compare the <strong>95.1%</strong> beside N-17. We’d expect about 951 free neutrons from a separate group of 1,000 nitrogen-17 decays. Each percentage belongs to the parent on its own row.</p>
+      body:`<p>We’d expect about <strong>944 protons</strong>. Each decay on the <strong>94.4 ± 2.9%</strong> branch releases one proton. Only the β+ route also releases a positron. We’d need a separate percentage for that route to count the positrons.</p>
+        <p>Compare the <strong>95.1 ± 0.7%</strong> beside N-17. We’d expect about 951 free neutrons from a separate group of 1,000 nitrogen-17 decays. Each percentage belongs to the parent on its own row.</p>
         <p>This view brings two more green arrows into O-16. Under <strong>Parent states</strong>, find <strong>sodium-20</strong> (Na-20) and <strong>magnesium-21</strong> (Mg-21). Both labels end in <strong>α</strong>. An alpha particle carries two protons and two neutrons together.</p>
         <p>Try reading the <strong>EC/β+α</strong> arrow from sodium backwards. Start with the eight protons and eight neutrons in O-16.</p>`,
       question:'Put the alpha particle back. How many protons and neutrons did the nucleus have just after the beta step?'
@@ -114,20 +114,21 @@ export const betaDelayedParticleEmission={
           <li><strong>β−2n</strong> takes us three columns left to <strong>Be-9</strong>. One neutron changes and two leave.</li>
         </ul>
         <p>Find <strong>β−3n</strong> to <strong>Be-8</strong> in the record too. Its share falls below the 4% cutoff for this view. Each extra neutron takes us one column further left.</p>
-        <p>Find <strong>4.1%</strong> beside Be-9. That percentage counts how often a lithium nucleus takes this path.</p>`,
+        <p>Find <strong>4.1 ± 0.4%</strong> beside Be-9. The cutoff uses 4.1%, even though the uncertainty extends below 4%. Use that central value for your prediction.</p>`,
       question:'In 1,000 Li-11 decays, how many Be-9 nuclei would you expect from the β−2n branch? How many free neutrons from that branch alone?'
     },
     {
       title:'What would a detector count?',
       body:`<p>We’d expect about <strong>41 beryllium-9 nuclei</strong>. Each of those 41 decays also sends out two neutrons.</p>
         ${equation('41 × 2 = 82','Forty-one decays times two neutrons per decay gives eighty-two neutrons')}
-        <p>That’s about <strong>82 free neutrons</strong> from the β−2n branch. For comparison, the <strong>86.3%</strong> beside β−n gives about 863 decays and 863 free neutrons from that branch in the same sample.</p>
+        <p>That’s about <strong>82 free neutrons</strong> from the β−2n branch. For comparison, the <strong>86.3 ± 0.9%</strong> beside β−n gives about 863 decays and 863 free neutrons from that branch in the same sample.</p>
         <p>Think back to nitrogen-17. A change of two in the neutron count there meant one neutron had escaped. Here the <strong>2n</strong> tells us directly that two escaped. To find out whether they left together, we need more than the label.</p>
         <p>For another puzzle, open the information button beside <strong>β−d</strong> in the Li-11 record. That arrow also ends at mass number nine. See if you can explain why it stays on the lithium row.</p>`,
       prompt:'Compare the β−n and β−2n arrows from Li-11. For each, count the neutrons that escaped and the columns you moved.'
     }
   ],
-  beyond:`<p>Suppose two detectors give a signal after a single beta decay. Did two neutrons arrive? One neutron can hit the first detector, scatter and hit the second. Researchers call this <strong>cross-talk</strong>.</p>
+  beyond:`<p>Try <strong>B-14</strong>. The asterisk beside β− tells us what the calculation leaves out. We subtract the observed neutron branch, but a possible two-neutron branch has never been seen in the adopted evaluation. Look for it in <strong>Possible decay modes</strong>.</p>
+    <p>Suppose two detectors give a signal after a single beta decay. Did two neutrons arrive? One neutron can hit the first detector, scatter and hit the second. Researchers call this <strong>cross-talk</strong>.</p>
     <p>In an experiment at CERN, researchers tested their method with <strong>lithium-9</strong>. Its β−n branch releases just one neutron. Two hits from that neutron showed the team what to look for when filtering the Li-11 signals.</p>
     <p>Compare the upper right and lower left panels of ${reference(lithium,'Figure 1 on page 3')}, before and after filtering. More pairs survived than cross-talk alone could explain. Look for a peak near <strong>79 nanoseconds</strong> in the lower left panel.</p>
     <p>That’s the time it took the faster neutron to reach a detector. The distance was fixed, so a peak in flight time means many neutrons came out with much the same energy. That’s a clue that they came from a particular step between two energy levels. The team found evidence that in some decays the neutrons left one after the other. The rest of the data left both possibilities open.</p>`,

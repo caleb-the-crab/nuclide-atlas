@@ -3,6 +3,7 @@ import csv
 import hashlib
 import re
 from collections import defaultdict
+from decimal import Decimal
 from math import isclose
 from pathlib import Path
 from typing import NamedTuple
@@ -60,25 +61,45 @@ class Branch(NamedTuple):
     pct: float | None
     op: str
     inferred: bool
+    source: dict
+    possible: bool
 
 
-def reported(line, markers):
+def absolute_error(value, digits):
+    # Table I uses ENSDF last-place errors for intensities only. Decimal
+    # retains the scale of 52.0 and includes the exponent of 5.45e-5.
+    return str(Decimal(digits).scaleb(Decimal(value).as_tuple().exponent))
+
+
+def evidence(line, markers):
     for part in line[119:].split(';'):
         part = part.strip()
         if not part or part.startswith('IS='):
             continue
-        match = re.match(r'([\w+-]+)\s*([=~<>]?)\s*(\?|[\d.]+(?:e-?\d+)?)(#?)', part)
+        match = re.fullmatch(
+            r'([\w+-]+)\s*([=~<>]?)\s*(\?|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(#?)'
+            r'(?:\s+(?:\+(\d+)-(\d+)|(\d+)))?(?:\[gs=[\d.]+,m=[\d.]+\])?', part)
         if not match:
             raise ValueError(part)
-        code, op, value, est = match.groups()
-        # Table I: bare ? is unobserved, =? is observed but unquantified.
-        # In the latter case keep any ASCII inference, clearly qualified.
-        marker = markers.get(code)
-        if marker == '?' or (not op and value == '?'):
-            continue
-        inferred = marker == '=?'
+        code, op, value, est, plus, minus, digits = match.groups()
+        marker, page = markers.get(code, (op + value if value == '?' else '', None))
+        inferred = marker == '=?' and value != '?'
         qualifier = op if op in ('<', '>') else '≈' if op == '~' or est or inferred else ''
-        yield Branch(code, None if value == '?' else float(value), qualifier, inferred)
+        source = {}
+        if value != '?':
+            source['value'] = value
+        if digits or plus:
+            source['unc'] = absolute_error(value, digits or plus)
+        if minus:
+            source['down'] = absolute_error(value, minus)
+        if est:
+            source['systematic'] = True
+        if op in ('~', '<', '>'):
+            source['op'] = op
+        if page:
+            source['page'] = page
+        yield Branch(code, None if value == '?' else float(value), qualifier, inferred,
+                     source, marker == '?')
 
 
 def qualifying_isomer(line, branches):
@@ -113,9 +134,9 @@ def read_states():
     markers = defaultdict(dict)
     for row in csv.DictReader(snapshot('nubase-markers.csv')):
         z, a, m = int(row['z']), int(row['a']), int(row['m'])
-        markers[z, a-z, m][row['mode']] = row['printed']
+        markers[z, a-z, m][row['mode']] = row['printed'], int(row['page'])
 
-    base, decays = {}, {}
+    base, decays, possible = {}, {}, {}
     for line in snapshot('nubase_1.mas26'):
         if line.startswith('#') or line[7] not in '0123456' or 'non-exist' in line:
             continue
@@ -123,11 +144,15 @@ def read_states():
         if (z, a-z, 0) not in years:
             continue
         key = z, a-z, m
-        items = list(reported(line, markers[key]))
+        # Separate the two populations BEFORE testing eligibility. Neither a
+        # bare ? nor its ASCII complement can validate an extrapolated level.
+        entries = list(evidence(line, markers[key]))
+        items = [b for b in entries if not b.possible]
         if m and not qualifying_isomer(line, items):
             continue
         base[key], decays[key] = line, items
-    return base, decays, years, candidates
+        possible[key] = [b for b in entries if b.possible]
+    return base, decays, years, candidates, possible
 
 
 def match_years(isomers, candidates, lifetime, units):
