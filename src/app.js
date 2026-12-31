@@ -1,6 +1,6 @@
 import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListFilter,
   SlidersHorizontal, ChevronDown, RotateCcw, Plus, Minus, Scan, Play, Pause,
-  Palette, LocateFixed, CircleHelp, Mouse, Orbit, X, Share2, Copy} from 'lucide'
+  Palette, LocateFixed, CircleHelp, Mouse, Orbit, X, Share2, Copy, Info, ChevronLeft, ChevronRight} from 'lucide'
 import {createAtlas} from './scene.js'
 import {meetsBranchCutoff,traceDecay} from './decay.js'
 import {modes,createNetwork,findStates,matchesState,matchesPopulation,activePreset} from './nuclides.js'
@@ -11,9 +11,11 @@ import {createScaleKey} from './legend.js'
 import {createTransform} from './transform.js'
 import {createExplorations,parseExploration,decayModes,layers,lifetimes,ranges} from './exploration.js'
 import {setupShare} from './share.js'
+import {setupLearning} from './learn-ui.js'
 
 const icons={BookOpen,Maximize,Search,Layers,Box,Waypoints,ListFilter,
-  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,Palette,LocateFixed,CircleHelp,Mouse,Orbit,X,Share2,Copy}
+  SlidersHorizontal,ChevronDown,RotateCcw,Plus,Minus,Scan,Play,Pause,Palette,LocateFixed,CircleHelp,Mouse,Orbit,X,Share2,Copy,
+  Info,ChevronLeft,ChevronRight}
 const $=id=>document.getElementById(id)
 const all=s=>[...document.querySelectorAll(s)]
 for(const el of all('[data-icon]')) el.replaceWith(createElement(icons[el.dataset.icon]))
@@ -24,19 +26,22 @@ const str=n=>n.toLocaleString('en-US')
 const compact=matchMedia('(max-width: 800px), (max-height: 490px)')
 const portrait=matchMedia('(max-width: 530px) and (min-height: 720px) and (max-aspect-ratio: 2/3)')
 const quick=matchMedia('(min-width: 801px) and (min-height: 700px)')
+const floating=()=>compact.matches||!!document.body.dataset.lesson
 function arrangePresets(){
-  const container=quick.matches?$('quick'):document.querySelector('#filters .group')
+  const shortcuts=quick.matches&&!floating()
+  const container=shortcuts?$('quick'):document.querySelector('#filters .group')
   container.prepend($('population'))
-  $('filterTitle').textContent=quick.matches?'More filters':'Filters'
+  $('filterTitle').textContent=shortcuts?'More filters':'Filters'
 }
 quick.addEventListener('change',arrangePresets)
-arrangePresets()
 const sections=all('#dock details')
 function arrangeDock(){
-  const pinned=portrait.matches&&$('inspect').hidden
+  arrangePresets()
+  $('dock').classList.toggle('floating',floating())
+  const pinned=portrait.matches&&$('inspect').hidden&&!document.body.dataset.lesson
   $('legend').classList.toggle('pinned',pinned)
-  $('legend').open=!compact.matches||pinned
-  const keyContainer=compact.matches?document.querySelector('#legend .group'):$('dock')
+  $('legend').open=!floating()||pinned
+  const keyContainer=floating()?document.querySelector('#legend .group'):$('dock')
   keyContainer.append($('encoding'))
   $('layers').open=false
   $('filters').open=$('appearance').open=false
@@ -207,7 +212,7 @@ async function init(){
     sync()
   }
   const dismissDock=()=>{
-    if(!compact.matches)return
+    if(!floating())return
     for(const el of sections)if(!el.classList.contains('pinned'))el.open=false
   }
   for(const el of sections)el.ontoggle=()=>{
@@ -215,14 +220,15 @@ async function init(){
     if(!el.classList.contains('pinned')){
       for(const other of sections){
         if(el===other||other.classList.contains('pinned'))continue
-        if(compact.matches||(innerHeight<870&&el.id!=='legend'&&other.id!=='legend'))other.open=false
+        if(floating()||(innerHeight<870&&el.id!=='legend'&&other.id!=='legend'))other.open=false
       }
     }
-    if(!compact.matches&&el.id!=='legend')el.scrollIntoView({block:'nearest'})
+    if(!floating()&&el.id!=='legend')el.scrollIntoView({block:'nearest'})
   }
   const slider=$('mix'), play=$('play')
   const layouts=all('#layouts button'), stops=all('#cycleStops button')
   let currentMode,playing=false
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const transform=createTransform(({mode,value,view,playing:running},restoring)=>{
     const cycle=mode==='cycle'
     if(mode!==currentMode){
@@ -257,7 +263,7 @@ async function init(){
     state.view=view
     updateViewLabels()
     if(!restoring)atlas.fold()
-  })
+  },()=>reduced.matches)
   layouts.forEach(b=>b.onclick=()=>transform.choose(b.dataset.mode))
   stops.forEach(b=>b.onclick=()=>transform.go(+b.dataset.angle))
   slider.oninput=()=>transform.seek(+slider.value)
@@ -288,8 +294,12 @@ async function init(){
   panel.addEventListener('toggle',event=>{
     const {dataset,open}=event.target
     if(!dataset.section)return
-    if(open)openSections.add(dataset.section)
-    else openSections.delete(dataset.section)
+    if(open){
+      // Reveal newly opened parents, but don't scroll on a record refresh.
+      if(dataset.section==='parents'&&!openSections.has('parents'))
+        event.target.scrollIntoView({block:'nearest'})
+      openSections.add(dataset.section)
+    }else openSections.delete(dataset.section)
   },true)
   function setCollapsed(collapsed){
     $('recordBody').hidden=collapsed
@@ -308,13 +318,17 @@ async function init(){
   panel.onclick=e=>{
     const button=e.target.closest('button')
     if(!button)return
-    if(button.dataset.id){
+    if(button.dataset.concept){
+      const {concept,parent,branch}=button.dataset
+      learning.explain(concept,nodes[parent].out[branch])
+    }else if(button.dataset.id){
       choose(nodes[button.dataset.id])
       if(e.detail===0)$('recordName').focus({preventScroll:true})
     }else if(button.classList.contains('expand')){
       const details=$(button.getAttribute('aria-controls'))
       details.hidden=!details.hidden
       button.setAttribute('aria-expanded',!details.hidden)
+      if(!details.hidden)button.closest('.branch').scrollIntoView({block:'nearest'})
     }else if(button.id==='minimise'){
       setCollapsed(!$('recordBody').hidden)
       atlas.panelChanged()
@@ -324,24 +338,33 @@ async function init(){
     else if(button.id==='explainIsomers')explain('isomerGuide')
     else if(button.id==='dataHelp')explain('dataGuide')
   }
-  function showSelection(n){
+  // A collapsed phone inspector changes the area used to capture the camera.
+  // Put it back before framing the return view, even after a lesson restart.
+  let collapsedOnEntry=null
+  function showSelection(n,independent=false){
+    const studying=!!document.body.dataset.lesson
+    if(studying)collapsedOnEntry??=!panel.hidden&&!!$('recordBody')?.hidden
     const switchingPanel=Boolean(n)!==Boolean(state.selected)
     state.selected=n
     state.chain=n?traceDecay(n,state.cutoff):null
     locate(n)
     $('inspect').hidden=!n
     $('tools').hidden=!!n
+    learning.selection(n,independent)
     if(portrait.matches&&switchingPanel)arrangeDock()
     if(n){
       dismissDock()
       inspect(n,true)
+      if(!studying&&collapsedOnEntry)setCollapsed(true)
       panel.scrollTop=0
     }
+    if(!studying)collapsedOnEntry=null
   }
   function select(n,focus=false){
-    showSelection(n)
+    showSelection(n,true)
     atlas.update()
-    const obscured=n&&n.screen.x>=panel.offsetLeft&&n.screen.y>=panel.offsetTop&&n.screen.y<=panel.offsetTop+panel.offsetHeight
+    const obscured=n&&[panel,$('lesson')].some(el=>el.offsetWidth&&n.screen.x>=el.offsetLeft&&
+      n.screen.x<=el.offsetLeft+el.offsetWidth&&n.screen.y>=el.offsetTop&&n.screen.y<=el.offsetTop+el.offsetHeight)
     if(n&&(focus||obscured))atlas.focus(n)
     else atlas.unfocus()
   }
@@ -367,6 +390,9 @@ async function init(){
     all('#results button').forEach((b,i)=>{b.classList.toggle('active',!i);b.onclick=()=>choose(matches[i])})
   }
   search.onfocus=search.oninput=suggest
+  $('searchbox').addEventListener('focusout',e=>{
+    if(e.relatedTarget&&!$('searchbox').contains(e.relatedTarget))results.hidden=true
+  })
   search.onkeydown=e=>{
     if(e.key==='Enter'&&matches[index])choose(matches[index])
     if(e.key.startsWith('Arrow')&&matches.length){
@@ -382,13 +408,19 @@ async function init(){
     if(!e.target.closest('#searchbox'))results.hidden=true
     if(!e.target.closest('#view'))$('camMenu').hidden=true
   })
+  document.addEventListener('focusin',e=>{
+    if(!e.target.closest('#dock,dialog'))dismissDock()
+  })
   document.addEventListener('keydown',e=>{
-    if(dialog.open||$('shareDialog').open||e.ctrlKey||e.metaKey)return
+    if(dialog.open||$('shareDialog').open||$('learnDialog').open||e.ctrlKey||e.metaKey)return
     if(e.key==='Escape'){
+      const menu=sections.find(el=>el.open&&!el.classList.contains('pinned'))
       if(!results.hidden){results.hidden=true;search.blur()}
       else if(!$('camMenu').hidden)$('camMenu').hidden=true
-      else if(compact.matches&&sections.some(el=>el.open&&!el.classList.contains('pinned')))dismissDock()
-      else select(null)
+      else if(floating()&&menu){
+        menu.querySelector('summary').focus()
+        dismissDock()
+      }else select(null)
     }else if(e.target!==search){
       if(e.key==='/'){e.preventDefault();search.focus()}
       if(e.key.toLowerCase()==='r')$('reset').click()
@@ -414,6 +446,7 @@ async function init(){
     select:showSelection,
     frame:atlas.restore
   })
+  const learning=setupLearning(explorations,atlas,arrangeDock)
   explorations.apply(initial)
   setupShare(explorations.capture)
   $('loading').hidden=true
@@ -422,6 +455,6 @@ init().catch(err=>{
   console.error(err)
   $('loading').textContent=location.protocol==='file:'
     ?'Start a local web server in the public folder and open its HTTP address to load the data.'
-    :'The atlas could not load. Check that your browser supports WebGL 2 and that data.json is available. You can still open the Guide.'
+    :'The atlas could not load. Check that your browser supports WebGL 2 and that data.json is available. You can still open Help.'
   for(const example of all('.example'))example.disabled=true
 })

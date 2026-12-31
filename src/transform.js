@@ -4,7 +4,7 @@ import {blendViews,shells,viewAt} from './layout.js'
 const legMs=6000
 const ease=t=>.5-.5*Math.cos(Math.PI*t)
 
-export function createTransform(render){
+export function createTransform(render,reducedMotion=()=>false){
   let mode='electron',value=100,view=viewAt(mode,value)
   let frame=null,playing=false,goal=0
 
@@ -49,6 +49,7 @@ export function createTransform(render){
     if(next==='cycle')value=shells.indexOf(mode)*120
     else if(mode==='cycle')value=100
     mode=next
+    if(reducedMotion())return seek(value)
     const destination=viewAt(mode,value)
     run(elapsed=>{
       if(elapsed>=750)return seek(value)
@@ -79,5 +80,6 @@ export function createTransform(render){
       go(goal,legMs)
     }
   }
-  return {choose,seek,go,toggle,stop:()=>seek(value),capture,restore}
+  // Jump to requested endpoints with reduced motion. Explicit Play still runs.
+  return {choose,seek,go:target=>reducedMotion()?seek(target):go(target),toggle,stop:()=>seek(value),capture,restore}
 }

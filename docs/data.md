@@ -38,7 +38,13 @@ Select a destination to follow a path. Open the adjacent chevron for the energy,
 
 An **isomeric transition (IT)** lowers the excitation at fixed Z and N. NUBASE often supplies only the total IT fraction. For an unambiguous first isomer the atlas draws the net return to ground. For higher isomers it needs an identified endpoint. **551** IT entries have unresolved endpoints in this build. Their totals remain in the panel without a guessed arrow. Limits are also excluded from the graph.
 
+The IT lesson uses the [evaluated Tc-99m decay scheme](https://www.nndc.bnl.gov/ensnds/99/Tc/99tc_it_decay_6.0072_h.pdf) to explain the intermediate level omitted from the chart. Page 4 counts about 99 transitions through the 140.511 keV level per 100 parent decays, including internal conversion. The comments on page 2 give about 89 photons of that energy per 100 parent decays. The [NuDat guide](https://www.nndc.bnl.gov/nudat3/guide/gammaemission.html) describes how these two processes share the transitions. The lesson uses the bundled excitation energies and half-lives for the chart exercises.
+
 For changes of isotope, an **isotope total** uses the ground cube as a reference when feeding of the daughter’s individual states is unavailable. Such an arrow alone cannot establish that the ground state was populated directly. Tracing beyond that point follows the displayed ground-state route. The atlas cannot give a complete population balance or a gamma spectrum.
+
+For example, the single **Po-210 → Pb-206** alpha arrow includes a rare route through an excited state. The [January 2025 ENSDF evaluation](https://www.nndc.bnl.gov/ensnds/206/Pb/a_decay.pdf) gives an alpha feeding intensity of **0.001233(21)%** to the **803.043(25) keV** level. The intensity counts decays that reach the level. The gamma-ray intensity is slightly smaller because internal conversion can also release the energy. The lesson rounds the feeding to about 0.00123%. This qualification comes from the evaluation and adds no states to the bundled data.
+
+The beta lesson uses two evaluations of **Cu-64**. Page 2 of the [decay data for Zn-64](https://www.nndc.bnl.gov/ensnds/64/Zn/beta_decay_12.7006_h.pdf) gives an average beta electron energy of **190.74 keV** for a branch with **579.6 keV** available. Page 3 of the [decay data for Ni-64](https://www.nndc.bnl.gov/ensnds/64/Ni/ec_decay_12.7006_h.pdf) gives **17.49** positrons per 100 Cu-64 decays. Subtracting that share from the combined **61.52%** leaves about **44.03%** for electron capture. The Atlas keeps a single EC / β+ arrow to Ni-64.
 
 The [ENDF/B-VIII.0 decay sublibrary](https://www.nndc.bnl.gov/endf-b8.0/download.html) supplies daughter-state assignments for **256 branches**. The importer compares both ends by Z, A and index, checks half-lives within 15% and excitation energies within 0.5 keV or 0.5%, and rejects flagged levels. The decay mode totals must agree within 10% relative. These are matching tolerances, not experimental uncertainties. If the whole group matches, its relative feeding fractions divide the NUBASE total. The atlas skips this step for limits, delayed-branch adjustments and separately measured EC and positron components.
 
@@ -81,11 +87,25 @@ A branch percentage estimates how often a decay follows a particular path. The a
 - **β−n** means beta decay followed by neutron emission. For **Li-9**, 50.5% of decays emit a delayed neutron and leave **Be-8**. Subtracting that share from the inclusive 100% beta total leaves about 49.5% for **Be-9**. If the delayed share is uncertain because it is missing or only bounded, the atlas shows the inclusive figure and leaves the remaining share unknown.
 - In NUBASE, a bare `?` marks an unobserved mode, which the atlas skips. An `=?` marks an observed mode with unknown intensity. Any positive minimum branch filter hides arrows with unknown percentages.
 
+The [beta-delayed particle symbols](learning-guide.md#how-can-one-arrow-show-two-steps) cover **571** mapped arrows under **Other** in this snapshot. Of these, **285** are β−n and **193** are EC/β+p. Those counts describe the chart. To estimate how often a particular parent takes a path, use the percentage on its own branch.
+
+In the lesson, **95.1%** for N-17 and **94.4%** for Ne-17 come from [NUBASE2020](../raw/nubase.txt). The [N-17 decay evaluation](https://www.nndc.bnl.gov/ensnds/17/O/beta_decay.pdf#page=3) and [Ne-17 decay evaluation](https://www.nndc.bnl.gov/ensnds/17/F/ec_decay.pdf) supply details about short-lived levels in O-17 and F-17. Evaluations can use different measurements or normalisations. The Atlas keeps the bundled percentages for the exercises.
+
+**Be-11 → Be-10** is the one β−p arrow here. The [reported proton emission](https://arxiv.org/abs/1907.00114) corresponds to a share of **0.0013%** in NUBASE2020. A [later search](https://arxiv.org/abs/2407.09846) reported only an upper limit of about **0.00022%**. The inspector flags this disagreement. The arrow represents the earlier report.
+
+For **Li-11**, the **4.1%** beside β−2n counts decays with two emitted neutrons. It says nothing about their relative timing. [Delaunay and colleagues](https://arxiv.org/pdf/1906.04699#page=3) used Li-9 to check how often one neutron could trigger two detectors. The peak near 79 ns in Figure 1 is a flight time. Its corresponding neutron energy of about 2 MeV suggests sequential emission for some events.
+
 ## Where does the energy go?
 
 The **Q value** is the difference in rest energy between the initial and final systems. The atlas calculates ground-state Q from atomic mass excesses, using the equivalent neutral-atom masses for emitted charged nuclei. Mass excess measures how far an atom’s mass differs from A atomic mass units. The A terms cancel when the mass numbers balance.
 
 For a resolved path, add the parent’s excitation and subtract the daughter’s. For IT the common mass cancels, leaving the excitation difference. The atlas omits calculations that need an estimated or uncertain excitation. A net energy drop can be shared among photons, conversion electrons, atomic relaxation and recoil.
+
+The proton and neutron emission lesson uses the bundled masses for two decays ending at **O-24**. The [two-neutron decay of O-26](https://doi.org/10.1103/PhysRevLett.116.102503) releases about **18 keV**. Subtracting the **757 keV** available from O-25 gives approximately **−739 keV** for O-26 → O-25 + n. The negative value rules out a spontaneous first step to the O-25 ground state.
+
+For **N-17**, subtract the Q value for β−n from the Q value for β−. The parent mass cancels, leaving the energy needed to separate O-17 into O-16 and a free neutron. The result, **8.679 − 4.536 = 4.143 MeV**, agrees with **S(n) = 4143.08 keV** in the [evaluated O-17 data](https://www.nndc.bnl.gov/ensnds/17/O/adopted.pdf). Only the energy left in O-17 as excitation can pay this cost. The electron and antineutrino have already carried away their shares.
+
+The **3p** arrow from **K-31** to **S-28** gives the total proton count for the decay. The proposed intermediate **Ar-30** comes from the [angular measurements in Figure 2(i) and the proposed sequence in Figure 4](https://arxiv.org/pdf/1905.08154#page=3). The Atlas keeps the single arrow and has no Q value for it in this snapshot.
 
 For **U-238 → Th-234 + He-4**, subtract the mass excesses of Th-234 and He-4 from that of U-238. The result is about 4.270 MeV. Even for a transition directly to the ground state, the recoiling thorium nucleus takes some of that energy. Excitation of the daughter can leave still less for the alpha particle. Try the same calculation in [QCalc](https://www.nndc.bnl.gov/qcalc/).
 

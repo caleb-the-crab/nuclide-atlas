@@ -2,13 +2,30 @@
 
 [Back to Nuclide Atlas](../README.md)
 
+For a guided exploration inside the Atlas, choose **Learn**, then **Alpha decay**, **Beta decay**, **Isomeric transition**, **Proton and neutron emission** or **Beta-delayed particle emission**. For these modes, you can also open a lesson from the information button at either end of an arrow. Limits and entries with no mapped daughter have no arrow.
+
+For alpha decay, search for **uranium**, select **U-238** and use the information button beside **α**. The explanation follows the branch you selected. **Learn more about alpha decay** opens a different example centred on **Po-210**. Follow two decays from radon to lead and use the periodic table to see why the neutron excess stays the same.
+
+For beta decay, open **Parent states** in the **N-14** record. Compare the **β−** explanation for **C-14** with **EC / β+** for **O-14**. The lesson then takes you to **Na-22**, where the Atlas lists **EC** and **β+** separately. Use what you learn there to work out which decays of **Cu-64** produce positrons.
+
+For an isomeric transition, search for **Tc-99m** and choose the information button beside **IT**. The lesson explains why one arrow can include both a conversion electron and a gamma ray. Then you’ll follow two IT arrows through different states of **hafnium-178**.
+
+For proton and neutron emission, open **Parent states** in the **He-4** record. Compare the green **p**, **n** and **2p** arrows. Then use the energies of the **n** and **2n** arrows into **O-24** to see whether oxygen-26 can lose one neutron at a time. Finish with the **3p** arrow from **K-31**.
+
+For beta-delayed particle emission, start at **N-17**. Why does the neutron count fall by two on the **β−n** arrow? Compare the two main paths into **O-16**, then work out how many neutrons come from the **β−2n** branch of **Li-11**.
+
+Try following the arrows or changing the view at any point. **Restore example** brings back the chart or table prepared for the current passage. On a small screen, **Explore** keeps the question handy, and selecting a nucleus makes room for its record. Choose **Resume** to return to the passage. **Finish** or close the lesson to recover your previous view.
+
+## Explore at your own pace
+
 Why does carbon-14 decay while carbon-12 stays stable? This guide starts with that question and builds towards decay chains and nuclear shells. You need only the idea that atoms contain protons, neutrons and electrons.
 
-Work through it with [the atlas running](../README.md#quickstart). The lessons build on each other, and each question has an answer you can open after making a prediction.
+Keep [the Atlas running](../README.md#quickstart) and start wherever you like. Open an answer after making a prediction.
 
 1. [Read the chart](#1-read-the-chart)
 2. [Follow one decay](#2-follow-one-decay)
 3. [Predict where an arrow will land](#3-predict-where-an-arrow-will-land)
+   - [How can one arrow show two steps?](#how-can-one-arrow-show-two-steps)
    - [Why can an excited state last so long?](#why-can-an-excited-state-last-so-long)
 4. [Find the stable nuclides](#4-find-the-stable-nuclides)
 5. [Think in half-lives](#5-think-in-half-lives)
@@ -70,7 +87,11 @@ What leaves the nucleus or changes inside it determines how far to move in Z and
 | **β+** · [positron emission](https://www.nndc.bnl.gov/nudat3/guide/betadecay.html) | A proton becomes a neutron. A positron and an electron neutrino leave. | 1 right, 1 down | Na-22 → Ne-22 |
 | **EC** · electron capture | A proton captures an atomic electron and becomes a neutron. An electron neutrino leaves. | 1 right, 1 down | Na-22 → Ne-22 |
 | **α** · [alpha decay](https://www.nndc.bnl.gov/nudat3/guide/alphadecay.html) | A helium-4 nucleus leaves, taking 2 protons and 2 neutrons. | 2 left, 2 down | U-238 → Th-234 |
+| **p** · proton emission | A proton leaves. | 1 down | Li-5 → He-4 |
 | **n** · neutron emission | A neutron leaves. | 1 left | He-5 → He-4 |
+| **2p** · two-proton emission | Two protons leave. | 2 down | Be-6 → He-4 |
+| **2n** · two-neutron emission | Two neutrons leave. | 2 left | O-26 → O-24 |
+| **3p** · three-proton emission | Three protons leave. | 3 down | K-31 → S-28 |
 | **IT** · isomeric transition | The nucleus loses excitation energy. | Same Z and N, lower energy | Tc-99m → Tc-99 |
 
 Positron emission and electron capture reach the same daughter by different routes. When the source does not separate them, the atlas shows one **EC / β+** arrow. Select **Na-22** to see them listed separately.
@@ -92,7 +113,45 @@ Some decays happen in quick succession and are drawn as one arrow. For **Li-9**,
 
 </details>
 
-Spontaneous fission can produce many different pairs of fragments, so it has no single arrow.
+The information buttons for these branches open short explanations with links to further reading.
+
+- **Double-beta decay** · Follow **2β−** from **Ge-76** to **Se-76**. Two neutrons become protons in one decay. Move two squares up and two left.
+- **Heavy cluster emission** · Follow **14C** from **Ra-222** to **Pb-208**. The carbon-14 nucleus carries off six protons and eight neutrons. In **U-234**, **24Ne+26Ne** gives one percentage for two possible clusters, so there’s no single arrow.
+- **Fission** · Compare **Spontaneous fission** in **U-238** with **EC/β+SF** in **Tl-180**. In the second case a beta process produces the excited nucleus that splits. Both entries can lead to many pairs of fragments, so you’ll find their explanations in the parent records.
+
+### How can one arrow show two steps?
+
+Open **Parent states** for [O-16](https://nuclideatlas.org/?nucleus=O-16&layout=chart&states=ground&modes=other&branch=50). Look for two parents with 17 in their names. Both arrows end at eight protons and eight neutrons, but they approach from different directions.
+
+- **N-17** starts with seven protons and ten neutrons. Read **β−n** from left to right. A neutron becomes a proton, making excited O-17. One neutron then escapes.
+- **Ne-17** starts with ten protons and seven neutrons. In **EC/β+p**, electron capture or positron emission changes a proton into a neutron, making excited F-17. One proton then escapes.
+
+The parent can take much longer to undergo beta decay than the excited nucleus takes to release a particle. That’s where the [delay](https://www-nds.iaea.org/publications/indc/indc-nds-0599.pdf#page=8) comes in. The beta step keeps the mass number fixed. The rest of the label tells you what to subtract.
+
+| Atlas label | Data code | What leaves after the beta step | Move along the whole arrow | Example |
+| --- | --- | --- | --- | --- |
+| **β−n** | `B-n` | One neutron | 2 left, 1 up | N-17 → O-16 |
+| **EC/β+p** | `B+p` | One proton | 1 right, 2 down | Ne-17 → O-16 |
+| **EC/β+α** | `B+A` | An alpha particle | 1 left, 3 down | Na-20 → O-16 |
+| **β−2n** | `B-2n` | Two neutrons | 3 left, 1 up | Li-11 → Be-9 |
+| **EC/β+2p** | `B+2p` | Two protons | 1 right, 3 down | Al-22 → Ne-20 |
+| **β−α** | `B-A` | An alpha particle | 3 left, 1 down | N-17 → C-13 |
+| **β−t** | `B-t` | A triton, the nucleus of hydrogen-3 | 3 left | Li-11 → Li-8 |
+| **β−3n** | `B-3n` | Three neutrons | 4 left, 1 up | Li-11 → Be-8 |
+| **β−d** | `B-d` | A deuteron, the nucleus of hydrogen-2 | 2 left | Li-11 → Li-9 |
+| **EC/β+pα** | `B+pA` | A proton and an alpha particle | 1 left, 4 down | Mg-21 → O-16 |
+| **EC/β+3p** | `B+3p` | Three protons | 1 right, 4 down | Ar-31 → Si-28 |
+| **β−p** | `B-p` | One proton | 1 left | [Be-11 → Be-10](data.md#why-do-some-branches-look-different) |
+| **β−4n** | `B-4n` | Four neutrons | 5 left, 1 up | B-17 → C-13 |
+
+**Try it.** Compare **β−2n** and **β−d** in the Li-11 record. Both arrows reduce the mass number by two. Why does just one end on the lithium row?
+
+<details>
+<summary>Answer</summary>
+
+The beta step gives four protons and seven neutrons in both cases. Two free neutrons take away no protons, leaving **Be-9**. A [deuteron](https://arxiv.org/abs/0810.0779) carries one proton and one neutron together, bringing the proton count back to three and leaving **Li-9**. Try the same reasoning with a triton, which carries one proton and two neutrons.
+
+</details>
 
 ### Why can an excited state last so long?
 

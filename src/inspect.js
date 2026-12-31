@@ -1,8 +1,9 @@
 import {isTransition} from './decay.js'
+import {branchConcept,concepts} from './concepts.js'
 import {closures} from './layout.js'
 import {scaleValue} from './scales.js'
 
-const display=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
+export const decayLabel=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
 const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
 const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
 const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation
@@ -10,7 +11,7 @@ const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.ex
 export function arrowTooltip({node,child,mode,q,color}){
   const label=mode.startsWith('B+')?'Q<sub>EC</sub>':'Q'
   const value=q==null?'unknown':energy(q)
-  return `${node.label} <strong style="color:${color}">${display(mode)} →</strong> ${child.label} <span>[${label} ${value}]</span>`
+  return `${node.label} <strong style="color:${color}">${decayLabel(mode)} →</strong> ${child.label} <span>[${label} ${value}]</span>`
 }
 
 const insights={
@@ -44,11 +45,12 @@ const warnings=x=>[
 function branch(e,index,incoming=false){
   const {mode,child,node,op,p,q,note,color}=e
   const other=incoming?node:child
-  const dest=other?.label||(mode.includes('SF')?'':mode==='IT'?'Level unresolved':'Daughter unavailable')
+  const products=mode.includes('SF')?'Multiple fission products':/^\d+[A-Z][a-z]?\+\d/.test(mode)?'Combined share for two possible clusters':''
+  const dest=other?.label||(products?'':mode==='IT'?'Level unresolved':'Daughter unavailable')
   const prob=p==null?'Unknown':op.replace('<','&lt;')+p+'%'
   // Always read counts from parent to daughter, including incoming branches.
   const counts=mode==='IT'?'Z and N unchanged<br>':child?'Z '+node.z+' → '+child.z+' · N '+node.n+' → '+child.n+'<br>':''
-  let info=mode.includes('SF')?'Multiple fission products':q==null?'Q unknown':'Q '+energy(q)
+  let info=products||(q==null?'Q unknown':'Q '+energy(q))
   if(mode==='IT')info=q==null?'Energy drop unknown':'Energy drop '+q+' keV'
   if(mode.startsWith('B+')&&q!=null){
     info='Q<sub>EC</sub> '+energy(q)
@@ -60,16 +62,24 @@ function branch(e,index,incoming=false){
   else if(note)info+='<br>'+(note==='residual'?'Share excludes delayed branches':note.replace('inclusive ','Including delayed branches · '))
   if(mode!=='IT'&&child?.levels.length>1&&note!=='cascade'&&note!=='endf')info+='<br>Isotope total · state feeding unknown'
   if(op==='>'||op==='<')info+='<br>Limit on branch percentage'
-  if(!child&&!mode.includes('SF')&&mode!=='IT')info+=' · daughter unavailable'
+  if(!child&&!products&&mode!=='IT')info+=' · daughter unavailable'
   const arrow=`<i class="line" style="color:${color}"></i>`
-  const symbol=`<span style="color:${color}">${display(mode)}</span>`
-  const route=incoming?`<strong>${dest}</strong><span>${arrow}${symbol}</span>`:
-    `${symbol}<strong>${other?arrow:''}${dest}</strong>`
-  const row=route+'<span>'+prob+'</span>'
+  const symbol=`<span style="color:${color}">${decayLabel(mode)}</span>`
+  const concept=branchConcept(e)
+  const about=concept?`<button class="concept" data-concept="${concept}" data-parent="${node.id}" data-branch="${node.out.indexOf(e)}"
+    aria-haspopup="dialog" title="Explain ${concepts[concept].title.toLowerCase()}"
+    aria-label="Explain ${concepts[concept].title.toLowerCase()} · ${node.label}${child?' to '+child.label:''}">${symbol}<i data-icon="Info"></i></button>`:''
+  const modeLabel=concept?'':symbol
+  const route=incoming?`<strong>${dest}</strong><span>${arrow}${modeLabel}</span>`:
+    `${modeLabel}<strong>${other?arrow:''}${dest}</strong>`
+  const percentage='<span>'+prob+'</span>'
+  const row=route+(incoming&&concept?'':percentage)
   const id=(incoming?'parent':'decay')+index
-  const label=(incoming?dest+' via '+display(mode):display(mode)+' '+dest)+' · '+prob
+  const label=(incoming?dest+' via '+decayLabel(mode):decayLabel(mode)+' '+dest)+' · '+prob
   return `<div class="branch">
+    ${incoming?'':about}
     ${other?`<button class="edge" data-id="${other.id}" aria-label="${incoming?'View parent':'Follow'} ${label}">${row}</button>`:`<div class="edge">${row}</div>`}
+    ${incoming&&concept?about+percentage:''}
     <button class="expand" aria-expanded="false" aria-controls="${id}" aria-label="Branch details · ${label}" title="Branch details"><i data-icon="ChevronDown"></i></button>
     <div id="${id}" hidden>${counts}${info}</div>
   </div>`

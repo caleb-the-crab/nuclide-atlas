@@ -25,7 +25,7 @@ Intuitively view decays through paths including metastable nuclei
 
 This page is for getting the atlas running on your own computer. Visit the [Nuclide Atlas website](https://nuclideatlas.org/) if you would like to use a hosted instance of this application instead.
 
-To learn the physics with it, open the [learning guide](docs/learning-guide.md) and follow along with the Atlas open in another browser window.
+Choose **Learn** in the Atlas to explore alpha decay, beta decay, isomeric transitions (IT), proton and neutron emission, and [beta-delayed particle emission](docs/learning-guide.md#how-can-one-arrow-show-two-steps). The [written learning guide](docs/learning-guide.md) offers more questions to explore at your own pace.
 
 ## Quickstart
 
@@ -57,6 +57,8 @@ The server accepts connections only from your own computer. The atlas works offl
 | --- | --- |
 | Find a nuclide | Press **/** and type a name, symbol or isotope, such as `C-14` |
 | See its details and decay paths | Select its cube. Follow a destination or expand the chevron beside it for energy and feeding details |
+| Explain a decay arrow | Choose the information button beside a symbol under **Decay branches** or **Parent states**. Try **β−n** and **EC/β+p** in the **O-16** record |
+| Start or resume a lesson | Open **Learn** in the header. **Restore example** brings the lesson’s prepared view back |
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
 | Compare the states of one nuclide | Select a turquoise-edged cube in a table, then select a cube in its stack or use the state buttons and **Compare states** in the panel |
 | Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2` |
@@ -68,7 +70,9 @@ The server accepts connections only from your own computer. The atlas works offl
 | Adjust what is drawn | Use **Layers** for visibility and **Appearance** for size, spacing, depth and arrows |
 | Clear the selection and reset the view | Press **R** |
 
-**Guide**, at the top right, explains the symbols without leaving the app.
+**Help**, at the top right, explains the symbols without leaving the app. Focus the chart with Tab to pan with arrow keys, rotate with Shift and arrow keys, or zoom with + and −.
+
+During a lesson, choose **Explore** to keep the question in view, or minimise the lesson and choose **Resume** when you’re ready. **Finish** and the drawer’s close button restore the previous exploration with playback paused. Only the last lesson and passage are saved in your browser. If local storage is unavailable, you can still resume until you reload the page.
 
 **Share** captures the instant you open it. A shared transformation opens paused. For a worksheet you can also write a short link such as [Tc-99m](https://nuclideatlas.org/?nucleus=Tc-99m) or [stable ground states on the Segrè chart](https://nuclideatlas.org/?layout=chart&states=ground&stability=stable). See [Sharing views](docs/sharing.md) for teaching examples, local links and the URL format.
 
@@ -100,6 +104,7 @@ On the Segrè chart, depth shows the isomer index. In a table, the isomers norma
 
 - **Text and styles:** edit [public/index.html](public/index.html) or [public/style.css](public/style.css), then refresh the browser.
 - **JavaScript:** edit the files in [src](src/). With Node.js 22, run `npm ci` once, then `npm test` and `npm run build` after your changes. The build writes `public/app.js`.
+- **Lessons** · [Author a passage, prepare an exploration and attach a contextual explanation](docs/authoring-lessons.md).
 - **Data:** run `python -X utf8 tools/prepare.py` with Python 3.10 or later to rebuild `public/data.json` from the [source files](raw/).
 - **Hosting:** upload everything in `public/`, including the licence files, to any static web host.
 
