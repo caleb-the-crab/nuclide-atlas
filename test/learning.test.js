@@ -258,7 +258,7 @@ test('IT questions, calculations and technical reading accompany the bundled exa
 })
 
 test('the three prepared beta views highlight only the arrows their passages describe',()=>{
-  assert.deepEqual(betaLesson.passages.map(p=>p.view?.nucleus),[undefined,undefined,undefined,undefined,'Na-22',undefined,'Cu-64'])
+  assert.deepEqual(betaLesson.passages.filter(p=>p.view).map(p=>p.view.nucleus),['Na-22','Cu-64'])
   for(const [prepared,expected] of [
     [betaLesson.view,[['C-14','β−','N-14'],['O-14','EC / β+','N-14']]],
     [betaLesson.passages[4].view,[['Na-22','EC','Ne-22'],['Na-22','β+','Ne-22']]],
@@ -275,22 +275,50 @@ test('the three prepared beta views highlight only the arrows their passages des
   }
 })
 
-test('the beta lesson keeps its questions, final prompt, accessible maths and reading',()=>{
-  assert.equal(betaLesson.passages.length,7)
-  const html=betaLesson.passages.map((passage,step)=>{
-    if(step<6)assert.ok(passage.question.endsWith('?'))
-    return passageMarkup({lesson:betaLesson,step})
+function checkPassages(entry){
+  const last=entry.passages.length-1
+  const html=entry.passages.map((passage,step)=>{
+    if(step<last)assert.ok(passage.question.endsWith('?'))
+    else{
+      assert.equal(passage.question,undefined)
+      assert.ok(passage.prompt)
+    }
+    return passageMarkup({lesson:entry,step})
   })
-  assert.equal(betaLesson.passages[6].question,undefined)
-  assert.match(betaLesson.passages[6].prompt,/more positrons or more beta electrons\?$/)
-  assert.match(html[1],/role="math" aria-label="A equals Z plus N"/)
-  assert.match(html[5],/role="math" aria-label="Z plus one, added to N minus one, equals A"/)
-  assert.match(html[6],/Beyond the Atlas[^]*38\.48%[^]*61\.52%[^]*17\.5 positrons/)
-  assert.equal(betaLesson.reading.length,4)
-  for(const {url} of betaLesson.reading)assert.ok(html[6].includes(url))
+  assert.ok(entry.reading.length>=4)
+  assert.match(html[last],/Beyond the Atlas[^]*Further reading/)
+  for(const {url} of entry.reading)assert.ok(html[last].includes(url))
+  for(const [math] of html.join('').matchAll(/<p class="equation"[^>]*>/g)){
+    assert.match(math,/role="math" aria-label="[^"]+"/)
+  }
   for(const [link] of html.join('').matchAll(/<a [^>]*>/g)){
     assert.match(link,/href="https:\/\//)
     assert.match(link,/target="_blank" rel="noopener noreferrer"/)
+  }
+  return html
+}
+
+test('beta examples distinguish energy shared in one decay from shares of all decays',()=>{
+  const html=checkPassages(betaLesson)
+  assert.match(html[1],/role="math" aria-label="A equals Z plus N"/)
+  assert.match(html[5],/Z minus one, added to N plus one, equals A/)
+  assert.match(html[5],/Z plus one, added to N minus one, equals A/)
+  for(const [from,mode,to] of betaBranches){
+    const edge=branchTo(from,mode,to)
+    const step={'C-14':1,'O-14':1,'Na-22':5,'Cu-64':8}[from]
+    assert.ok(html[step].includes(`${edge.p}%`))
+  }
+  const zinc=branchTo('Cu-64','B-','Zn-64')
+  const nickel=branchTo('Cu-64','B+','Ni-64')
+  assert.ok(html[7].includes(`${zinc.q} − 200 = ${zinc.q-200}`))
+  assert.match(html[7],/ensnds\/64\/Zn\/beta_decay_12\.7006_h.pdf/)
+  const last=html.at(-1)
+  assert.match(last,/38\.48%[^]*61\.52%[^]*Beyond the Atlas[^]*ensnds\/64\/Ni\/ec_decay[^]*17\.5 positrons/)
+  // The nickel evaluation gives the positron fraction per 100 parent decays.
+  const positrons=17.49,captures=nickel.p-positrons
+  assert.ok(last.includes(`${nickel.p}% − ${positrons}% = ${captures.toFixed(2)}%`))
+  for(const share of [zinc.p,positrons,captures]){
+    assert.ok(last.includes(Math.round(100*share).toLocaleString('en-US')))
   }
 })
 
@@ -300,9 +328,9 @@ test('beta decay changes the chart only at a new view and restores the original 
   const nucleus=()=>atlas.capture().nucleus
   session.start(betaLesson.id)
   const seen=[nucleus()]
-  for(let i=0;i<6;i++){session.move(1);seen.push(nucleus())}
-  assert.deepEqual(seen,['N-14','N-14','N-14','N-14','Na-22','Na-22','Cu-64'])
-  session.move(-1)
+  for(let i=1;i<betaLesson.passages.length;i++){session.move(1);seen.push(nucleus())}
+  assert.deepEqual(seen,['N-14','N-14','N-14','N-14','Na-22','Na-22','Cu-64','Cu-64','Cu-64'])
+  for(let i=0;i<3;i++)session.move(-1)
   assert.equal(nucleus(),'Na-22')
   atlas.apply({...atlas.capture(),nucleus:'Ne-22'})
   session.example()
@@ -314,22 +342,47 @@ test('beta decay changes the chart only at a new view and restores the original 
   assert.deepEqual(atlas.capture(),original)
 })
 
-test('seven passages include ungraded questions, accessible maths and protected external reading',()=>{
-  assert.equal(lesson.passages.length,7)
-  const html=lesson.passages.map((passage,step)=>{
-    if(step<6)assert.ok(passage.question.endsWith('?'))
-    return passageMarkup({lesson,step})
-  })
+test('alpha examples account for the escaped particles, the half-lives and the energy of recoil',()=>{
+  const html=checkPassages(lesson)
   assert.match(html[1],/transmutation-and-nuclear-energy/)
   assert.match(html[2],/role="math" aria-label="A equals Z plus N"/)
+  const po=alpha('Po-210'),rn=alpha('Rn-214'),u=alpha('U-238')
+  assert.ok(html[2].includes(`${po.child.a} + 4 = ${po.node.a}`))
+  assert.ok(html[3].includes(`${rn.child.a} + 4 = ${rn.node.a}`))
+  assert.ok(html[5].includes(`${u.child.n} − ${u.child.z} = ${u.node.n-u.node.z}`))
   assert.match(html[5],/N − 2 − Z \+ 2 = N − Z/)
-  assert.match(html[6],/Beyond the Atlas[\s\S]*0\.00123%[\s\S]*803 kiloelectronvolts/)
-  assert.match(html[6],/ensnds\/206\/Pb\/a_decay.pdf/)
-  assert.ok(html.slice(0,6).filter(h=>h.includes('<a ')).length>=3)
-  for(const [link] of html.join('').matchAll(/<a [^>]*>/g)){
-    assert.match(link,/href="https:\/\//)
-    assert.match(link,/target="_blank" rel="noopener noreferrer"/)
+  assert.ok(html[7].includes(rn.node.life))
+  assert.ok(html[7].includes(`${Math.round(po.node.t/86400)} days`))
+  for(const edge of [rn,po]){
+    assert.equal(edge.p,100)
+    assert.ok(html[8].includes(`${(edge.q/1000).toFixed(2)} MeV`))
   }
+  const last=html.at(-1)
+  const energy=po.q/1000,alphaEnergy=5304.33/1000
+  assert.ok(last.includes(`${energy.toFixed(4)} − ${alphaEnergy.toFixed(4)} = ${(energy-alphaEnergy).toFixed(4)}`))
+  const alphaDifference=5304.33-4516.58
+  assert.ok(last.includes(`${Math.round(alphaDifference)} keV less`))
+  assert.ok(last.includes(`${Math.round(803.043-alphaDifference)} keV less`))
+  assert.match(last,/Beyond the Atlas[^]*803 kiloelectronvolts[^]*0\.00123%/)
+  assert.match(last,/ensnds\/206\/Pb\/a_decay.pdf/)
+  assert.ok(html.slice(0,-1).filter(h=>h.includes('<a ')).length>=3)
+})
+
+test('the alpha comparison opens at equal depth, then returns to the chart for the energy exercise',()=>{
+  const {session,atlas}=fixture()
+  const chart=normalizeExploration(lesson.view)
+  const table={...chart,position:100,depth:'excess'}
+  session.start(lesson.id,5)
+  assert.deepEqual(atlas.capture(),chart)
+  session.move(1)
+  assert.deepEqual(atlas.capture(),table)
+  atlas.apply({...table,depth:'count'})
+  session.example()
+  assert.deepEqual(atlas.capture(),table)
+  session.move(1)
+  assert.deepEqual(atlas.capture(),chart)
+  session.move(-1)
+  assert.deepEqual(atlas.capture(),table)
 })
 
 function fixture(storage,catalogue=lessons){
@@ -349,8 +402,9 @@ function fixture(storage,catalogue=lessons){
 test('lesson restores a single original checkpoint, even after wandering, restarting and reaching boundaries',()=>{
   const {atlas,session,events}=fixture()
   const original=atlas.capture()
+  const last=lesson.passages.length-1
   session.start('missing')
-  session.start(lesson.id,7)
+  session.start(lesson.id,last+1)
   session.start(lesson.id,-1)
   session.move(1)
   assert.equal(session.current,null)
@@ -358,18 +412,18 @@ test('lesson restores a single original checkpoint, even after wandering, restar
   session.move(-1)
   assert.deepEqual(events,['U-238',0,'Po-210'])
   assert.deepEqual(atlas.capture(),normalizeExploration(lesson.view))
+  for(let i=0;i<last+2;i++)session.move(1)
+  assert.equal(session.current.step,last)
   const wander={...original,nucleus:'Pb-206'}
   atlas.apply(wander)
-  for(let i=0;i<8;i++)session.move(1)
-  assert.equal(session.current.step,6)
   session.move(-1)
-  assert.equal(session.current.step,5)
+  assert.equal(session.current.step,last-1)
   assert.deepEqual(atlas.capture(),wander)
   assert.doesNotMatch(serializeExploration(atlas.capture()),/lesson|step/)
   session.example()
-  assert.equal(session.current.step,5)
+  assert.equal(session.current.step,last-1)
   assert.deepEqual(atlas.capture(),normalizeExploration(lesson.view))
-  session.start(lesson.id,6)
+  session.start(lesson.id,last)
   session.close()
   session.close()
   session.example()
@@ -402,7 +456,7 @@ test('only the lesson id and step persist, and resume applies the last prepared 
 
 test('missing, blocked, full and stale storage leave navigation and in-memory resume usable',()=>{
   const bad=()=>{throw Error('blocked')}
-  for(const value of [null,'{','null','[]','{"id":"no","step":0}',...[7,-1,2.3,'1',null].map(step=>JSON.stringify({id:lesson.id,step}))]){
+  for(const value of [null,'{','null','[]','{"id":"no","step":0}',...[lesson.passages.length,-1,2.3,'1',null].map(step=>JSON.stringify({id:lesson.id,step}))]){
     const {session}=fixture(value===null?bad:()=>({getItem:()=>value,setItem:bad}))
     assert.equal(session.recent,null)
     session.start(lesson.id)
