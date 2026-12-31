@@ -57,7 +57,8 @@ export const betaDelayedParticleEmission={
       body:`<p>The <strong>5.38 MeV</strong> level is above the 4.143 MeV threshold. A neutron can escape. At <strong>0.87 MeV</strong>, the nucleus can shed its extra energy as a gamma ray, a packet of light, and stay oxygen-17.</p>
         <p>Look at the <strong>4.173 seconds</strong> beside <strong>Half-life</strong> in the N-17 record. Start with a large group of nitrogen-17 nuclei. After that long, about half will have undergone beta decay.</p>
         <p>That wait for the parent to decay gives ${reference(neutrons,'beta-delayed neutron emission')} its name. Once the excited oxygen nucleus forms, the neutron can come out almost immediately.</p>
-        <p>Check all three rows in the record. Each begins with β−. The plain <strong>β−</strong> row counts only the decays that leave O-17. The Atlas lists <strong>β−n</strong> and the much rarer <strong>β−α</strong> separately.</p>
+        <p>The 1% cutoff hides the rarest arrow on the chart, but <strong>Decay branches</strong> still lists all three. If every decay starts with β−, why does the plain <strong>β−</strong> row say <strong>≈4.8975%</strong>?</p>
+        <p>The Atlas counts each decay once. From 100%, subtract the 95.1% that release a neutron (<strong>β−n</strong>) and the 0.0025% that release an alpha particle (<strong>β−α</strong>). That leaves about 4.9% that end at O-17. The ≈ sign marks this estimate.</p>
         <p>Now swap the starting counts. <strong>Neon-17</strong> (Ne-17) has <strong>ten protons and seven neutrons</strong>. This time a proton turns into a neutron. That gives us nine protons and eight neutrons.</p>`,
       question:'Which particle must leave next to reach oxygen-16, with eight protons and eight neutrons?'
     },

@@ -132,7 +132,7 @@ const twoPhoton={
     const {node,child,q}=edge
     const total=q==null?'the same total energy':`<strong>${q} keV</strong>`
     return `<p>In <strong>two-photon emission (2γ)</strong>, a nucleus releases its energy as two gamma rays at once. Here <strong>${name(node)}</strong> reaches <strong>${name(child)}</strong> in a single step.</p>
-      <p>The two photons share ${total}. One can take more and the other less, but together they always account for the whole energy drop.</p>
+      <p>The two photons share almost all of the energy drop of ${total}. One can take more and the other less. The recoiling nucleus can take a little energy too.</p>
       <p>Both states have ${composition(node)}. The mass number stays at ${node.a}, so the arrow stays within one stack on the Segrè chart. The <strong>IT</strong> arrow beside it joins the same two states. That route usually sends out a single gamma ray or ejects one of the atom’s electrons.</p>
       ${qualification(edge)}
       <p>${reference('https://www.nature.com/articles/s41467-020-16787-4','Two photons from barium-137m · Nature Communications')}</p>`

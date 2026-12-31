@@ -120,8 +120,8 @@ export const alphaDecay={
         <p>Imagine two skaters, one much heavier than the other, standing still on ice. When they push off each other, both move. The lighter skater moves faster and carries more of the energy of motion.</p>
         <p>The same thing happens when a Po-210 nucleus at rest decays. The usual alpha particle carries away about 5.3043 MeV. The much heavier lead nucleus takes almost all the rest. Subtract the alpha particle’s energy from the Q value in the Atlas to estimate the recoil energy in MeV.</p>
         ${equation('5.4075 − 5.3043 = 0.1032','Five point four zero seven five minus five point three zero four three equals zero point one zero three two megaelectronvolts')}
-        <p>So the lead nucleus takes about a tenth of a MeV. The <strong>Q value</strong> covers both moving particles.</p>
-        <p>Look back at the yellow arrow from Po-210. Its tip tells you which nucleus remains. The α tells you what left. Together those two products account for all 84 protons, all 126 neutrons and the energy released in the decay.</p>`,
+        <p>So the lead nucleus takes about a tenth of a MeV. When lead-206 forms in its lowest energy state, these two moving particles share almost all the energy given by <strong>Q</strong>.</p>
+        <p>Look back at the yellow arrow from Po-210. Its tip tells you which nucleus remains. The α tells you what left. Together those two products account for all 84 protons and all 126 neutrons.</p>`,
       prompt:'Open the Po-210 branch to Pb-206. Compare its Q value with the 5.30 MeV carried by the usual alpha particle.'
     }
   ],

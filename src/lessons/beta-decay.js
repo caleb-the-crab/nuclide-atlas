@@ -69,14 +69,14 @@ export const betaDecay={
     },
     {
       title:'Why the mass number stays the same',
-      body:`<p>We expect <strong>100 neon-22 nuclei</strong> and about <strong>90 positrons</strong>. The β+ share of 90.33% gives us about 90 positron emissions per 100 decays. The EC share of 9.67% accounts for the other ten. These are averages. The split can vary from one group of 100 decays to the next.</p>
+      body:`<p>We expect <strong>100 neon-22 nuclei</strong> and about <strong>90 positrons</strong>. Only the β+ decays (90.33%) emit positrons. The rest (9.67%) capture electrons. The split can vary from one group of 100 decays to the next.</p>
         <p>Either way, the nucleus trades one proton for one neutron. That explains why the 22 stays in the name. We can check the rule for any starting counts, <var>Z</var> protons and <var>N</var> neutrons.</p>
         <p>For <strong>β+ or EC</strong>, subtract one proton and add one neutron.</p>
         ${equation('(Z − 1) + (N + 1) = A','Z minus one, added to N plus one, equals A')}
         <p>For <strong>β−</strong>, add one proton and subtract one neutron.</p>
         ${equation('(Z + 1) + (N − 1) = A','Z plus one, added to N minus one, equals A')}
         <p>In each sum the +1 and −1 cancel. The mass number counts only protons and neutrons. If you see a longer label such as <strong>β−n</strong>, the final n means a neutron leaves after the beta step. That extra step reduces the mass number by one.</p>
-        <p>These steps follow a diagonal where the <em>sum</em> of the counts stays the same. Nuclei of different elements with the same mass number are called ${reference(glossary,'isobars')}. If you’ve explored alpha decay, you’ve seen the other diagonal, where the <em>difference</em> between the counts stays the same.</p>`,
+        <p>The beta step alone follows a diagonal where the <em>sum</em> of the counts stays the same. Nuclei of different elements with the same mass number are called ${reference(glossary,'isobars')}. If you’ve explored alpha decay, you’ve seen the other diagonal, where the <em>difference</em> between the counts stays the same.</p>`,
       question:'Copper-64 has 29 protons and 35 neutrons. Predict both counts after β−. Starting again at copper, what counts would EC or β+ give?'
     },
     {
@@ -86,7 +86,7 @@ export const betaDecay={
         <p><strong>Up and left by β−.</strong> One neutron becomes a proton. Add one to 29 and subtract one from 35. With <strong>30 protons and 34 neutrons</strong>, the daughter is <strong>zinc-64</strong> (Zn-64).</p>
         <p><strong>Down and right by EC or β+.</strong> One proton becomes a neutron. Subtract one from 29 and add one to 35. With <strong>28 protons and 36 neutrons</strong>, the daughter is <strong>nickel-64</strong> (Ni-64).</p>
         <p>Open the chevron beside each destination to check your counts. Both totals are 64. Nuclei with the same mass number can have slightly different masses. Those differences matter because a decay can happen on its own only if it releases energy. Copper-64 can release energy in either direction.</p>
-        <p>Look at the <strong>β−</strong> row leading to zinc. The number beside <strong>Q</strong> is the energy available in one decay, about <strong>579.8 kiloelectronvolts</strong> (keV).</p>`,
+        <p>Look at the <strong>β−</strong> row leading to zinc. The number beside <strong>Q</strong> is the energy available in one decay, <strong>579.82 kiloelectronvolts</strong> (keV). We’ll round that to 579.8 keV.</p>`,
       question:'Does the beta electron carry away all 579.8 keV every time Cu-64 decays to zinc?'
     },
     {
@@ -95,7 +95,7 @@ export const betaDecay={
         <p>Imagine one decay in which the electron takes 200 keV as energy of motion, called <strong>kinetic energy</strong>. Subtract that from the total to see how much is left for the other products, in keV.</p>
         ${equation('579.8 − 200 = 379.8','Five hundred seventy-nine point eight minus two hundred equals three hundred seventy-nine point eight kiloelectronvolts')}
         <p>Almost all of those remaining 379.8 keV go to the antineutrino. In another decay the electron might take 400 keV, leaving only 179.8 keV. Both decays make zinc-64. The electron can take a continuous range of energies, from close to zero to almost the entire 579.8 keV.</p>
-        <p>On page 2 of the ${reference(zinc,'copper-64 decay data for zinc')}, look for <strong>av Eβ</strong>. The average electron energy is about <strong>191 keV</strong>. The same row gives <strong>579.6 keV</strong> available to share. The Atlas uses newer mass measurements, so its value differs slightly.</p>
+        <p>On page 2 of the ${reference(zinc,'copper-64 decay data for zinc')}, look for <strong>av Eβ</strong>. The average electron energy is about <strong>191 keV</strong>. The same row lists <strong>579.6 keV</strong> for the whole decay. The Atlas calculates Q from the AME2026 masses. The difference of about 0.2 keV is smaller than the uncertainty of 0.6 keV in the table.</p>
         <p>Now use <strong>Restore example</strong> and compare the percentages beside the two destinations. Those tell us how often each daughter forms.</p>`,
       question:'Which daughter is more common, nickel-64 or zinc-64? Does that tell you whether copper-64 emits more positrons or more beta electrons?'
     },

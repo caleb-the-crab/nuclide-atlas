@@ -4,7 +4,7 @@ import {closures} from './layout.js'
 import {scaleValue} from './scales.js'
 
 export const decayLabel=m=>({'A':'α','B+':'EC / β+','e+':'β+','SF':'Spontaneous fission',
-  '2B+':'2EC','2G':'2γ','B+3Ap':'β+3αp'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
+  '2B+':'2EC','2G':'2γ'}[m]||m.replace('B-','β−').replace('B+','EC/β+').replace('A','α'))
 const energy=q=>q<1?+(1000*q).toPrecision(5)+' eV':q<1000?+q.toPrecision(5)+' keV':+(q/1000).toPrecision(5)+' MeV'
 const spin=x=>(x.spin.includes('#')?'≈':'')+(x.spin.replaceAll('-','−').replaceAll('#','')||'—')
 const excitation=x=>x.excitation==null?'?':(x.flags.includes('#')?'≈':'')+x.excitation

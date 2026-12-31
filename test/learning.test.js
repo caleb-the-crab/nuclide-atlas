@@ -222,6 +222,8 @@ test('modes new in NUBASE2026 have their own explanation, conditions and further
   assert.match(photons,/two photons share.*661\.659 keV[^]*56 protons and 81 neutrons[^]*s41467-020-16787-4/)
   assert.doesNotMatch(photons,/isotope total/)
   const breakup=explain('O-13','B+3Ap')
+  assert.equal(decayLabel('B+3Ap'),'EC/β+3αp')
+  assert.ok(readFileSync(new URL('../public/index.html',import.meta.url),'utf8').includes(decayLabel('B+3Ap')))
   assert.match(breakup,/7 protons and 6 neutrons[^]*three alpha particles and a proton[^]*no nucleus left[^]*osti\.gov/)
   assert.match(explain('O-13','B+p','C-12'),/carbon-12[^]*excludes the rarer decays in which the whole nucleus breaks up/)
   assert.match(explain('Ga-77','B-','Ge-77m'),/germanium-77m[^]*NUBASE2026 gives a separate share/)
@@ -340,6 +342,11 @@ test('emission exercises use mapped parents and the oxygen energy balance from t
     }
   }
   const one=Math.round(branchTo('O-25','n','O-24').q)
+  const aluminum=branchTo('Al-20','3p','Ne-17')
+  assert.equal(aluminum.q,null)
+  assert.equal(aluminum.op,'≈')
+  assert.ok(html[5].includes(`${aluminum.op}${aluminum.p}%`))
+  assert.match(html[5],/Q unknown/)
   const two=Math.round(branchTo('O-26','2n','O-24').q)
   assert.ok(html.join('').includes(`${two} − ${one} = −${one-two}`))
   // The last view follows two arrows where the 2020 evaluation had one.
@@ -428,6 +435,13 @@ test('delayed particle examples highlight the intended branches with the prepare
 test('delayed particle exercises compare Q values and count particles per parent decay',()=>{
   const html=checkPassages(delayedLesson).join('')
   const beta=branchTo('N-17','B-','O-17'),neutron=branchTo('N-17','B-n','O-16')
+  const alpha=branchTo('N-17','B-A','C-13')
+  assert.ok(alpha.p<delayedLesson.view.branch)
+  assert.equal(beta.note,'residual')
+  assert.equal(beta.p,+(100-neutron.p-alpha.p).toFixed(4))
+  for(const edge of [beta,neutron,alpha]){
+    assert.ok(delayedLesson.passages[3].body.includes(`${edge.op}${edge.p}%`))
+  }
   const mev=q=>(q/1000).toFixed(3)
   assert.equal(mev(beta.q-neutron.q),'4.143')
   assert.ok(html.includes(`${mev(beta.q)} − ${mev(neutron.q)} = 4.143 MeV`))
@@ -504,6 +518,10 @@ test('IT questions, calculations and technical reading accompany the bundled exa
   const hf=branchTo('Hf-178m2','IT','Hf-178m')
   const text=html.join('')
   assert.ok(text.includes(`${tc.node.z} + ${tc.node.n} = ${tc.node.a}`))
+  for(const state of [tc.node,tc.child])assert.ok(html[2].includes(state.life))
+  assert.ok(html[4].includes(`${tc.p}%`))
+  assert.ok(html[7].includes(`${hf.op}${hf.p}%`))
+  assert.equal(hf.note,'endf')
   assert.ok(text.includes(`${branchTo('Tc-99m','B-','Ru-99').p}%`))
   assert.ok(text.includes(`2.17 + 140.51 = ${tc.q.toFixed(2)}`))
   assert.ok(text.includes(`${hf.node.excitation} − ${hf.child.excitation} = ${hf.q}`))
@@ -566,6 +584,10 @@ test('beta examples distinguish energy shared in one decay from shares of all de
   const zinc=branchTo('Cu-64','B-','Zn-64')
   const nickel=branchTo('Cu-64','B+','Ni-64')
   const available=+zinc.q.toFixed(1)
+  const displayed=zinc.q.toPrecision(5)
+  assert.ok(recordMarkup(zinc.node,'orbital').includes(`Q ${displayed} keV`))
+  assert.ok(html[6].includes(`${displayed} kiloelectronvolts`))
+  assert.match(html[7],/579\.6 keV[^]*AME2026/)
   assert.ok(html[7].includes(`${available} − 200 = ${(available-200).toFixed(1)}`))
   assert.match(html[7],/ensnds\/64\/Zn\/beta_decay_12\.7006_h.pdf/)
   const last=html.at(-1)
