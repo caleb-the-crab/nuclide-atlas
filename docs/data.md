@@ -1,6 +1,21 @@
-# Where the numbers come from
+# Data and methodology
 
-[Back to Nuclide Atlas](../README.md) · [Learning guide](learning-guide.md) · [2026 migration record](nubase2026-data-migration.md)
+[**Open the Atlas**](https://nuclideatlas.org/) · [README](../README.md) · [Learning guide](learning-guide.md) · Data and methodology · [Sharing views](sharing.md) · [Authoring lessons](authoring-lessons.md)
+
+Where the numbers in Nuclide Atlas come from, and how the Atlas selects, calculates and draws them.
+
+**Contents**
+
+- [Which nuclei appear?](#which-nuclei-appear)
+- [Which evaluations and extracts does the build use?](#which-evaluations-and-extracts-does-the-build-use)
+- [How do the presets work?](#how-do-the-presets-work)
+  - [What does a stable half-life limit mean?](#what-does-a-stable-half-life-limit-mean)
+- [Which state does a decay reach?](#which-state-does-a-decay-reach)
+- [How do the tables line up?](#how-do-the-tables-line-up)
+- [What can a cube tell you?](#what-can-a-cube-tell-you)
+- [Why do some branches look different?](#why-do-some-branches-look-different)
+  - [What do the asterisks and uncertainties mean?](#what-do-the-asterisks-and-uncertainties-mean)
+- [Where does the energy go?](#where-does-the-energy-go)
 
 The atlas uses **Z** for the number of protons, **N** for the number of neutrons and **A = Z + N** for the mass number. A nuclear state has a third identifier, its isomer index. Zero denotes the lowest energy state, or ground state. An arrow can include several steps through short-lived levels.
 
@@ -44,6 +59,8 @@ python -X utf8 tools/prepare.py
 
 The extractors verify the original downloads. [discovery.csv](../raw/discovery.csv) contains just isotope identity, archive index, isomer half-life and year. [nubase-markers.csv](../raw/nubase-markers.csv) lists only differences with the printed decay column, keyed by Z, A, index and mode, with the page to check. The extractor aligns all 6,151 ASCII records to Table I in order, skipping 14 print-only x entries. It stops on an unexpected difference, including a changed numeric intensity.
 
+A rebuild from unchanged inputs reproduces the committed bundle exactly. After `npm run data` and `npm run build` on a clean checkout, `git diff --exit-code -- public/data.json public/app.js` should report nothing.
+
 ## How do the presets work?
 
 Each preset replaces the state, lifetime, decay mode and minimum branch filters. The manual controls show the resulting choices. Search and panel navigation relax conflicting state or lifetime filters when needed to show a destination.
@@ -57,7 +74,8 @@ Each preset replaces the state, lifetime, decay mode and minimum branch filters.
 
 The Atlas preserves stability and decay records independently. **Te-123** is classified as stable and has a reported EC branch to Sb-123. Table I explicitly lists this branch, the sole mapped path from a state classified as stable. Its 100% describes the relative share of the route. It gives no decay rate and the adopted evaluation establishes no finite half-life.
 
-**Research note, 31 December 2026.** The [CUORE preprint](https://arxiv.org/abs/2612.07411) (v2, 9 December 2026) reports L1- and K-shell electron capture after the evaluation. The publication check found an arXiv record and no journal reference. This result does not replace adopted values. A new discovery enters the canonical Atlas after peer-reviewed publication, incorporation in a reputable nuclear evaluation and a documented data update.
+> [!NOTE]
+> **Research note, 31 December 2026.** The [CUORE preprint](https://arxiv.org/abs/2612.07411) (v2, 9 December 2026) reports L1- and K-shell electron capture after the evaluation. The publication check found an arXiv record and no journal reference. This result does not replace adopted values. A new discovery enters the canonical Atlas after peer-reviewed publication, incorporation in a reputable nuclear evaluation and a documented data update.
 
 ### What does a stable half-life limit mean?
 

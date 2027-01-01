@@ -1,5 +1,9 @@
 # Authoring lessons
 
+[**Open the Atlas**](https://nuclideatlas.org/) · [README](../README.md) · [Learning guide](learning-guide.md) · [Data and methodology](data.md) · [Sharing views](sharing.md) · Authoring lessons
+
+## Add a lesson
+
 The catalogue in [learning.js](../src/learning.js) lists published lessons in order. Each entry is a locally authored JavaScript object. Put it in `src/lessons/`, import it and add it to `lessons`. Categories group entries automatically. Use a stable, URL-friendly ID independent of the title or category.
 
 Here is a short example of the format.

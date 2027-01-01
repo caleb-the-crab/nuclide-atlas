@@ -1,6 +1,10 @@
 # Learning guide
 
-[Back to Nuclide Atlas](../README.md)
+[**Open the Atlas**](https://nuclideatlas.org/) · [README](../README.md) · Learning guide · [Data and methodology](data.md) · [Sharing views](sharing.md) · [Authoring lessons](authoring-lessons.md)
+
+This guide has two parts. Start with the [lessons built into the Atlas](#lessons-in-the-atlas), or [explore at your own pace](#explore-at-your-own-pace) with the questions below.
+
+## Lessons in the Atlas
 
 For a guided exploration inside the Atlas, choose **Learn**, then **Alpha decay**, **Beta decay**, **Isomeric transition**, **Proton and neutron emission** or **Beta-delayed particle emission**. For these modes, you can also open a lesson from the information button at either end of an arrow. Limits and entries with no mapped daughter have no arrow.
 
@@ -24,7 +28,7 @@ Try following the arrows or changing the view at any point. **Restore example** 
 
 Why does carbon-14 decay while carbon-12 stays stable? This guide starts with that question and builds towards decay chains and nuclear shells. You need only the idea that atoms contain protons, neutrons and electrons.
 
-Keep [the Atlas running](../README.md#quickstart) and start wherever you like. Open an answer after making a prediction.
+Keep [the Atlas](https://nuclideatlas.org/) open beside this page and start wherever you like. Open an answer after making a prediction.
 
 1. [Read the chart](#1-read-the-chart)
 2. [Follow one decay](#2-follow-one-decay)

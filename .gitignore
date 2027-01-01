@@ -6,3 +6,6 @@ __pycache__/
 /tools/deploy.sh
 /tools/release.py
 /.gitattributes
+
+# staged for removal
+/raw/tree.json

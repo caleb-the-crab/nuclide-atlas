@@ -1,4 +1,16 @@
-# Sharing views in Nuclide Atlas
+# Sharing views
+
+[**Open the Atlas**](https://nuclideatlas.org/) · [README](../README.md) · [Learning guide](learning-guide.md) · [Data and methodology](data.md) · Sharing views · [Authoring lessons](authoring-lessons.md)
+
+**Contents**
+
+- [Share from the Atlas](#share-from-the-atlas)
+- [Links for teaching](#links-for-teaching)
+- [Query format, version 1](#query-format-version-1)
+  - [Framing and validation](#framing-and-validation)
+- [Using the exploration API](#using-the-exploration-api)
+
+## Share from the Atlas
 
 Choose **Share** in the header. **Current view** captures the selection, layout, filters, appearance and camera at the moment you open Share. The recipient starts with playback paused. If a state is selected, the second link opens just that state with the default settings and frames its connections automatically.
 
@@ -8,7 +20,8 @@ During a lesson, **Share** still captures the current Atlas view. The camera rec
 
 Links use the current host and path. For example, [a local Fe-54 link](http://127.0.0.1:4173/?nucleus=Fe-54) opens your own running copy. For a class using a different installation, put the same query after the address your students can reach. All view information travels in the URL. No account, server-side storage or extra requests are needed. Each installation uses its own bundled scientific data.
 
-Isomer indices follow the bundled evaluation. For example, the 1,420.7 keV level called `Sc-58m` in the 2020 data is `Sc-58m3` in the 2026 data. Older links still select the index they specify. Check the excitation and lifetime before reusing a worksheet.
+> [!IMPORTANT]
+> Isomer indices follow the bundled evaluation. For example, the 1,420.7 keV level called `Sc-58m` in the 2020 data is `Sc-58m3` in the 2026 data. Older links still select the index they specify. Check the excitation and lifetime before reusing a worksheet.
 
 An unnumbered search such as `Ag-110m` offers a comparison when more than one isomer exists. A permanent link always requests one exact state. Both `?nucleus=Ag-110m` and `?nucleus=Ag-110m1` open the first isomer. Use `?nucleus=Ag-110m2` for the long-lived state. Record reports link to the public Atlas without local filters, host names or camera data.
 
