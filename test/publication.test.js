@@ -91,13 +91,13 @@ test('conditional shares subtract only quantified delayed routes and keep cutoff
     assert.ok(e.source.conditional)
     assert.ok(meetsBranchCutoff(e,p)&&!meetsBranchCutoff(e,p+.001))
     assert.match(panel(name),/Including delayed branches/)
-    assert.match(panel(e.child.label),/Unobserved decay modes excluded/)
+    assert.match(panel(e.child.label),/Assumes unobserved routes contribute nothing/)
   }
   assert.match(panel('B-14'),/Subtract β−n 6\.04 ± 0\.23%/)
   assert.match(possible('Ra-234'),/Beta-delayed fission/)
-  assert.match(concepts.betaMinus.explain(edge('Mn-70','B-')),/unobserved delayed modes/)
+  assert.match(concepts.betaMinus.explain(edge('Mn-70','B-')),/no reported observation/)
   assert.equal(edge('Li-9','B-').p,49.5)
-  assert.doesNotMatch(panel('Li-9').split('<div class="secondary">')[0],/Unobserved decay modes excluded/)
+  assert.doesNotMatch(panel('Li-9').split('<div class="secondary">')[0],/Assumes unobserved routes contribute nothing/)
   for(const name of ['Cd-129','Be-14','Rh-123','V-60m']){
     const e=edge(name,'B-')
     assert.equal(e.p,null)
@@ -178,8 +178,8 @@ test('display rounding preserves internal residuals and separates feeding shares
   assert.ok(get('Er-159').out.some(e=>e.p===23.89985&&!meetsBranchCutoff(e,23.9)))
   assert.equal(all.filter(e=>e.child&&!isTransition(e)).length,62)
   assert.equal(edges.filter(isotopeTotal).length,2113)
-  assert.match(arrowTooltip(edge('Po-210','A')),/Isotope total/)
-  assert.doesNotMatch(arrowTooltip(edge('Fe-60','B-')),/Isotope total/)
+  assert.match(arrowTooltip(edge('Po-210','A')),/Exact energy state unknown/)
+  assert.doesNotMatch(arrowTooltip(edge('Fe-60','B-')),/Exact energy state unknown/)
 })
 
 test('stable limits preserve the adopted classification and distinguish channel and combined searches',()=>{

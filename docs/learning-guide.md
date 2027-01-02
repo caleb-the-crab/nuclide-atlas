@@ -18,6 +18,12 @@ For proton and neutron emission, open **Parent states** in the **He-4** record. 
 
 For beta-delayed particle emission, start at **N-17**. Why does the neutron count fall by two on the **β−n** arrow? Compare the two main paths into **O-16**, then work out how many neutrons come from the **β−2n** branch of **Li-11**.
 
+### Reading a branch
+
+Start with the destination and the percentage. In **Pb-195**, **Exact energy state unknown** means we can name thallium-195 without knowing how often each energy state forms. The † on a highlighted label means at least one incoming arrow uses the lowest energy state as a reference. Open the chevron for the explanation, then **Sources and method** to see how the Atlas uses that choice. Try the same branch in **Parent states** for Tl-195.
+
+In **Te-123**, 100% tells us which route a decay would take. It gives no rate. The adopted evaluation lists no finite half-life, so the record says **Classified as stable**. Compare **U-238**, where rounding leaves the main branch at 100% alongside rare alternatives, and **Ni-48**, where uncertain central values add to 115%. The Atlas keeps both sets of percentages as reported.
+
 The exercises use central values and often round them. In **B-14**, **6.04 ± 0.23%** gives the neutron share and its uncertainty in percentage points. The **100%** beta total already includes these decays. Subtract 6.04 to get about **93.96%** for C-14. The asterisk tells you that this calculation leaves out the unobserved two-neutron mode. Open **Possible decay modes** to see it. In **Cd-129**, the neutron branch has been observed but its share is unknown. We cannot do that subtraction.
 
 Try the same calculation for **N-17**. Subtract the central neutron and alpha shares from 100%. The record shows **≈4.9%**. The neutron share alone has an uncertainty of 0.7 percentage points. Extra decimal places in the subtraction would give a misleading impression of precision.
@@ -173,7 +179,7 @@ Search for **K-31**. If the final products are three protons and one nucleus, wh
 
 Potassium starts with 19 protons and 12 neutrons. Removing three protons leaves 16 protons and 12 neutrons, **S-28**. The [2019 experiment](https://doi.org/10.1103/PhysRevLett.123.092502) measured the three-proton decay. [NUBASE2020](../raw/nubase.txt) recorded the net change as 3p. The [2026 evaluation](../raw/nubase_1.mas26) includes an intermediate step.
 
-1. **K-31 → Ar-30** emits one proton. The atlas leaves Q blank because the parent mass is estimated.
+1. **K-31 → Ar-30** emits one proton. The Atlas says **Energy release unavailable** because the parent mass is estimated.
 2. **Ar-30 → S-28** emits two protons. Open the chevron to see about **2.42 MeV** available.
 
 Now try **Al-20 → Ne-17**. Its single 3p arrow tells you what comes out. It cannot tell you whether all three protons left at the same instant. The [first measurement](https://arxiv.org/abs/2412.08245) found that one proton leaves first, making **Mg-19**, which then emits the other two.
@@ -263,7 +269,7 @@ You cannot predict when one nucleus will decay. In a large sample, however, a pr
 
 A nucleus does not wear out. A C-14 nucleus that has lasted 10,000 years has the same chance of decaying in the next year as a newly formed one.
 
-**Cube size** shows half-life on a logarithmic scale, so equal steps in size represent equal *multiples* of time. The range is too large for an ordinary scale: Po-214 has a half-life of 163.67 microseconds and U-238 has one of 4.469 billion years. The largest cubes are classified as stable. A wireframe cube means the half-life is unknown.
+**Cube size** shows half-life on a logarithmic scale, so equal steps in size represent equal *multiples* of time. The range is too large for an ordinary scale: Po-214 has a half-life of 163.67 microseconds and U-238 has one of 4.469 billion years. The largest cubes are classified as stable. A wireframe cube means the Atlas lacks a half-life for sizing. A separate experimental limit may still be available.
 
 **Try it.** Earth is about 4.54 billion years old. Look up the half-lives of **U-238** and **U-235**. About how much of each remains from Earth's formation?
 
@@ -315,7 +321,7 @@ It is also odd–odd and decays both ways, to **Ni-64** by EC or β+ (61.52%) an
 
 ## 7. Follow the energy
 
-Open the chevron beside a branch to see its energy and any notes on which state it reaches. The **Q value** is the energy a decay makes available from the difference in mass. Wider arrows have larger Q values. A dashed arrow means the Q value or branch percentage is missing.
+Open the chevron beside a branch to see its energy and any notes on which state it reaches. The **Q value** is the energy a decay makes available from the difference in mass. Wider arrows have larger Q values. A dashed arrow means **Energy release unavailable**, **Unknown %** or both. Hover over it or open the record to find out which. Choose **Reading the chart** in the legend for the visual key.
 
 **The products share Q.** In alpha decay, the light alpha particle takes most of it and the heavy daughter recoils with a little. In beta decay, the electron and antineutrino share the energy differently each time, so the electrons have a range of energies. If the daughter forms in an excited state, some energy emerges later, often as gamma rays.
 
@@ -454,8 +460,8 @@ A clean chart can make its numbers look more certain than they are. As you explo
 
 - **"Stable" is a classification.** For **Te-123**, NUBASE2026 lists 100% electron capture. A share describes the route when decay occurs. It gives no rate. The evaluation gives no finite half-life. A [later CUORE preprint](https://arxiv.org/abs/2612.07411) reports electron capture. The Atlas keeps the evaluation’s classification.
 - **Look for limits and uncertainties.** In **Pb-204**, open **Nuclear properties** for a lower limit from a search for alpha decay. In **Am-231**, compare the uncertainties on the half-life and alpha share. Open the chevrons and **Nuclear properties** for uncertainties smaller than 0.5% of a value.
-- **Some values are estimates or limits.** Look for ≈, <, > and "(est.)" in the panel.
-- **Some destinations are unresolved.** An isotope total points to the ground cube as a reference. The exact daughter state may be unknown. An IT total with several possible endpoints can appear in the panel without an arrow.
+- **Some values are estimates or limits.** ≈ means approximate. Look for the accompanying explanation of a calculation, inference or estimate. < and > give upper and lower limits respectively. The time filters use the quoted numbers.
+- **Some destinations are unresolved.** An isotope total points to the ground cube as a reference. The exact daughter state may be unknown. **Final energy state unknown** means an isomeric transition can be listed without an arrow.
 - **A missing arrow does not prove that a decay is impossible.** It may be unobserved, have only a limit or have no single daughter. Compare **Ir-175** with **Pb-208** under **Possible decay modes**. The large inferred share for iridium comes from the other branches. For lead there’s no measured share to subtract.
 
 For excited states, gamma rays and uncertainties, look up the nuclide in [NuDat](https://www.nndc.bnl.gov/nudat3/). The [data and display notes](data.md) explain the atlas's sources, calculations and omissions.

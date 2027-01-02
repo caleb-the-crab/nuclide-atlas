@@ -1,4 +1,5 @@
-import {isTransition,assigned,isotopeTotal} from './decay.js'
+import {branchDisclosure} from './disclosures.js'
+import {isTransition,assigned} from './decay.js'
 import {branchShare} from './quantities.js'
 import {reference} from './lessons/format.js'
 
@@ -25,27 +26,8 @@ function matchesChange(edge,mode,dz,dn){
 }
 
 function qualification(edge){
-  const {node,p,op,note,mode,inferred,source}=edge
-  const notes=[]
-  if(node.stable)notes.push('The Atlas classifies this parent as stable. The percentage describes the reported decay path. It gives no decay rate.')
-  if(note==='residual'||note?.startsWith('inclusive ')){
-    const process=node.out.some(e=>e.mode===mode+'SF')?'fission':'delayed particle emission'
-    notes.push(note==='residual'?`This estimate excludes decays followed by ${process}.`:
-      `The total includes decays followed by ${process}. The share for this daughter alone is unknown.`)
-  }
-  else if(p==null)notes.push('This decay has been reported, but its share of decays is unknown.')
-  else if(note==='breakup')notes.push('This share excludes the rarer decays in which the whole nucleus breaks up.')
-  else if(op==='≈'&&!inferred)notes.push('The percentage for this branch is an estimate.')
-  else if(p===100&&node.out?.length>1)notes.push('The percentage rounds to 100%. Other branches are also listed.')
-  if(inferred&&(p!=null||note))notes.push('This decay has been observed, but its share wasn’t measured directly. NUBASE2026 inferred the total by making the main branches add up to 100%.')
-  if(mode==='IT'&&op==='≈'&&p===100&&node.out?.length>1)notes.push('Other branches are possible even though this one is shown as ≈100%.')
-  if(note==='cascade')notes.push('The arrow includes rapid changes in energy that lead to the state shown.')
-  else if(note==='endf')notes.push('The Atlas uses ENDF/B-VIII.0 to identify the daughter state shown here.')
-  else if(note==='nubase')notes.push('NUBASE2026 gives a separate share for the daughter state shown here.')
-  else if(isotopeTotal(edge))notes.push('The arrow represents the isotope total. Following the ground cube continues one route. We don’t know which state the decay populated.')
-  if(source?.conditional)notes.push('This calculation leaves out unobserved delayed modes. If any occur, fewer decays may end here.')
-  if(mode==='B-p'&&node.label==='Be-11')notes.push('Experiments disagree about this branch. The Atlas uses the share listed in NUBASE2026. A later study reported an upper limit below that value.')
-  return notes.length?`<p class="qualification">${notes.join(' ')}</p>`:''
+  const {plain}=branchDisclosure(edge)
+  return plain.map(text=>`<p class="qualification">${text}</p>`).join('')
 }
 
 const alpha={

@@ -387,6 +387,34 @@ def branches(key):
             edge.append(source)
         yield edge
 
+def provenance(key, edges):
+    """Retain source qualifiers without changing the numerical record or graph."""
+    raw = base[key]
+    info = {}
+    if not key[2]:
+        mass = ame.get(key[:2])
+        if not mass or mass.excess is None:
+            info['mass'] = 'estimated' if mass else 'missing'
+        if not raw[69:80].strip() and live.get(key, {}).get('half_life_sec'):
+            info['liveTime'] = live[key]['half_life_sec']
+    else:
+        # Keep trailing zeros, nonpositive values and uncertainty flags for inspection.
+        original = raw[42:54].strip(), raw[54:65].strip()
+        value, unc, flags = levels[key]
+        if original != (str(value) + ('#' if '#' in flags else ''), unc or ''):
+            info['level'] = original
+    if '#' in raw[69:78]:
+        info['estimatedTime'] = True
+    if '*' in raw[88:102].split('T=')[0]:
+        info['measuredSpin'] = True
+    abundance = re.search(r'IS=([\d.]+ +\d+)', raw[119:])
+    if abundance:
+        info['is'] = abundance[1]
+    if any(e[0] == 'EC' for e in edges) and not any(b.mode == 'EC' for b in reported[key]):
+        info['combinedCapture'] = True
+    return info
+
+properties = {}
 rows = []
 for key in keys:
     z, neutron, index = key
@@ -402,6 +430,9 @@ for key in keys:
         row.append(options or None)
     if totals:
         row.append(totals)
+    info = provenance(key, row[6])
+    if info:
+        properties[ids[key]] = info
     rows.append(row)
 
 def check(symbol, mass, code, daughter, probability, keV):
@@ -431,5 +462,5 @@ print(sum(edge[5]=='endf' for r in rows for edge in r[6]),'ENDF state branches')
 print(len(rows),'records,',sum(r[2]=='stable' for r in rows),'stable')
 sources['endf-feeding.csv'] = 'https://www.nndc.bnl.gov/endf-b8.0/zips/ENDF-B-VIII.0_decay.zip'
 sources['Fe-60'] = 'https://www.nndc.bnl.gov/ensnds/60/Co/beta_decay.pdf'
-(ROOT/'public/data.json').write_text(json.dumps(dict(elements=elements,rows=rows,sources=sources),
+(ROOT/'public/data.json').write_text(json.dumps(dict(elements=elements,rows=rows,sources=sources,properties=properties),
     ensure_ascii=False,separators=(',',':')),encoding='utf8')

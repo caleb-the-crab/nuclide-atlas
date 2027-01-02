@@ -43,6 +43,14 @@ Search for a nuclide, follow its radioactive decay path, and see how the arrange
   </tr>
 </table>
 
+## Reading a record
+
+The Atlas is for learning, exploration and supplementary reference. It combines published values, calculations and simplified paths. Consult the original evaluations for authoritative values, complete decay schemes and safety-critical work.
+
+- A branch percentage describes the share **if decay occurs**. Half-life describes how quickly a sample decays. An unknown percentage can belong to an observed route. **Possible decay modes** lists routes without a reported observation, even when a percentage can be inferred.
+- **Exact energy state unknown** means the product isotope is known. A † on a highlighted label marks a ground state used as a reference by at least one incoming arrow. The next step can depend on that assumption.
+- Open a branch chevron, then **Sources and method**, for source totals, mapping rules and energy calculations. **Nuclear properties** explains estimates and search limits. **Data sources and notes** links to the evaluations and the correction form.
+
 ## Places to start
 
 Each link opens the Atlas at that view.
@@ -63,14 +71,14 @@ Each link opens the Atlas at that view.
 | To do this | Use |
 | --- | --- |
 | Find a nuclide | Press <kbd>/</kbd> and type a name, symbol or isotope, such as `C-14` |
-| See its details and decay paths | Select its cube. Follow a destination or expand the chevron beside it for energy and feeding details |
+| See its details and decay paths | Select its cube. Follow a destination or expand the chevron beside it for energy and destination details |
 | Explain a decay arrow | Choose the information button beside a symbol under **Decay branches** or **Parent states** |
 | Start or resume a lesson | Open **Learn** in the header. **Restore example** brings back the lesson’s prepared view |
 | Rotate, pan, zoom | Drag, right-drag, scroll. On a touchscreen, drag with one finger, drag with two, pinch |
 | Compare the states of one nuclide | Select a turquoise-edged cube in a table, then use the state buttons and **Compare states** in the panel |
 | Find an isomer | Search for `Tc-99m`, `180mTa` or `Hf-178m2`. When several match, compare energies and half-lives and choose one |
 | Share an exploration | Choose **Share** in the header and copy **Current view** or the permanent link for the selected state |
-| Change what cube colours mean | Choose **Colour** in the legend. Use the book beside it for examples |
+| Change what cube colours mean | Choose **Colour** in the legend. Choose **Reading the chart** for symbols and gaps in the data |
 | Switch between the chart and a periodic table | Move the slider between **Segrè chart** and **Periodic table** |
 | See the original face-on chart | Choose **Segrè chart**, set **Ground states** and press <kbd>R</kbd> |
 | Limit the population | Choose **Stable**, **Ground states**, **Isomers** or **Abundance**. On small screens open **Filters** first |
@@ -80,7 +88,7 @@ Each link opens the Atlas at that view.
 - **Help**, at the top right, explains the symbols without leaving the app.
 - **Keyboard.** Focus the chart with <kbd>Tab</kbd> to pan with the arrow keys, rotate with <kbd>Shift</kbd> and the arrow keys, or zoom with <kbd>+</kbd> and <kbd>−</kbd>.
 - **Presets** replace the current filters. Select the active preset again or choose **Clear filters** to restore everything. Use **More filters** (or **Filters** on smaller screens) to combine state, half-life and branch criteria.
-- **Stable** includes observationally stable Ta-180m. **Abundance** means the dataset records a natural abundance for that state.
+- **Stable** uses the adopted classification, including observationally stable Ta-180m. **Abundance** selects recorded values. A missing entry does not establish zero abundance. A positive **Minimum branch** excludes unknown shares and compares values before display rounding.
 - **Isomer stacks** normally fold into the ground cube in a table. Click empty space or press <kbd>Esc</kbd> to close an open one, or choose **Colour → Isomer index** to open them all.
 - **During a lesson**, choose **Explore** to keep the question in view, or minimise the lesson and choose **Resume** later. **Finish** restores the view you had before. Only the last lesson and passage are saved, in your own browser.
 - **On a phone**, collapse the panel to its heading to see more of the chart.

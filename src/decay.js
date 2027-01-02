@@ -3,6 +3,8 @@ export function isTransition({child,op}){
   return child!=null&&op!=='<'&&op!=='>'
 }
 
+export const dashed=({p,q})=>p==null||q==null
+
 export const assigned=['nubase','endf','cascade']
 export function isotopeTotal({child,mode,note}){
   return child?.levels?.length>1&&mode!=='IT'&&mode!=='2G'&&!assigned.includes(note)

@@ -125,7 +125,7 @@ export const alphaDecay={
       prompt:'Open the Po-210 branch to Pb-206. Compare its Q value with the 5.30 MeV carried by the usual alpha particle.'
     }
   ],
-  beyond:`<p>Why say “the usual alpha particle”? Look beside the branch to Pb-206 for <strong>Isotope total</strong>. The percentage tells us how often lead-206 forms. To learn how much energy the lead nucleus has when it first forms, we need a more detailed source.</p>
+  beyond:`<p>Why say “the usual alpha particle”? Look beside the branch to Pb-206 for <strong>Exact energy state unknown</strong>. The percentage tells us how often lead-206 forms. To learn how much energy the lead nucleus has when it first forms, we need a more detailed source.</p>
     <p>Almost every Po-210 decay leaves lead in its lowest energy state, the <strong>ground state</strong>. Occasionally the lead nucleus starts with extra energy. That leaves less energy for the two particles to share as motion.</p>
     <p>On page 1 of the ${reference(evaluation,'evaluated Po-210 decay scheme')}, find the table headed <strong>α radiations</strong>. The row starting with 5304.33 gives the usual alpha particle energy in kiloelectronvolts (keV). There are 1,000 keV in one MeV.</p>
     <p>In the row starting with 4516.58, the alpha particle carries away about 788 keV less. The lead nucleus also recoils more slowly, taking about 15 keV less. Where did that energy go?</p>

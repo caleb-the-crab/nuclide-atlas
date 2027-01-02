@@ -207,6 +207,7 @@ section span,#sizes{display:flex;align-items:center;gap:8px}
 .isomer,#tooltip .isomer{color:var(--isomer)}
 #paths div{display:grid;grid-template-columns:1fr 1fr;gap:11px 13px}
 .line{display:inline-block;flex:none;width:21px;height:2px;position:relative;background:currentColor}
+.line.dashed{background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)}
 .line:after{
   content:'';position:absolute;right:-1px;top:-3px;border:solid transparent;
   border-width:4px 0 4px 6px;border-left-color:currentColor
@@ -342,9 +343,9 @@ dd{text-align:right;margin:0;font:500 12px/1.45 var(--mono);overflow-wrap:anywhe
 .edge{
   grid-area:route;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;
   gap:8px;min-height:var(--hit);padding:4px 4px 4px 1px;text-align:left;
-  font:500 12px/1.35 var(--mono);overflow-wrap:anywhere
+  font:500 12px/1.35 var(--mono)
 }
-.edge strong{font-weight:500;color:var(--paper)}
+.edge strong{overflow-wrap:anywhere;font-weight:500;color:var(--paper)}
 .edge .line{width:16px;margin:0 10px 3px 0}
 .branch .expand{grid-area:expand;align-self:center}
 .branch .concept{grid-area:mode}
@@ -359,13 +360,29 @@ dd{text-align:right;margin:0;font:500 12px/1.45 var(--mono);overflow-wrap:anywhe
 .branch.wideShare{grid-template-areas:"mode route route expand" "share share share expand" "total total total total"}
 .branch.wideShare:has(.edge+.concept){grid-template-areas:"route mode mode expand" "share share share expand" "total total total total"}
 .wideShare>.share{text-align:left;margin:-3px 0 7px}
-.isotopeTotal{grid-area:total;margin:-4px 0 6px;font-family:Archivo,sans-serif;font-size:12px}
-.branchNote{font-size:12px}
+.branchLabel{grid-area:total;color:var(--text);margin:-4px 0 6px;font-family:Archivo,sans-serif;font-size:12px}
+.branchNote,.filterNote{font-size:12px;line-height:1.45;color:var(--text)}
+.filterNote{margin:8px 0 4px}
+#legend .guideLink{font-weight:540;font-size:13px;background:transparent;border:0;color:var(--text);height:32px;margin:8px 0 -6px;justify-content:flex-start}
+#legend .guideLink:hover{color:var(--focus)}
+#legend.pinned .guideLink{pointer-events:auto;grid-column:1/-1;grid-row:5;justify-content:center;margin:-4px 0 0}
+#tooltip small{display:block;font:450 12px/1.45 Archivo,sans-serif;color:var(--text)}
+#tooltip small{max-width:295px;margin-top:4px}
+#inspect .branchNote{margin:5px 0 8px}
+#inspect #chainNote{color:var(--muted)}
+#inspect .evidence{border:0;border-top:1px solid var(--line);margin-top:9px}
+#inspect .evidence summary{display:flex;padding:0 3px;min-height:36px;font-size:13px;letter-spacing:0;font-weight:550;color:var(--active)}
+#inspect .evidence:not([open]) summary:after{background-size:100% 1.5px,1.5px 100%}
+#inspect .evidence p{margin:6px 0}
+#inspect .numbers{font:500 12px/1.55 var(--mono);margin-top:5px}
+#inspect .evidence a,.possibilities a{display:inline-block;padding-block:4px}
+#inspect .branch,.level>span{min-width:0}
+#inspect .highlights dt{max-width:124px}
 .possibilities ul{list-style:none;margin:0;padding:0}
 .possibilities li{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line);line-height:1.4}
 .possibilities strong{font:500 13px var(--mono);color:var(--paper)}
 button.edge:hover strong{color:var(--active);text-decoration:underline;text-underline-offset:3px}
-.branch>div[id]{grid-column:1/-1;padding:8px 10px;background:var(--inset);font:500 12px/1.6 var(--mono);color:var(--text)}
+.branch>div[id]{grid-column:1/-1;padding:10px 12px 4px;background:var(--inset);font:450 13px/1.5 Archivo,sans-serif;overflow-wrap:anywhere;color:var(--text)}
 .expand[aria-expanded=true]{color:var(--active)}
 .switcher{gap:4px;margin:10px -4px 0 0}
 .switcher span{margin-right:auto;color:var(--muted)}
@@ -389,13 +406,13 @@ button.edge:hover strong{color:var(--active);text-decoration:underline;text-unde
 #inspect .help{padding-block:7px}
 .levels{font:500 11px var(--mono)}
 .level{
-  display:grid;grid-template-columns:34px 1fr .85fr 1.25fr;gap:4px;
+  display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,.85fr) minmax(0,1.25fr);gap:4px;
   text-align:right;width:100%;padding:6px 4px;align-items:center;overflow-wrap:anywhere
 }
 .level:first-child{color:var(--muted)}
 .level>:first-child{text-align:left}
 button.level{border-top:1px solid var(--line);border-radius:0;min-height:var(--hit)}
-.level small{grid-column:1/-1;color:var(--focus);text-align:left}
+.level small{font:450 12px/1.45 Archivo,sans-serif;grid-column:1/-1;color:var(--focus);text-align:left}
 .level strong{color:var(--isomer);font-weight:500}
 .level:nth-child(2) strong{color:var(--paper)}
 /* Leave a continuous strip of canvas between a selected record and the dock. */
@@ -626,7 +643,7 @@ a,.example,.help{color:var(--active);display:inline;text-underline-offset:3px;te
 @media(max-width:700px) and (max-height:770px),(max-height:590px){
   #recordBody:has(.decays){display:flex;flex-direction:column}
   #recordBody:has(.decays)>:is(.highlights,.warning){order:-2}
-  #recordBody .decays{order:-1}
+  #recordBody .decays,#recordBody #chainNote{order:-1}
   #recordBody .possibilities{order:-1}
   #recordBody .composition+dl{margin-block:0}
   #recordBody .composition{margin-block:8px}

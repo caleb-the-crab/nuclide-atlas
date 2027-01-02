@@ -10,8 +10,8 @@
 <link rel="icon" href="mark.svg?v=2">
 <link rel="preload" href="plex-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=11">
-<script type="module" src="app.js?v=18"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script type="module" src="app.js?v=19"></script>
 </head>
 <body>
 <header>
@@ -66,6 +66,7 @@
           <button id="isomerKey"><i></i><span>Nuclear isomers<small id="isomerHint">Select outlined cubes</small></span><i data-icon="BookOpen"></i></button>
           <section id="paths"><h3>Decay mode</h3><div></div></section>
         </div>
+        <button class="guideLink" id="chartKey" aria-haspopup="dialog"><i data-icon="CircleHelp"></i>Reading the chart</button>
       </div>
     </details>
     <div id="quick"></div>
@@ -81,12 +82,15 @@
             <button data-preset="isomers">Isomers</button>
             <button data-preset="abundance" title="States with a recorded natural abundance" aria-label="Recorded natural abundance">Abundance</button>
           </div>
+          <p id="presetNote" class="filterNote" role="status" hidden></p>
         </div>
         <label>States<select id="states"><option value="all">All states</option><option value="ground">Ground only</option><option value="isomers">Isomers only</option><option value="multiple">Multiple isomers</option><option value="abundance">Abundance recorded</option></select></label>
         <div class="sub">Decay modes</div><div id="modes"></div>
-        <label class="slider">Minimum branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch"></label>
+        <label class="slider">Minimum branch <output id="brval">0%</output><input type="range" min="0" max="100" value="0" step="0.1" id="branch" aria-describedby="branchRule"></label>
+        <p class="filterNote" id="branchRule">Arrows with unknown percentages are not shown above 0%. Filters use values before display rounding.</p>
         <div class="sub">Half-life range</div>
-        <div class="pair"><select id="from" aria-label="Minimum half-life"></select><select id="to" aria-label="Maximum half-life"></select></div>
+        <div class="pair"><select id="from" aria-label="Minimum half-life" aria-describedby="timeRule"></select><select id="to" aria-label="Maximum half-life" aria-describedby="timeRule"></select></div>
+        <p class="filterNote" id="timeRule">Estimates and limits use the quoted time. A restricted range excludes missing times. Stable follows NUBASE2026.</p>
       </div>
     </details>
     <details id="layers"><summary title="Layers" aria-label="Layers"><i data-icon="Layers"></i>Layers</summary>
@@ -222,6 +226,17 @@
   <p>Compare <button class="example">C-12</button> and <button class="example">C-14</button>. Both have six protons, so both are carbon. Their different neutron counts make them <a href="https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism" target="_blank" rel="noopener">isotopes</a> of the same element.</p>
   <p>Choose <strong>Segrè chart</strong> and follow the β− arrow from C-14. A neutron turns into a proton. Move one square left (one fewer neutron) and one up (one more proton). You land on nitrogen-14. Why is the mass number still 14?</p>
 
+  <details id="chartGuide">
+    <summary>Reading the chart</summary>
+    <p><strong>Cube size</strong> increases with half-life. A wireframe means the time is missing. Stable is the classification in the adopted data. Estimates and bounds use their quoted values.</p>
+    <p><strong>Turquoise edges</strong> mark a long-lived excited state (an isomer) or a table cube containing one. Outlines fade with distance. Stack position shows the state number, independent of energy.</p>
+    <p><strong>Grey on the binding scale</strong> means the value is unavailable. A value of zero has its own colour. ≈ on this scale marks an estimated input.</p>
+    <p><strong>Arrows</strong> are more opaque for larger percentages and wider for more available energy (Q). Both scales use square roots and a minimum size or opacity. Width stops increasing at 25 MeV. Selection also strengthens arrows. Check the numbers in the record.</p>
+    <p><strong>Dashed arrows</strong> lack a percentage, an energy value or both. Open branch details to see which. An observed decay can have either gap.</p>
+    <p><strong>† beside a highlighted label</strong> means at least one incoming arrow points to the whole isotope. The Atlas uses its ground state as a reference. Following that cube shows a possible path, even when the actual energy state is uncertain.</p>
+    <p><strong>Missing arrows</strong> can reflect filters, folded states, unobserved routes, limits, multiple products or an unknown final state. A half-life filter acts on the parent, so an arrow can point to a hidden daughter. The record retains the full list.</p>
+    <p>Open <strong>Read the decay arrows</strong> below for symbols and examples. Under <strong>Decay branches</strong> or <strong>Parent states</strong>, open a chevron for an explanation, then <strong>Sources and method</strong> for the evidence.</p>
+  </details>
   <details id="colourGuide">
     <summary>Explore cube colours</summary>
     <p>Choose a scale under <strong>Colour</strong> in the legend. The scale stays the same as you move between the Segrè chart and the three tables. Hover over a cube or select it to read its value.</p>
@@ -248,11 +263,11 @@
     <summary>Find a nuclide and move around</summary>
     <p>Select a cube or press <kbd>/</kbd> to search by element name, symbol or mass number. Include the number to find a particular isotope. A name alone suggests one isotope, usually the most abundant.</p>
     <p>Drag to rotate, right-drag to pan and scroll to zoom. On a touchscreen, drag with one finger, pan with two or pinch to zoom. With the chart focused, use the arrow keys to pan, Shift and the arrows to rotate, and + or − to zoom. Press <kbd>R</kbd> to clear the selection and reset the view.</p>
-    <p>Selection highlights the immediate parents and the paths through successive daughters. Select a destination in the panel to follow it. Use the chevron beside it to check energy, changes in Z and N, and state feeding. In <strong>Arrows only</strong>, pick an arrow to see its parent.</p>
+    <p>Selection highlights the immediate parents and the paths through successive daughters. Select a destination in the panel to follow it. Use the chevron beside it to check energy, changes in Z and N, and which energy state the decay reaches. In <strong>Arrows only</strong>, pick an arrow to see its parent.</p>
   </details>
   <details id="decayGuide">
     <summary>Read the decay arrows</summary>
-    <p>An arrow leads from a <strong>parent</strong> nucleus to its <strong>daughter</strong>. Hover over an arrow to see both states, the decay mode and the Q value. On the Segrè chart, N increases to the right and Z increases upwards.</p>
+    <p>An arrow leads from a <strong>parent</strong> nucleus to its <strong>daughter</strong>. Select the parent and open a branch, or hover over the arrow, to see the percentage and available energy (Q). On the Segrè chart, N increases to the right and Z increases upwards.</p>
     <ul>
       <li><strong>IT · Isomeric transition</strong> lowers nuclear energy at fixed Z and N. Try <button class="example">Ba-137m</button>.</li>
       <li><strong>2γ · Two-photon emission</strong> is a rare way for Ba-137m to lose that energy. Two photons leave together.</li>
@@ -271,17 +286,17 @@
     <h3>Probability and energy</h3>
     <p>A <strong>branch</strong> is one possible decay path. More probable branches have more opaque arrows. In this dataset, 89.59% of <button class="example">K-40</button> decays lead to Ca-40 by β− and 10.41% to Ar-40 by EC. Compare those percentages with the <strong>natural abundance</strong> of K-40, the fraction of potassium atoms that are K-40 in a natural sample.</p>
     <p>Open the chevron to see when NUBASE inferred a percentage from other branches. For example, the IT branch of <button class="example">Pa-234m</button> leaves about 99.84% for β−. Open <strong>Possible decay modes</strong> in <button class="example">Ir-175</button> to see why a large inferred share has no arrow. NUBASE reports no observation of that mode.</p>
-    <p>In <button class="example">B-14</button>, the β− total includes decays followed by a neutron. We subtract the observed neutron share. An asterisk means the calculation leaves out unobserved delayed modes. If an observed delayed share is unknown or only bounded, the separate daughter share stays unknown.</p>
+    <p>In <button class="example">B-14</button>, the β− total includes decays followed by a neutron. We subtract the observed neutron share. An asterisk means the calculation assumes that the unobserved routes contribute nothing. If an observed delayed share is unknown or only bounded, the separate daughter share stays unknown.</p>
     <p>For a branch, <strong>50 ± 40%</strong> means 50% with an uncertainty of 40 percentage points. For a half-life, both numbers use the same time unit. Uncertainties smaller than 0.5% of the value appear in branch details or <strong>Nuclear properties</strong>. A missing uncertainty doesn’t mean the number is exact.</p>
     <p>Wider arrows mean more energy is available. The atlas adjusts the <a href="https://www.nndc.bnl.gov/qcalc/" target="_blank" rel="noopener">ground-state Q value</a> for excitation at either end. The products share that energy. One megaelectronvolt (MeV) equals 1,000 keV.</p>
-    <p><strong>Isotope total</strong> means the ground cube stands for the whole daughter isotope. You can follow its onward path, but the arrow does not establish that the decay reached that particular state. When several lower states are possible and the IT destination is unresolved, only the panel shows the total.</p>
-    <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means Q or the branch percentage is unknown.</p>
+    <p><strong>Exact energy state unknown</strong> means the ground cube stands for the whole daughter isotope. Any further steps from that cube follow the ground state. The arrow alone cannot establish that the decay reached it directly. When several lower states are possible and the IT destination is unresolved, only the panel shows the total.</p>
+    <p>Combined EC / β+ arrows use Q<sub>EC</sub>. With neutral atomic masses, Q<sub>β+</sub> is smaller by two electron rest energies (1.022 MeV). A dashed arrow means the energy release is unavailable, the percentage is unknown, or both.</p>
     <p><strong>Minimum branch</strong> compares the percentage before display rounding, including calculated shares marked with an asterisk. Above 0%, it also hides arrows with unknown percentages. Highlighting follows a path only as long as each branch meets the minimum. The record still lists all the evidence.</p>
   </details>
   <details>
     <summary>Read cube sizes and half-lives</summary>
     <p>Start with a large sample of <button class="example">C-14</button>. After one <a href="https://openstax.org/books/chemistry-2e/pages/21-3-radioactive-decay" target="_blank" rel="noopener">half-life</a> (5,697 years), roughly half of the original C-14 nuclei remain. After two, about a quarter remain. You cannot predict when any one nucleus will decay.</p>
-    <p>Longer half-lives give larger cubes on a logarithmic scale. The largest cubes are classified as stable. A wireframe means the half-life is unknown. Estimates and limits use the quoted value. Half-life filters apply to cubes and to the parents of arrows.</p>
+    <p>Longer half-lives give larger cubes on a logarithmic scale. The largest cubes are classified as stable. A wireframe means no half-life is available for sizing. Estimates and limits use the quoted value. Half-life filters apply to cubes and to the parents of arrows.</p>
     <p>Presets replace the current filters. <strong>Stable</strong> includes observationally stable Ta-180m. A stable classification can coexist with a reported decay, as for <button class="example">Te-123</button>. <strong>Abundance</strong> selects states with recorded natural abundance, including some radioactive states. Missing abundance data do not imply zero abundance.</p>
   </details>
   <details>
@@ -295,14 +310,16 @@
   </details>
   <details id="dataGuide">
     <summary>Check the data and explore further</summary>
-    <p>This snapshot covers 3,443 ground states and 2,055 isomers across 118 elements. The ground state has the lowest energy. The atlas uses a nominal 100 ns cutoff for isomers and keeps the 2026 indices, including gaps. Some entries are tentative or incomplete. Look up individual levels, gamma rays and uncertainties in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
+    <p>Nuclide Atlas is designed for learning, exploration and supplementary reference. It combines published nuclear data with calculated values and simplified decay paths. Some properties remain uncertain or incomplete. For authoritative values, complete decay schemes or safety-critical calculations, consult the original evaluations.</p>
+    <p>This snapshot covers 3,443 ground states and 2,055 isomers across 118 elements. The ground state has the lowest energy. The Atlas uses a nominal 100 nanosecond (ns) cutoff for isomers and keeps the 2026 indices, including gaps. Some entries are tentative or incomplete. Look up individual levels, gamma rays and uncertainties in <a href="https://www.nndc.bnl.gov/nudat3/" target="_blank" rel="noopener">NuDat</a>.</p>
     <ul>
       <li>F. G. Kondev and colleagues’ <a href="https://doi.org/10.1088/1674-1137/aebced" target="_blank" rel="noopener">NUBASE2026 evaluation</a> supplies half-lives, abundances, levels and decay branches. W. J. Huang and colleagues’ <a href="https://doi.org/10.1088/1674-1137/aebcec" target="_blank" rel="noopener">AME2026 evaluation</a> supplies <a href="https://doi.org/10.1088/1674-1137/aebceb" target="_blank" rel="noopener">masses and binding energies</a>.</li>
-      <li>State feeding uses <a href="https://www.nndc.bnl.gov/endf-b8.0/download.html" target="_blank" rel="noopener">ENDF/B-VIII.0</a> with selected paths from <a href="https://www-pub.iaea.org/MTCD/Publications/PDF/P1743_web.pdf#page=16" target="_blank" rel="noopener">IAEA</a>, <a href="https://www.lnhb.fr/home/nuclear-data/nuclear-data-table/" target="_blank" rel="noopener">DDEP</a> and <a href="https://www.nndc.bnl.gov/ensdf/" target="_blank" rel="noopener">ENSDF</a>. See the <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">direct Ta-180m measurement</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/37897780/" target="_blank" rel="noopener">decay search</a>.</li>
+      <li>To identify which energy state a decay reaches, the Atlas uses <a href="https://www.nndc.bnl.gov/endf-b8.0/download.html" target="_blank" rel="noopener">ENDF/B-VIII.0</a> with selected paths from <a href="https://www-pub.iaea.org/MTCD/Publications/PDF/P1743_web.pdf#page=16" target="_blank" rel="noopener">IAEA</a>, <a href="https://www.lnhb.fr/home/nuclear-data/nuclear-data-table/" target="_blank" rel="noopener">DDEP</a> and <a href="https://www.nndc.bnl.gov/ensdf/" target="_blank" rel="noopener">ENSDF</a>. See the <a href="https://pure.mpg.de/rest/items/item_3399470_1/component/file_3399471/content" target="_blank" rel="noopener">direct Ta-180m measurement</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/37897780/" target="_blank" rel="noopener">decay search</a>.</li>
       <li>FRIB’s <a href="https://people.frib.msu.edu/~chenj/isotope-discovery/archived.html" target="_blank" rel="noopener">isotope</a> and <a href="https://people.frib.msu.edu/~chenj/isotope-discovery/isomers/archived.html" target="_blank" rel="noopener">isomer</a> discovery maps supply years where matched. The <a href="https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html" target="_blank" rel="noopener">IAEA LiveChart</a> export of 18 October 2023 fills four missing half-lives.</li>
       <li>Ł. Mentel’s <a href="https://github.com/lmmentel/mendeleev-data" target="_blank" rel="noopener">mendeleev-data</a> supplies orbital blocks and neutral-atom configurations. Some heavy-element configurations are predictions.</li>
       <li>A. B. Więckowski’s <a href="https://rjp.nipne.ro/2019_64_5-6/RomJPhys.64.303.pdf" target="_blank" rel="noopener">2019 paper</a> explores periodic tables based on nuclear shells.</li>
     </ul>
+    <p>Time units include milliseconds (ms), microseconds (µs), nanoseconds (ns) and picoseconds (ps). Each step is one thousandth of the previous unit. The same pattern continues with fs, as, zs and ys. In compact times, yr means years, kyr thousands of years, Myr millions and Gyr billions.</p>
     <p>Created and maintained by Caleb Binder · MIT License</p>
   </details>
 </dialog>

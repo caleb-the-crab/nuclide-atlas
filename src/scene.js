@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {makeArrows} from './arrows.js'
+import {isotopeTotal} from './decay.js'
+import {compactLife,escaped,ordering} from './disclosures.js'
 import {arrowTooltip} from './inspect.js'
 import {makeOutlines} from './outlines.js'
 import {scaleReadout} from './legend.js'
@@ -198,6 +200,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     grid.geometry.dispose()
     grid.geometry=new T.BufferGeometry().setFromPoints(points)
   }
+  const references=new Set()
   function update(step=0){
     if(scheme!==s.scheme){
       scheme=s.scheme
@@ -237,6 +240,12 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
       }
     }
     const count=arrows.update(edges,s,w,h)
+    references.clear()
+    if(s.chain){
+      for(const edge of s.chain.edges)if(edge.drawn&&isotopeTotal(edge))references.add(edge.child)
+      const note=$('chainNote')
+      if(note)note.hidden=!references.size
+    }
     if(count!==s.pathCount){
       s.pathCount=count
       $('acount').textContent=count.toLocaleString('en-US')
@@ -326,7 +335,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     const panel=$('inspect'),drawer=$('lesson'),record=$('lessonRecord')
     const top=max(view.offsetTop+view.offsetHeight,record.offsetTop+record.offsetHeight)+10
     let bottomInset=h-$('fold').offsetTop+14
-    if($('legend').classList.contains('pinned'))bottomInset+=202
+    if($('legend').classList.contains('pinned'))bottomInset+=230
     const below=panel.offsetWidth&&matchMedia('(max-width: 700px) and (orientation: portrait) and (min-height: 491px)').matches
     const sheet=drawer.offsetWidth>w/2?drawer:below?panel:null
     const side=drawer.offsetWidth&&!sheet
@@ -514,6 +523,7 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     used.length=0
     function label(n,text,focus,closed=false){
       if(!n.drawn)return
+      if(focus&&references.has(n))text+='†'
       const p=n.screen
       if(abs(p.z)>1||p.x<6||p.x>w-6||p.y<5||p.y>h-5)return
       const half=focus?max(30,text.length*4+6):text.length*3.6
@@ -686,9 +696,11 @@ export function createAtlas({nodes,edges,families,isotones,state:s,select,locate
     locate(n)
     canvas.style.cursor=edge&&s.cubes?'':'pointer'
     const count=n.levels.length-1
-    tip.innerHTML=edge?arrowTooltip(edge):'<strong style="color:'+n.tint.color+'">'+n.label+'</strong><span>'+n.life+'</span>'+
+    tip.innerHTML=edge?arrowTooltip(edge):'<strong style="color:'+n.tint.color+'">'+n.label+'</strong><span>'+escaped(compactLife(n))+'</span>'+
       (count&&!n.m&&scheme!=='index'?'<span class="isomer">'+count+' isomer'+(count>1?'s':'')+'</span>':'')+
-      (s.cubes?scaleReadout(n.tint):'')
+      (s.cubes?scaleReadout(n.tint):'')+
+      (ordering(n)?'<small>'+ordering(n)+'</small>':'')+
+      (references.has(n)?'<small>† Ground state used as a reference</small>':'')
     tip.hidden=false
     tip.style.left=clamp(e.offsetX+15,2,w-tip.offsetWidth-6)+'px'
     tip.style.top=clamp(e.offsetY-tip.offsetHeight-6,6,h-tip.offsetHeight-6)+'px'

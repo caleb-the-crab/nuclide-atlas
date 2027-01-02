@@ -20,14 +20,14 @@ export const missingColor='#969696'
 const channels=bindingStops.map(([,hex])=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)))
 
 function bindingScale({binding,bindingEstimated}){
-  if(binding==null)return {color:missingColor,label:'No binding data'}
+  if(binding==null)return {color:missingColor,label:'Binding unavailable'}
   const last=bindingStops.length-1
   let i=0
   while(i<last-1&&binding>bindingStops[i+1][0])i++
   const low=bindingStops[i][0],high=bindingStops[i+1][0]
   const t=Math.max(0,Math.min(1,(binding-low)/(high-low)))
   const rgb=channels[i].map((a,k)=>Math.round(a+(channels[i+1][k]-a)*t))
-  const label=(bindingEstimated?'≈':'')+binding.toFixed(3)+' MeV/nucleon'
+  const label=(bindingEstimated?'≈':'')+binding.toFixed(3)+' MeV/nucleon'+(bindingEstimated?' (estimated)':'')
   return {color:'rgb('+rgb.join(',')+')',label,position:(i+t)/last}
 }
 

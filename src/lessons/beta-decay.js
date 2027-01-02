@@ -14,7 +14,7 @@ export const betaDecay={
   passages:[
     {
       title:'Why are there arrows at a stable nucleus?',
-      body:`<p>The record for <strong>nitrogen-14</strong> (N-14) says <strong>Stable</strong>. Yet two decay arrows meet at its cube. How can both observations be right?</p>
+      body:`<p>The record for <strong>nitrogen-14</strong> (N-14) says <strong>Classified as stable</strong>. Yet two decay arrows meet at its cube. How can both observations be right?</p>
         <p>Look closely at the arrowheads. Both point <em>into</em> N-14. The nucleus at the start of an arrow is the one that decays. We call it the <strong>parent</strong>. The arrow points to the nucleus that the decay produces, called the <strong>daughter</strong>. Here nitrogen-14 is the daughter both times. A stable nucleus can be the product of a radioactive decay.</p>
         <ol>
           <li>Starting at N-14, trace the blue arrow backwards to find the label at its other end. Do the same with the pink arrow.</li>

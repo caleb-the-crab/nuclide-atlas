@@ -4,6 +4,8 @@
 
 Where the numbers in Nuclide Atlas come from, and how the Atlas selects, calculates and draws them.
 
+For learning, exploration and supplementary reference, start with the record. Open a branch chevron for the meaning of its percentage and destination, then **Sources and method** for numerical inputs, evaluation links and calculation rules. The same evidence follows a branch into **Parent states**. Consult the original evaluations for authoritative values, complete decay schemes and safety-critical work.
+
 **Contents**
 
 - [Which nuclei appear?](#which-nuclei-appear)
@@ -47,6 +49,8 @@ F. G. Kondev, R. Chakma, W. J. Huang, M. Wang and S. Naimi, [The NUBASE2026 Eval
 
 W. J. Huang, R. Chakma, M. Wang, F. G. Kondev and S. Naimi, *The AME2026 Atomic Mass Evaluation*, [part I](https://doi.org/10.1088/1674-1137/aebcec) and [part II](https://doi.org/10.1088/1674-1137/aebceb), *Chinese Physics C* **50**, 120002–120003 (2026), supplies the [unrounded mass table](../raw/mass_1.mas26).
 
+The generated JSON keeps the original numerical rows and edge arrays. A separate sparse `properties` object uses the row index as its key. It retains mass availability, original excitation fields where conversion loses formatting or flags, the NUBASE spin measurement marker, raw abundance entries with trailing digits, systematic time estimates, LiveChart times and changes from combined capture and positron entries to EC. The record reproduces the original `IS` field in **Data sources and notes**. A missing direct-measurement marker gives no basis for classifying a spin assignment as inferred. The four selected cumulative schemes and their links are keyed to the existing cascade designation and parent in [the disclosure rules](../src/disclosures.js).
+
 A normal rebuild uses the bundled inputs and Python 3.10+ with no external Python packages. Run `python -X utf8 tools/prepare.py`. The importer checks the two AMDC snapshots and two CSV extracts together. The old [2020 table](../raw/nubase.txt) remains available for historical comparisons. Keep the bundled LiveChart export for a reproducible build.
 
 To regenerate the small extracts, download the [AMDC paper](https://amdc.impcas.ac.cn/masstables/Ame2026/Kondev_2026_Chinese_Phys._C_50_120001.pdf), [FRIB isotope JSON](https://people.frib.msu.edu/~chenj/isotope-discovery/archived/IsotopeDiscoveryMap-202610.json) and [FRIB isomer JSON](https://people.frib.msu.edu/~chenj/isotope-discovery/isomers/archived/IsomerDiscoveryMap-202607.json). Run these commands from the repository root, adjusting the paths. Only the first command needs pdfplumber (tested with 0.11.9).
@@ -87,13 +91,13 @@ The stable designation in Table I includes nuclei with no established finite hal
 
 ## Which state does a decay reach?
 
-Select a destination to follow a path. Open the adjacent chevron for the energy, changes in Z and N, and any feeding notes. The panel lists mapped branches with known percentages first, in descending order, followed by unknown percentages and entries outside the graph. **Parent states** counts distinct parents, even when more than one branch connects a parent to the selection.
+Select a destination to follow a path. Open the adjacent chevron for the energy, changes in Z and N, and which energy state is reached. **Final energy state unknown** means an IT total lacks an identified endpoint. **Exact energy state unknown** marks a change of isotope where the Atlas cannot split the destination by energy state. The panel lists mapped branches with known percentages first, in descending order, followed by unknown percentages and entries outside the graph. **Parent states** counts distinct parents, even when more than one branch connects a parent to the selection.
 
 An **isomeric transition (IT)** lowers the excitation at fixed Z and N. NUBASE often supplies only the total IT fraction. For an unambiguous first isomer the atlas draws the net return to ground. For higher isomers it needs an identified endpoint. **584** IT entries have unresolved endpoints in this build. Their totals remain in the panel without a guessed arrow. Limits are also excluded from the graph.
 
 The IT lesson uses the [evaluated Tc-99m decay scheme](https://www.nndc.bnl.gov/ensnds/99/Tc/99tc_it_decay_6.0072_h.pdf) to explain the intermediate level omitted from the chart. Page 4 counts about 99 transitions through the 140.511 keV level per 100 parent decays, including internal conversion. The comments on page 2 give about 89 photons of that energy per 100 parent decays. The [NuDat guide](https://www.nndc.bnl.gov/nudat3/guide/gammaemission.html) describes how these two processes share the transitions. The lesson uses the bundled excitation energies and half-lives for the chart exercises.
 
-For **2,113** mapped changes of isotope with multiple available daughter states, an **isotope total** uses the ground cube as a reference when feeding of the daughter’s individual states is unavailable. Such an arrow alone cannot establish that the ground state was populated directly. Tracing beyond that point follows the displayed ground-state route. The atlas cannot give a complete population balance or a gamma spectrum.
+For **2,113** mapped changes of isotope with multiple available daughter states, an **isotope total** uses the ground cube as a reference when feeding of the daughter’s individual states is unavailable. Such an arrow alone cannot establish that the ground state was populated directly. Tracing beyond that point follows the displayed ground-state route. The † on a highlighted cube label means at least one drawn, highlighted path reaches it using this rule. Other arrows to the same cube can identify it explicitly. The atlas cannot give a complete population balance or a gamma spectrum.
 
 For example, the single **Po-210 → Pb-206** alpha arrow includes a rare route through an excited state. The [January 2025 ENSDF evaluation](https://www.nndc.bnl.gov/ensnds/206/Pb/a_decay.pdf) gives an alpha feeding intensity of **0.001233(21)%** to the **803.043(25) keV** level. The intensity counts decays that reach the level. The gamma-ray intensity is slightly smaller because internal conversion can also release the energy. The lesson rounds the feeding to about 0.00123%. This qualification comes from the evaluation and adds no states to the bundled data.
 
@@ -132,9 +136,11 @@ The **Colour** selector in the legend applies the same scale across layouts. Ele
 
 **Binding energy per nucleon** starts with the [AME2026 table](../raw/mass_1.mas26). Its binding column already gives keV per nucleon. For an isomer the atlas subtracts the excitation in keV divided by A, then converts to MeV by dividing by 1,000. A missing binding value, unresolved excitation or uncertain ground-state ordering leaves the cube grey. The symbol ≈ marks a systematic mass estimate (`#` in AME) or an estimated excitation. The scale interpolates between labelled values at 0, 7, 8, 8.5 and 8.8 MeV per nucleon. Most values lie above 7, so this range occupies three quarters of the scale.
 
-Estimates and bounds use the quoted value for size and filtering. For example, a lower limit of >1 s is plotted at 1 s. For consistent time filtering the atlas retains its 365.25-day year throughout. NUBASE Table I specifies 365.2422 days. The panel preserves the reported time unit. A numerical half-life filter hides unknown values and applies to the parent of each arrow, so a visible arrow can end at a hidden daughter.
+Estimates and bounds use the quoted value for size and filtering. For example, a lower limit of >1 s is plotted at 1 s. For consistent time filtering the atlas retains its 365.25-day year throughout. NUBASE Table I specifies 365.2422 days. The panel expands common units and converts kyr to years. The comparison table retains compact units. A numerical half-life filter hides unknown values and applies to the parent of each arrow, so a visible arrow can end at a hidden daughter.
 
 ## Why do some branches look different?
+
+A dashed arrow has an unknown branch percentage, an unavailable energy calculation or both. Its tooltip and the corresponding record distinguish the two. The arrow remains in the graph.
 
 A branch percentage estimates how often a decay follows a particular path. For reported values the Atlas keeps the source rounding. For **U-238**, the alpha branch rounds to 100% even though the source also lists rare decays. Spontaneous fission can produce many different fragments, so it has no single arrow. Limits on a branch, ambiguous products and daughters outside the dataset also have no arrow.
 
@@ -148,7 +154,7 @@ A branch percentage estimates how often a decay follows a particular path. For r
 
 ### What do the asterisks and uncertainties mean?
 
-NUBASE2026 §§2.5 and 2.7 and the Table I legend distinguish observation and intensity. The [pinned format specification](../raw/nubase_1.mas26) describes how the ASCII table assigns the balance of 100% to a missing primary share. In Ir-175 the 0.85 ± 0.28% alpha branch leaves 99.15% for an unobserved EC / β+ mode. A nominal 100% from normalization of a lone unobserved mode is hidden. In contrast, Pa-234m β− was observed and its ≈99.840% is inferred. Open the chevron for its normalization error. The presence of an ASCII percentage or uncertainty alone provides no evidence of observation.
+NUBASE2026 §§2.5 and 2.7 and the Table I legend distinguish observation and intensity. The [pinned format specification](../raw/nubase_1.mas26) describes how the ASCII table assigns the balance of 100% to a missing primary share. In Ir-175 the 0.85 ± 0.28% alpha branch leaves 99.15% for an unobserved EC / β+ mode. A nominal 100% from normalization of a lone unobserved mode is hidden. In contrast, Pa-234m β− was observed and its ≈99.840% is inferred. Open the chevron for its normalization uncertainty and **Sources and method** for the printed observation marker. The presence of an ASCII percentage or uncertainty alone provides no evidence of observation.
 
 The beta intensity counts decays per 100 parents, including delayed particle emission and fission. A measured delayed share is subtracted once, regardless of the number of particles. **B-14** gives 100% − 6.04% ≈ 93.96% for C-14. The asterisk means this share assumes no contribution from the unobserved two-neutron channel. **Mn-70** has no observed delayed contribution to subtract and keeps 100% with the same qualification. By contrast, **Cd-129** has an observed β−n branch of unknown intensity. Its separate ordinary daughter share remains unknown. The minimum filter uses unrounded numerical shares, including conditional estimates. It never reads the list of possibilities.
 

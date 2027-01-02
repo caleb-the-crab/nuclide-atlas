@@ -36,7 +36,7 @@ export const betaDelayedParticleEmission={
         <p><strong>Now read n.</strong> A neutron leaves the oxygen nucleus. Move one more column left. Eight protons and eight neutrons remain. Only this step lowers the mass number.</p>
         ${equation('8 + 8 = 16','Eight protons plus eight neutrons give a mass number of sixteen')}
         <p>When a beta decay leads to the release of a particle like this neutron, we call it <strong>beta-delayed particle emission</strong>. The Atlas draws both steps as one green arrow under <strong>Other</strong>.</p>
-        <p>Try selecting <strong>O-17</strong> at the tip of the blue arrow. Its record says <strong>Stable</strong>.</p>`,
+        <p>Try selecting <strong>O-17</strong> at the tip of the blue arrow. Its record says <strong>Classified as stable</strong>.</p>`,
       question:'If oxygen-17 is stable, how can it give up a neutron on the way to oxygen-16?'
     },
     {
@@ -127,7 +127,7 @@ export const betaDelayedParticleEmission={
       prompt:'Compare the β−n and β−2n arrows from Li-11. For each, count the neutrons that escaped and the columns you moved.'
     }
   ],
-  beyond:`<p>Try <strong>B-14</strong>. The asterisk beside β− tells us what the calculation leaves out. We subtract the observed neutron branch, but a possible two-neutron branch has never been seen in the adopted evaluation. Look for it in <strong>Possible decay modes</strong>.</p>
+  beyond:`<p>Try <strong>B-14</strong>. The asterisk beside β− tells us what the calculation leaves out. We subtract the observed neutron branch, but the calculation assumes the unobserved two-neutron route contributes nothing. Look for it in <strong>Possible decay modes</strong>.</p>
     <p>Suppose two detectors give a signal after a single beta decay. Did two neutrons arrive? One neutron can hit the first detector, scatter and hit the second. Researchers call this <strong>cross-talk</strong>.</p>
     <p>In an experiment at CERN, researchers tested their method with <strong>lithium-9</strong>. Its β−n branch releases just one neutron. Two hits from that neutron showed the team what to look for when filtering the Li-11 signals.</p>
     <p>Compare the upper right and lower left panels of ${reference(lithium,'Figure 1 on page 3')}, before and after filtering. More pairs survived than cross-talk alone could explain. Look for a peak near <strong>79 nanoseconds</strong> in the lower left panel.</p>

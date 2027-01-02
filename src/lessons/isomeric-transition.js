@@ -86,7 +86,7 @@ export const isomericTransition={
       title:'An isomer leads to another isomer',
       view:{nucleus:'Hf-178m2',layout:'chart',states:'all',modes:['it'],colour:'index',size:.7},
       body:`<p>Yes. Look at the stack for <strong>hafnium-178</strong>. Here the Atlas gives two excited states on the same path their own cubes. The labels <strong>m</strong> and <strong>m2</strong> distinguish the first and second isomers. The 2 belongs to the state label. The mass number stays at 178.</p>
-        <p>Start at <strong>Hf-178m2</strong>. Open the chevron beside <strong>Hf-178m</strong>. The Atlas uses the ENDF/B-VIII.0 decay data to identify this stop. The ≈ in <strong>≈100%</strong> marks an estimated share.</p>
+        <p>Start at <strong>Hf-178m2</strong>. Open the chevron beside <strong>Hf-178m</strong>. The Atlas uses the ENDF/B-VIII.0 decay data to identify this stop. The ≈ in <strong>≈100%</strong> marks an approximate share based on this assignment.</p>
         <p>Select Hf-178m and open <strong>Compare states</strong> to check the half-lives. The starting state has a half-life of 31 ± 1 years. The isomer you’ve reached has a half-life of just 4.0 ± 0.2 seconds. Its own IT arrow leads to the ground state, <strong>Hf-178</strong>.</p>
         <p>Use the <strong>keV</strong> column to work out how much energy the first arrow releases. Hf-178m2 starts with 2446.09 keV of excitation. Hf-178m still has 1147.416 keV left. Subtract the energy left at the end from the energy at the start.</p>`,
       question:'How much energy does Hf-178m2 release on the way to Hf-178m? How much is left for the second arrow?'
@@ -98,7 +98,7 @@ export const isomericTransition={
         <p>The second arrow releases the remaining <strong>1147.416 keV</strong>. Together the two drops account for all 2446.09 keV of excitation. Use <strong>Restore example</strong> and open the branch details at each step to check your result.</p>
         <p>The three cubes on this path are equally spaced because the chart uses the order of the state labels (g, m, m2) for depth. The actual energy drops differ. Use <strong>Compare states</strong> to read the energies and half-lives.</p>
         <p>At every stop on this path, you’ll find <strong>72 protons and 106 neutrons</strong>. The same rule works for any IT arrow. The nucleus loses energy while keeping its proton count, neutron count and mass number.</p>
-        <p>Try one last prediction. Select <strong>m3</strong> under <strong>States</strong>. Its record says <strong>Level unresolved</strong>. The Atlas has a total percentage for IT from this state, but its data don’t identify the destination. Which counts would you expect there?</p>
+        <p>Try one last prediction. Select <strong>m3</strong> under <strong>States</strong>. Its record says <strong>Final energy state unknown</strong>. The Atlas has a total percentage for IT from this state, but its data don’t identify the destination. Which counts would you expect there?</p>
         <p>We can still say the destination has 72 protons and 106 neutrons. To draw an arrow and calculate its energy drop, we’d also need to know which lower state the nucleus reached.</p>`,
       prompt:'Compare the two IT energy drops from Hf-178m2 to Hf-178. Then select m3 and look for its destination.'
     }

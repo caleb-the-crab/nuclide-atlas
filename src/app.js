@@ -4,6 +4,7 @@ import {createElement, BookOpen, Maximize, Search, Layers, Box, Waypoints, ListF
 import {createAtlas} from './scene.js'
 import {meetsBranchCutoff,traceDecay} from './decay.js'
 import {modes,createNetwork,searchStates,matchesState,matchesPopulation,activePreset} from './nuclides.js'
+import {compactLife,levelEnergy,ordering,escaped} from './disclosures.js'
 import {recordMarkup} from './inspect.js'
 import {shells,viewAt} from './layout.js'
 import {scaleValue} from './scales.js'
@@ -61,14 +62,16 @@ function explain(id){
   section.scrollIntoView({block:'start'})
 }
 $('isomerKey').onclick=()=>explain('isomerGuide')
+$('chartKey').onclick=()=>explain('chartGuide')
 $('scaleGuide').onclick=()=>explain('colourGuide')
 
 async function init(){
   const initial=parseExploration(location.search)
-  const res=await fetch('data.json?v=4')
+  const res=await fetch('data.json?v=5')
   if(!res.ok)throw Error('Could not load data.json')
-  const {elements,rows}=await res.json()
-  const {nodes,edges}=createNetwork({elements,rows})
+  const data=await res.json()
+  const {elements}=data
+  const {nodes,edges}=createNetwork(data)
   function representatives(key){
     // Prefer a naturally abundant isotope, then longest known lifetime.
     const rank=n=>n.abundance?1000+Number(n.abundance):n.stable?500:Math.log10(n.t||1e-30)
@@ -181,6 +184,11 @@ async function init(){
     mark.hidden=$('clear').hidden=!limited&&filter==='all'&&!arrowsFiltered
     mark.textContent=presets.find(b=>b.dataset.preset===preset)?.textContent||'Custom'
     mark.classList.toggle('preset',!!preset)
+    const presetNote=$('presetNote')
+    const hint=filter==='abundance'?'Only recorded abundances. A missing entry does not imply zero.':
+      min===Infinity?'Stable is the adopted classification. Slow decay may still be possible.':''
+    presetNote.hidden=!hint
+    if(presetNote.textContent!==hint)presetNote.textContent=hint
     $('brval').textContent=cutoff+'%'
     range($('branch'))
     if(cutoff!==state.cutoff){
@@ -336,7 +344,10 @@ async function init(){
       const details=$(button.getAttribute('aria-controls'))
       details.hidden=!details.hidden
       button.setAttribute('aria-expanded',!details.hidden)
-      if(!details.hidden)button.closest('.branch').scrollIntoView({block:'nearest'})
+      if(!details.hidden){
+        const row=button.closest('.branch')
+        row.scrollIntoView({block:row.offsetHeight>panel.clientHeight-80?'start':'nearest'})
+      }
     }else if(button.id==='minimise'){
       setCollapsed(!$('recordBody').hidden)
       atlas.panelChanged()
@@ -402,9 +413,10 @@ async function init(){
     $('searchHint').textContent=hint
     results.innerHTML=(hint?`<p>${hint}</p>`:'')+matches.map(n=>{
       const label=result.ambiguous&&n.m===1?n.label+'1':n.label
-      const detail=result.ambiguous?(n.excitation==null?'Unresolved':(n.flags.includes('#')?'≈':'')+n.excitation+' keV'):n.e.name
+      const detail=result.ambiguous?(n.excitation==null?'Energy unresolved':levelEnergy(n)+' keV'+(n.flags.includes('#')?' (estimated)':'')):n.e.name
+      const note=ordering(n)
       const alias=result.ambiguous&&familiar[n.label]?`<small>Often called ${n.levels[0].label}m</small>`:''
-      return `<button><strong style="color:${n.tint.color}">${label}</strong>${detail}<small>${n.life}</small>${alias}</button>`
+      return `<button><strong style="color:${n.tint.color}">${label}</strong>${detail}<small>${escaped(compactLife(n))}</small>${alias}${note?`<small>${note}</small>`:''}</button>`
     }).join('')||'<p>No matching nuclide</p>'
     results.scrollTop=0
     all('#results button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.onclick=()=>choose(matches[i])})
@@ -414,7 +426,7 @@ async function init(){
     if(e.relatedTarget&&!$('searchbox').contains(e.relatedTarget))results.hidden=true
   })
   search.onkeydown=e=>{
-    if(e.key==='Enter'&&matches[index])choose(matches[index])
+    if(e.key==='Enter'&&matches[index]){choose(matches[index]);$('recordName').focus({preventScroll:true})}
     if(['ArrowDown','ArrowUp'].includes(e.key)&&matches.length){
       e.preventDefault()
       if(index<0&&e.key==='ArrowUp')index=0

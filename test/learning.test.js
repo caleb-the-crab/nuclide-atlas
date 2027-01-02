@@ -55,12 +55,12 @@ test('context comes from the actual alpha parent, daughter and branch qualificat
     assert.match(html,/two places down.*two places to the left/)
   }
   assert.match(concepts.alpha.explain(alpha('U-238')),/rounds to 100%/)
-  assert.match(concepts.alpha.explain(alpha('Po-210')),/isotope total/)
+  assert.match(concepts.alpha.explain(alpha('Po-210')),/forms in each energy state/)
   assert.match(concepts.alpha.explain(alpha('I-111')),/share of decays is unknown/)
   const feeding=concepts.alpha.explain(alpha('Pu-239'))
   assert.match(feeding,/uranium-235m/)
   assert.match(feeding,/estimate/)
-  assert.doesNotMatch(feeding,/isotope total/)
+  assert.doesNotMatch(feeding,/forms in each energy state/)
 })
 
 test('beta explanations follow the exact source mode, parent, daughter and counts',()=>{
@@ -80,7 +80,9 @@ test('beta explanations follow the exact source mode, parent, daughter and count
   assert.match(text(branchTo('O-14','B+','N-14')),/In oxygen-14, a proton becomes a neutron\..*captures an atomic electron.*emits a positron.*electron neutrino.*nitrogen-14.*doesn’t tell us how many decays emit a positron/)
   assert.match(text(branchTo('H-3','B-','He-3')),/2 protons and 1 neutron\./)
   assert.match(text(branchTo('Cu-64','B+','Ni-64')),/61\.52% shown here is the combined share/)
-  assert.doesNotMatch(text(branchTo('Ar-31','B+','Cl-31')),/%/)
+  const chlorine=text(branchTo('Ar-31','B+','Cl-31'))
+  assert.match(chlorine,/beta total \(100%\).*share for this daughter alone is unknown/)
+  assert.doesNotMatch(chlorine,/% shown here is the combined share/)
 })
 
 test('beta information buttons resolve the same edge from the parent and the daughter',()=>{
@@ -102,16 +104,16 @@ test('beta explanations distinguish the particle change from the share and daugh
     const edge=branchTo(...args)
     return concepts[branchConcept(edge)].explain(edge)
   }
-  assert.match(explain('Mg-22','B+','Na-22'),/sodium-22[^]*isotope total/)
+  assert.match(explain('Mg-22','B+','Na-22'),/sodium-22[^]*forms in each energy state/)
   assert.match(explain('Th-234','B-','Pa-234m'),/protactinium-234m[^]*estimate[^]*ENDF/)
   assert.match(explain('Mo-99','B-','Tc-99m'),/technetium-99m[^]*rapid changes in energy/)
-  assert.doesNotMatch(explain('Mo-99','B-','Tc-99'),/isotope total/)
+  assert.doesNotMatch(explain('Mo-99','B-','Tc-99'),/forms in each energy state/)
   assert.match(explain('Tc-99m','B-','Ru-99'),/technetium-99m[^]*ruthenium-99/)
   assert.match(explain('Nb-91m','e+','Zr-91'),/niobium-91m[^]*positron[^]*zirconium-91/)
   assert.match(explain('Md-258m','EC','Fm-258'),/share of decays is unknown/)
   assert.match(explain('Te-123','EC','Sb-123'),/stable[^]*no decay rate/)
-  assert.match(explain('Li-9','B-','Be-9'),/beryllium-9[^]*estimate excludes decays followed by delayed particle emission/)
-  assert.match(explain('Be-14','B-','B-14'),/total includes decays[^]*share for this daughter alone is unknown/)
+  assert.match(explain('Li-9','B-','Be-9'),/beryllium-9[^]*particles escape afterwards.*subtracts those routes/)
+  assert.match(explain('Be-14','B-','B-14'),/total \(100%\) includes decays[^]*share for this daughter alone is unknown/)
 })
 
 test('beta templates reject limits, inconsistent endpoints and delayed particle modes',()=>{
@@ -198,8 +200,8 @@ test('double-beta and heavy cluster links explain the actual change without star
   const examples=[
     ['Ge-76','2B-','Se-76',/germanium-76.*two protons in a single decay.*two electrons and two electron antineutrinos[^]*selenium-76.*34 protons and 42 neutrons.*mass number stays at 76[^]*two rows up and two columns left[^]*Fermilab/],
     ['Ca-48','2B-','Ti-48',/share of decays is unknown/],
-    ['Ra-222','14C','Pb-208',/radium-222[^]*carbon-14.*6 protons and 8 neutrons.*lead-208.*82 protons and 126 neutrons[^]*222 to 208.*6 rows down and 8 columns left[^]*isotope total[^]*#clusterdecay/],
-    ['Pu-238','32Si','Hg-206',/silicon-32.*14 protons and 18 neutrons.*mercury-206[^]*estimate/]
+    ['Ra-222','14C','Pb-208',/radium-222[^]*carbon-14.*6 protons and 8 neutrons.*lead-208.*82 protons and 126 neutrons[^]*222 to 208.*6 rows down and 8 columns left[^]*forms in each energy state[^]*#clusterdecay/],
+    ['Pu-238','32Si','Hg-206',/silicon-32.*14 protons and 18 neutrons.*mercury-206[^]*approximate percentage/]
   ]
   for(const [from,mode,to,pattern] of examples){
     const edge=branchTo(from,mode,to)
@@ -221,7 +223,7 @@ test('modes new in NUBASE2026 have their own explanation, conditions and further
   assert.match(explain('Xe-124','2B+','Te-124'),/two protons in <strong>xenon-124[^]*tellurium-124.*52 protons and 72 neutrons[^]*two rows down and two columns right[^]*share of decays is unknown[^]*s41586-019-1124-4/)
   const photons=explain('Ba-137m','2G','Ba-137')
   assert.match(photons,/two photons share.*661\.659 keV[^]*56 protons and 81 neutrons[^]*s41467-020-16787-4/)
-  assert.doesNotMatch(photons,/isotope total/)
+  assert.doesNotMatch(photons,/forms in each energy state/)
   const breakup=explain('O-13','B+3Ap')
   assert.equal(decayLabel('B+3Ap'),'EC/β+3αp')
   assert.ok(readFileSync(new URL('../public/index.html',import.meta.url),'utf8').includes(decayLabel('B+3Ap')))
@@ -229,7 +231,7 @@ test('modes new in NUBASE2026 have their own explanation, conditions and further
   assert.match(explain('O-13','B+p','C-12'),/carbon-12[^]*excludes the rarer decays in which the whole nucleus breaks up/)
   assert.match(explain('Ga-77','B-','Ge-77m'),/germanium-77m[^]*NUBASE2026 gives a separate share/)
   assert.match(explain('Pa-234m','B-','U-234'),/wasn’t measured directly.*NUBASE2026 inferred/)
-  assert.doesNotMatch(explain('Pa-234m','B-','U-234'),/percentage for this branch is an estimate/)
+  assert.doesNotMatch(explain('Pa-234m','B-','U-234'),/approximate percentage/)
   // Without the half-life evidence, 2B+ could cover positron emission too.
   const capture=branchTo('Xe-124','2B+','Te-124'),photon=branchTo('Ba-137m','2G','Ba-137'),whole=branchTo('O-13','B+3Ap')
   for(const [edge,patch] of [[capture,{note:''}],[capture,{child:records.get('Xe-124')}],[capture,{op:'<'}],
@@ -244,11 +246,11 @@ test('modes new in NUBASE2026 have their own explanation, conditions and further
 test('fission and combined cluster entries explain the parent without inventing an arrow',()=>{
   for(const [from,mode,pattern] of [
     ['U-238','SF',/uranium-238.*splits on its own[^]*fragments[^]*spontaneousfission.html/],
-    ['Fm-241','SF',/percentage for this branch is an estimate/],
+    ['Fm-241','SF',/approximate percentage/],
     ['Tl-180','B+SF',/captures an atomic electron.*emits a positron.*80 protons and 100 neutrons.*beta-delayed fission[^]*KU Leuven/],
     ['Ac-230','B-SF',/electron antineutrino.*90 protons and 140 neutrons.*beta-delayed fission/],
     ['U-234','24Ne+26Ne',/either neon-24 or neon-26.*14 neutrons.*16[^]*210 or 208/],
-    ['Pu-238','28Mg+30Mg',/either magnesium-28 or magnesium-30.*16 neutrons.*18[^]*210 or 208[^]*estimate/]
+    ['Pu-238','28Mg+30Mg',/either magnesium-28 or magnesium-30.*16 neutrons.*18[^]*210 or 208[^]*approximate percentage/]
   ]){
     const edge=branchTo(from,mode)
     const concept=concepts[branchConcept(edge)]
@@ -259,7 +261,7 @@ test('fission and combined cluster entries explain the parent without inventing 
       assert.equal(branchConcept({...edge,...patch}),undefined)
     }
   }
-  assert.match(concepts.captureOrPositron.explain(branchTo('Tl-180','B+','Hg-180')),/excludes decays followed by fission/)
+  assert.match(concepts.captureOrPositron.explain(branchTo('Tl-180','B+','Hg-180')),/nucleus then splits.*subtracts those routes/)
   // Only the mapped branch has a button. The IT level is unresolved.
   assert.deepEqual(records.get('Pd-126m3').out.map(e=>[e.mode,branchConcept(e)]),[['B-','betaMinus'],['IT',undefined]])
 })
@@ -347,7 +349,7 @@ test('emission exercises use mapped parents and the oxygen energy balance from t
   assert.equal(aluminum.q,null)
   assert.equal(aluminum.op,'≈')
   assert.ok(html[5].includes(`${aluminum.op}${aluminum.p}%`))
-  assert.match(html[5],/Q unknown/)
+  assert.match(html[5],/Energy release unavailable/)
   const two=Math.round(branchTo('O-26','2n','O-24').q)
   assert.ok(html.join('').includes(`${two} − ${one} = −${one-two}`))
   // The last view follows two arrows where the 2020 evaluation had one.
@@ -357,7 +359,7 @@ test('emission exercises use mapped parents and the oxygen energy balance from t
     .map(e=>[e.node.label,e.mode,e.child.label]),[['K-31','p','Ar-30'],['Ar-30','2p','S-28']])
   assert.ok(records.get('K-31').out.every(e=>e.mode!=='3p'&&e.q===null))
   assert.ok(html.at(-1).includes(`${(branchTo('Ar-30','2p','S-28').q/1000).toFixed(2)} MeV`))
-  assert.match(html.at(-1),/Q unknown[^]*Beyond the Atlas[^]*Figure 2\(i\)[^]*argon-30[^]*magnesium-19/)
+  assert.match(html.at(-1),/Energy release unavailable[^]*Beyond the Atlas[^]*Figure 2\(i\)[^]*argon-30[^]*magnesium-19/)
 })
 
 test('delayed arrows apply the beta change once before subtracting the emitted particles',()=>{
@@ -395,8 +397,8 @@ test('delayed explanations distinguish clusters, multiple particles, uncertain s
   assert.match(explain('B-8','B+A','He-4'),/remaining helium-4 nucleus is itself an alpha particle/)
   assert.match(explain('Be-11','B-p','Be-10'),/proton count returns[^]*NUBASE2026/)
   assert.match(explain('Bi-212m','B-A','Pb-208'),/bismuth-212m[^]*alpha particle[^]*lead-208/)
-  assert.match(explain('Na-34','B-n','Mg-33'),/estimate/)
-  assert.match(explain('Cd-129','B-n','In-128'),/share of decays is unknown.*isotope total/)
+  assert.match(explain('Na-34','B-n','Mg-33'),/approximate percentage/)
+  assert.match(explain('Cd-129','B-n','In-128'),/share of decays is unknown.*forms in each energy state/)
   assert.equal(branchConcept(branchTo('Ar-31','B+pA','Si-26')),undefined)
   const edge=branchTo('N-17','B-n','O-16')
   for(const patch of [{mode:'B-2n'},{mode:'B+p'},{child:null},{child:records.get('O-17')},
@@ -463,7 +465,7 @@ test('IT explanations identify the lower state and preserve uncertainty about en
     const concept=concepts[branchConcept(edge)]
     assert.equal(concept.lesson,itLesson.id)
     const html=concept.explain(edge)
-    assert.doesNotMatch(html,/isotope total/)
+    assert.doesNotMatch(html,/forms in each energy state/)
     return html
   }
   const tc=explain('Tc-99m','Tc-99')
@@ -471,7 +473,7 @@ test('IT explanations identify the lower state and preserve uncertainty about en
   assert.match(tc,/43 protons and 56 neutrons.*mass number stays at 99/)
   assert.match(tc,/142\.6836 keV.*gamma ray.*internal conversion/)
   assert.doesNotMatch(tc,/estimate/)
-  assert.match(explain('Rb-86m','Rb-86'),/estimate.*≈100%/)
+  assert.match(explain('Rb-86m','Rb-86'),/approximate percentage.*≈100%/)
   assert.match(explain('In-114m2','In-114m'),/another excited state[^]*NUBASE2026 gives a separate share/)
   assert.match(explain('Hf-178m2','Hf-178m'),/another excited state[^]*1298\.674 keV[^]*ENDF/)
   assert.match(explain('Ta-180m2','Ta-180m'),/another excited state[^]*rapid changes/)
@@ -486,7 +488,7 @@ test('IT buttons require an assigned destination lower in the same stack',()=>{
     assert.equal(branchConcept({...edge,...patch}),undefined)
   }
   assert.equal(branchConcept(records.get('Hf-178m3').out[0]),undefined)
-  assert.match(recordMarkup(records.get('Hf-178m3'),'index'),/Level unresolved/)
+  assert.match(recordMarkup(records.get('Hf-178m3'),'index'),/Final energy state unknown/)
 })
 
 test('IT views show both ends of each energy drop and introduce the competing beta path separately',()=>{

@@ -40,7 +40,7 @@ test('Table I markers override ASCII percentages across the snapshot',()=>{
   assert.deepEqual(routes('Kr-67'),[['2p','Se-65',37]])
   assert.deepEqual(routes('Ca-48'),[['2B-','Ti-48',null]])
   assert.equal(get('Pa-234m').out[0].inferred,true)
-  assert.match(panel('Pa-234m'),/≈99\.840%.*intensity inferred/s)
+  assert.match(panel('Pa-234m'),/≈99\.840%.*Inferred share.*observed, intensity unknown/s)
   assert.equal(get('F-26m').out[1].p,6)
   assert.equal(get('F-26m').out[1].inferred,true)
   assert.equal(get('Ba-114').out[0].op,'>')

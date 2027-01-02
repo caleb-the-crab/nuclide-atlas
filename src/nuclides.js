@@ -6,7 +6,7 @@ export const levelColors=['#adaba5',isomerColor,'#75bdff','#c5a0ff','#ff91b4','#
 export const modes={'α':'#ffd05b','β−':'#76caff','EC / β+':'#ee95b7','β+':'#ff795c','EC':'#bcadff',IT:isomerColor,Other:'#a5d78d'}
 const group=m=>({A:'α','B-':'β−','B+':'EC / β+','e+':'β+',EC:'EC',IT:'IT','2G':'IT'}[m]||'Other')
 
-export function createNetwork({elements,rows}){
+export function createNetwork({elements,rows,properties={}}){
   const families=new Map()
   const nodes=rows.map(([z,n,t,life,abundance,discoveryYear,decays,m,spin,excitation,uncertainty,flags,binding,bindingEstimated,lifeDetail,possible,totals],id)=>{
     const e=elements[z],a=z+n,stable=t==='stable'
@@ -16,7 +16,7 @@ export function createNetwork({elements,rows}){
     const levels=families.get(key)
     const node={id,z,n,a,e,m,suffix,levels,spin,excitation,uncertainty,flags,binding,bindingEstimated,
       stable,t:stable?Infinity:t,life,lifeDetail,possible,totals,abundance,discoveryYear,decays,
-      label:e.symbol+'-'+a+suffix,parents:[],out:[]}
+      provenance:properties[id]??{},label:e.symbol+'-'+a+suffix,parents:[],out:[]}
     levels.push(node)
     return node
   })
